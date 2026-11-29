@@ -287,12 +287,12 @@ html[data-theme="light"] mjx-container svg,html[data-theme="light"] mjx-containe
 
   <div class="stage-list">
     <div class="stage-item">
-      <div class="stitle">开放与接口</div>
-      <p>BF16、AdamW、LR1e-3、100 warmup、有效batch64；未披露本版完整epoch/种子和实际正则权重。</p>
+      <div class="stitle">加载已合并权重</div>
+      <p>merged safetensors推理配置关闭PEFT；不能据此推断训练没有LoRA。</p>
     </div>
     <div class="stage-item">
-      <div class="stitle">训练与条件</div>
-      <p>模型卡train 2743源视频/6059chunks/85621pairs；公开v1卡却是1612parents/3796chunks且train-only，版本映射未核。</p>
+      <div class="stitle">加载未合并checkpoint</div>
+      <p>TAO checkpoint需启用vision LoRA；卡与最新指南对teacher是否入文件的描述不同，未反序列化验证。</p>
     </div>
   </div>
 </div>
@@ -311,8 +311,8 @@ html[data-theme="light"] mjx-container svg,html[data-theme="light"] mjx-containe
     </div>
   </div>
 
-  <p class="body" style="font-size:.76rem;font-weight:700;color:#fcd34d;">mAP54.34→63.12提高8.78pp；但同一图库较早标注用于选checkpoint，不能当独立泛化评测。</p>
-  <table class="ood-table"><tbody><tr><th>量尺</th><th>数值</th><th>边界</th></tr><tr><td>Base mAP</td><td>54.34%</td><td>同图库存档</td></tr><tr><td>TAO mAP</td><td>63.12%</td><td>非独立选点</td></tr><tr><td>Precise Hit@1</td><td>39.02%</td><td>1343queries</td></tr><tr><td>K400 Top-1</td><td>69.19%</td><td>Base70.11%</td></tr></tbody></table>
+  <p class="body" style="font-size:.76rem;font-weight:700;color:#fcd34d;">吞吐是GPU双塔合图计时；不同batch不能直接当在线请求QPS。</p>
+  <table class="ood-table"><tbody><tr><th>量尺</th><th>数值</th><th>边界</th></tr><tr><td>H100 · B1</td><td>152.9 clips/s</td><td>6.54ms GPU compute</td></tr><tr><td>H100 · B32</td><td>257.9 clips/s</td><td>双塔合图</td></tr><tr><td>RTX PRO6000 · B1</td><td>101.1 clips/s</td><td>9.89ms GPU compute</td></tr><tr><td>GB300 · B32</td><td>526.8 clips/s</td><td>60.7ms GPU compute</td></tr></tbody></table>
 
   <div class="trick-box">
     <div class="trick-title">吞吐计时范围</div>
