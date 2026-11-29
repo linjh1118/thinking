@@ -1,0 +1,665 @@
+<!doctype html><html lang="zh-CN" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>官方网页响应 · 静态阅读</title><style>body{max-width:1000px;margin:40px auto;padding:0 24px;background:#0c111c;color:#dfe9fa;font:16px/1.8 sans-serif}a{color:#93caff}pre{white-space:pre-wrap;word-break:break-word}</style><style id="atlas-theme-style">
+html{color-scheme:dark}
+#atlas-theme-toggle{position:fixed;top:14px;right:18px;z-index:10000;display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:9px 14px;border:1px solid #53617b;border-radius:999px;background:#182234;color:#f1f5ff;box-shadow:0 4px 18px #0003;font:600 13px/1.2 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;cursor:pointer}
+#atlas-theme-toggle:hover{border-color:#a2b8ee}
+#atlas-theme-toggle:focus-visible{outline:3px solid #79b7ff;outline-offset:3px}
+.topbar,.crumb{padding-right:136px}
+html[data-theme="light"]{color-scheme:light;--bg:#f5f7fb;--panel:#ffffff;--panel2:#edf1f8;--line:#cbd5e1;--text:#172338;--muted:#4b5d75;--accent:#6243b5}
+html[data-theme="light"] body{background:radial-gradient(circle at 55% -10%,#dce5ff88,transparent 34%),#f5f7fb;color:#172338}
+html[data-theme="light"] #atlas-theme-toggle{background:#fff;color:#172338;border-color:#8090aa}
+html[data-theme="light"] :is(.rail,.stat,.doc,.card2,.datecard,.box,.recent-releases,.branch,.repo,.next,.control,.panel,.panel-head,.toolbar){background:#fff;color:#172338;border-color:#cbd5e1}
+html[data-theme="light"] .controls{background:#f5f7fbf2}
+html[data-theme="light"] :is(.search,.chip,.button,.ghost,.variant,select){background:#edf1f8;color:#253b5a;border-color:#bdc9da}
+html[data-theme="light"] :is(.chip.active,.button.primary){background:#304b8b;color:#fff;border-color:#304b8b}
+html[data-theme="light"] :is(.brand,.hero p,.lead,.lead2,.footnote,.team p,.meta,.stat span,.leaf time,.leaf .status,.branch-pack>summary,.lane-title,.empty,.legend,.recent-note,.recent-head p,.recent-releases details,.recent-scroll small,.rail nav a,.back,.crumb a,blockquote){color:#4b5d75}
+html[data-theme="light"] :is(.kicker,.vault,.callout-title,.recent-head h2){color:#315aa3}
+html[data-theme="light"] :is(.note a,.recent-scroll a,.recent-links a,.box a,.open){color:#2455ad}
+html[data-theme="light"] .wikilink{color:#6741a5!important}
+html[data-theme="light"] .recent-links .recent-note{color:#136344}
+html[data-theme="light"] :is(th,.recent-scroll th){background:#e5ecf6;color:#2a4162}
+html[data-theme="light"] :is(th,td,.recent-scroll th,.recent-scroll td,.branch-pack,.branch-lane){border-color:#cbd5e1}
+html[data-theme="light"] pre{background:#e9eef6;color:#25334a;border-color:#bdc9da}
+html[data-theme="light"] :is(.note p code,.note li code,code){background:#e9eef6;color:#25334a}
+html[data-theme="light"] .code-lang{color:#53657e}
+html[data-theme="light"] .callout{background:#ede7fa}
+html[data-theme="light"] .callout.tldr{background:#e1edfc}
+html[data-theme="light"] .callout.insight{background:#dcf3ee}
+html[data-theme="light"] .badge{background:#e0e9f8;color:#304b76}
+html[data-theme="light"] .leaf:before{border-color:#fff}
+html[data-theme="light"] :is(.branch-name,.team h2,.leaf:hover b){color:color-mix(in srgb,var(--team),#172338 58%)}
+html[data-theme="light"] .branch-scroll .leaf b{color:#172338}
+/* Survey tree originally used a paper palette; use a true dark first view. */
+html[data-theme="dark"] body:has(.forest){background:#0f1117;color:#e8edf6;background-image:none}
+html[data-theme="dark"] .forest :is(.team-box,.trunk a,.twig a){background:#171d28;color:#e8edf6;border-color:#3c485e}
+html[data-theme="dark"] .forest :is(.trunk,.twig){border-color:#3c485e}
+html[data-theme="dark"] body:has(.forest) .nav a{background:#171d28;color:#aec8ff;border-color:#4a5870}
+html[data-theme="light"] :is(.team-box,.grid>article,.trunk a,.twig a,.audit-main a,.audit-branch a){background:#fff;color:#253b5a;border-color:#bdc9da}
+html[data-theme="light"] :is(.lead,.lead2,.sub,.recent-releases p,.recent-status,.recent-heading>span,.lane-title,.branch-label){color:#4b5d75!important}
+html[data-theme="light"] :is(.card,.doc-card){background:#fff;color:#172338;border-color:#cbd5e1}
+html[data-theme="light"] :is(.card p,.doc-card p,.card h2,.doc-card h2){color:#253b5a}
+/* Preserve the original AgentScaler dimensions/type; only alternate colors. */
+html[data-theme="light"] .poster{background:#faf8f4;color:#30251e}
+html[data-theme="light"] .poster :is(.bottom-strip,.fig-cap){background:#f0e9df}
+html[data-theme="light"] .poster :is(p.body,.gap-box p,.stage-item p,.trick-box p,.bstrip p,.rtable td,.ood-table td,.abl-card .adesc){color:#463c34}
+html[data-theme="light"] .poster :is(.sec-head h2,.gap-box .title,.stitle,.flabel,.trick-title,.hl,.rtable td.left,.ood-table td.left,.abl-card .aname){color:#785011}
+html[data-theme="light"] .poster :is(.rtable .ours td,.ood-table .ours td,.rtable .cat td){background:#fff0cb;color:#624209}
+html[data-theme="light"] .poster :is(.rtable th,.ood-table th){background:#eadac2;color:#543a17}
+html[data-theme="light"] .poster :is(.abl-card,.formula-box){background:#f4ede3;border-color:#d8c5aa}
+html[data-theme="light"] .poster :is(.fig-cap,.bhead){color:#65584c}
+html[data-theme="light"] .poster :is(.hl,.stitle,.trick-title,.flabel){color:#785011!important}
+html[data-theme="light"] .quality-warning .callout-title{color:#805000!important}
+html[data-theme="light"] .poster :is(.backlinks a,.adelta){color:#9b5108}
+html[data-theme="light"] .poster .score-box .sub{color:#e7d9c8}
+html[data-theme="light"] .poster .score-box .num{color:#fbbf24}
+html[data-theme="light"] mjx-container,html[data-theme="light"] mjx-container *{color:#3d3026!important}
+html[data-theme="light"] mjx-container svg,html[data-theme="light"] mjx-container svg *{fill:#3d3026!important}
+@media(max-width:700px){#atlas-theme-toggle{top:10px;right:10px}.topbar{padding-top:42px;padding-right:0}.crumb{padding-top:42px;padding-right:0}}
+</style></head><body><h1>官方网页响应 · 静态阅读</h1><p>若这里只显示站点导航，原始响应为动态壳；完整正文请打开官方网页，不能视为已离线归档。</p><p><a href="https://docs.nvidia.com/tao/tao-toolkit/latest/text/tao_deploy/video_clip.html">打开官方原文 ↗</a> · <a href="deploy.html.raw.txt">原始HTML响应源码（不运行脚本）</a></p><pre>InternVideo2-CLIP with TAO Deploy — Tao Toolkit Skip to main content Back to top Ctrl + K 
+Tao Toolkit Choose version Search Ctrl + K Search Ctrl + K 
+Tao Toolkit Choose version 
+Table of Contents 
+Introduction 
+Overview 
+Migration Guides 
+Migrating to TAO 7.0 
+Migrating to TAO 6.0 
+Migrating to TAO 5.5 
+Migrating to the TAO API from TAO 5.3.0 
+Migrating from TAO 4.0.x to TAO 5.0.0 
+Migrating from TAO 3.x to TAO 4.0 
+Migrating from Legacy TLT to TAO 
+Getting Started 
+Getting Started with NVIDIA TAO Toolkit 
+Model Zoo 
+Overview 
+Foundation Models 
+Dataset 
+Data Annotation Format 
+Annotations 
+Offline Data Augmentation 
+Auto-Label 
+Mask Auto Label 
+Grounding DINO 
+2D Grounding 
+Video Reasoning Annotation 
+Data Analytics 
+Data Mining 
+Generating Embeddings 
+Targeted Mode Matching (TMM) 
+Gap Analysis 
+Embedding Model Fine-tuning 
+Overview 
+CLIP 
+CLIP Introduction 
+CLIP Training, Evaluation, Inference, and Export 
+Using CLIP Embeddings 
+InternVideo2-CLIP 
+InternVideo2-CLIP Introduction 
+InternVideo2-CLIP Training, Evaluation, Inference, and Export 
+Using InternVideo2-CLIP Embeddings 
+Cosmos-Embed1 
+VLM Model Fine-tuning 
+Vision-Language Model (VLM) Fine-Tuning 
+Cosmos-Reason 
+Computer Vision 
+Overview 
+Self-Supervised Learning 
+Self-Supervised Learning 
+Nv-DINOv2 
+DINOv3 
+Masked Autoencoders (MAE) 
+Image Classification 
+Object Detection 
+Grounding DINO 
+DINO 
+Co-DETR 
+OCDNet 
+Deformable DETR 
+RT-DETR 
+Segmentation 
+SegFormer 
+Instance Segmentation 
+Data Input for Instance Segmentation 
+Mask2former 
+Mask Auto Labeler 
+Mask Grounding DINO 
+OneFormer 
+Visual ChangeNet 
+Visual ChangeNet-Segmentation 
+Visual ChangeNet-Classification 
+Depth Estimation - Monocular and Stereo 
+Monocular Depth Estimation 
+Stereo Depth Estimation 
+Fast Foundation Stereo 
+3D Perception 
+PointPillars 
+BEVFusion 
+Sparse4D 
+Sparse4D 
+Panoptic 3D Reconstruction with NVIDIA TAO Toolkit 
+NvPanoptix3D 
+CenterPose 
+CenterPose 
+Recognition &amp; Re-Identification 
+Metric Learning Recognition 
+Metric Learning Recognition 
+ReIdentificationNet 
+ReIdentificationNet 
+ReIdentificationNet Transformer 
+ReIdentificationNet Transformer 
+Character Recognition 
+OCRNet 
+Pose Classification 
+PoseClassificationNet 
+ActionRecognitionNet 
+Optical Inspection 
+SiameseOI 
+Model Optimization 
+Knowledge Distillation 
+Model Pruning 
+Quantization Aware Training 
+Post-Training Quantization 
+Quantizing a model in TAO (TAO Quant) 
+1. Terminology 
+2. Getting Started 
+3. Choosing a Backend 
+4. Configuration 
+6. Skipping Layers From Quantization 
+7. TorchAO Backend (Weight-Only PTQ) 
+8. ModelOpt PyTorch Backend (Static PTQ) 
+9. ModelOpt ONNX Backend (Static PTQ) 
+10. API Reference 
+11. Extending TAO Quant With a Custom Backend 
+12. Limitations and Current Status 
+AutoML 
+AutoML 
+Reference Workflows 
+Reference Workflows 
+Data Enhanced Fine-tuning (DEFT) 
+DEFT for Automated Optical Inspection 
+DEFT for Object Detection 
+DEFT for DINOv3 Self-Supervised Learning 
+Training Pipeline Features 
+Automatic Mixed Precision 
+Deterministic Training and Reproducibility 
+Best Checkpoint Saving 
+Visualizing Training 
+MLOps 
+Overview 
+TAO WandB Integration 
+TAO Clearml Integration 
+Deploying to Inference SDKs 
+TAO Deploy Overview 
+CenterPose with TAO Deploy 
+CLIP with TAO Deploy 
+InternVideo2-CLIP with TAO Deploy 
+Classification (PyTorch) with TAO Deploy 
+Classification (TF1) with TAO Deploy 
+Classification (TF2) with TAO Deploy 
+Deformable DETR with TAO Deploy 
+DINO with TAO Deploy 
+Grounding DINO with TAO Deploy 
+DetectNet_v2 with TAO Deploy 
+DSSD with TAO Deploy 
+EfficientDet (TF1) with TAO Deploy 
+EfficientDet (TF2) with TAO Deploy 
+Faster RCNN with TAO Deploy 
+LPRNet with TAO Deploy 
+MAE with TAO Deploy 
+Mask RCNN with TAO Deploy 
+Mask2former with TAO Deploy 
+MLRecogNet with TAO Deploy 
+Monocular Depth with TAO Deploy 
+Multitask Image Classification with TAO Deploy 
+OCDNet with TAO Deploy 
+RetinaNet with TAO Deploy 
+RT-DETR with TAO Deploy 
+Sparse4D with TAO Deploy 
+SSD with TAO Deploy 
+Segformer with TAO Deploy 
+UNet with TAO Deploy 
+YOLOv3 with TAO Deploy 
+YOLOv4 with TAO Deploy 
+YOLOv4-tiny with TAO Deploy 
+OCRNet with TAO Deploy 
+SiameseOI with TAO Deploy 
+Stereo Depth with TAO Deploy 
+VisualChangeNet-Classification with TAO Deploy 
+VisualChangeNet-Segmentation with TAO Deploy 
+Mask Grounding DINO with TAO Deploy 
+PointPillars with TAO Deploy 
+Integrating TAO Models with NSight DL Designer 
+Integrating TAO CV Models with Triton Inference Server 
+Optimizing and Profiling with TensorRT 
+TRTEXEC with ActionRecognitionNet 
+TRTEXEC with BodyPoseNet 
+TRTEXEC with CenterPose 
+TRTEXEC with CLIP 
+TRTEXEC with Classification TF1/TF2/PyT 
+TRTEXEC with Deformable-DETR 
+TRTEXEC with DetectNet-v2 
+TRTEXEC with DINO 
+TRTEXEC with DSSD 
+TRTEXEC with EfficientDet TF1/TF2 
+TRTEXEC with Facial Landmarks Estimation 
+TRTEXEC with Faster RCNN 
+TRTEXEC with Grounding DINO 
+TRTEXEC with LPRNet 
+TRTEXEC with MAE 
+TRTEXEC with Metric Learning Recognition 
+TRTEXEC with Mask RCNN 
+TRTEXEC with Multitask Classification 
+TRTEXEC with OCDNet 
+TRTEXEC with OCRNet 
+TRTEXEC with PointPillars 
+TRTEXEC with PoseClassificationNet 
+TRTEXEC with ReIdentificationNet 
+TRTEXEC with ReIdentificationNet Transformer 
+TRTEXEC with RetinaNet 
+TRTEXEC with RT-DETR 
+TRTEXEC with Segformer 
+TRTEXEC with SiameseOI 
+TRTEXEC with SSD 
+TRTEXEC with UNet 
+TRTEXEC with YOLO_v3 
+TRTEXEC with YOLO_v4 
+TRTEXEC with YOLO_v4_tiny 
+TRTEXEC with VisualChangeNet 
+TRTEXEC with Mask2former 
+TRTEXEC with Mask Grounding DINO 
+Integrating TAO Models into DeepStream 
+Deploying to DeepStream for Classification TF1/TF2/PyTorch 
+Deploying to DeepStream for Multitask Classification 
+Deploying to DeepStream for DetectNet_v2 
+Deploying to DeepStream for Deformable DETR 
+Deploying to DeepStream for DINO 
+Deploying to DeepStream for DSSD 
+Deploying to DeepStream for EfficientDet 
+Deploying to DeepStream for FasterRCNN 
+Deploying to DeepStream for RetinaNet 
+Deploying to DeepStream for SSD 
+Deploying to DeepStream for YOLOv3 
+Deploying to DeepStream for YOLOv4 
+Deploying to DeepStream for YOLOv4-tiny 
+Deploying to DeepStream for MaskRCNN 
+Deploying to Deepstream for UNet 
+Deploying to Deepstream for Segformer 
+Deploying nvOCDR to DeepStream 
+More Information 
+Release Notes 
+Frequently Asked Questions 
+Troubleshooting Guide 
+Tutorial Videos 
+Getting started with NVIDIA TAO 
+Create Custom Multi-Modal Fusion Models 
+Use Visual Prompt for In-Context Segmentation with NVIDIA TAO 
+Estimate and Track Object Poses with the NVIDIA TAO FoundationPose Model 
+Open Vocabulary Object Detection with NVIDIA Grounding-DINO 
+Use Text Prompts for Auto-Labeling with NVIDIA TAO 
+Visualize Model Training with TensorBoard 
+Support Information 
+Acknowledgements 
+Deprecations 
+Deprecations 
+TensorFlow 2.x [Deprecated] 
+Image Classification (TF2) 
+EfficientDet (TF2) 
+TensorFlow 1.x [Deprecated] 
+Body Pose Estimation 
+Body Pose Estimation 
+Character Recognition 
+LPRNet 
+Emotion Classification 
+Facial Landmarks Estimation 
+Facial Landmarks Estimation 
+Gaze Estimation 
+Gesture Recognition 
+HeartRate Estimation 
+Instance Segmentation 
+Data Input for Instance Segmentation 
+MaskRCNN 
+Image Classification (TF1) 
+Multitask Image Classification 
+Object Detection 
+DetectNet_v2 
+FasterRCNN 
+YOLOv3 
+YOLOv4 
+YOLOv4-tiny 
+SSD 
+DSSD 
+RetinaNet 
+EfficientDet (TF1) 
+Semantic Segmentation 
+UNET 
+Bring Your Own Model (BYOM)[DEPRECATED] 
+
+TAO Deploy Overview 
+InternVideo2-CLIP with TAO Deploy 
+InternVideo2-CLIP with TAO Deploy # 
+To generate an optimized NVIDIA ® TensorRT ™ engine for InternVideo2-CLIP, the gen_trt_engine action takes an Open Neural Network Exchange (ONNX) file that the video_clip export action produces. For more information about training and
+exporting an InternVideo2-CLIP model, refer to Training and Exporting InternVideo2-CLIP . 
+Important 
+TAO Deploy consumes only the combined ONNX file, the single graph that holds both the
+vision tower and the text tower, and it needs a dynamic batch axis so that the engine can
+serve the batch size you configure for evaluate and inference . The shipped video_clip reference specifications set export.encoder_type: separate and export.batch_size: 1 , so you must override both keys before you export a model that
+you intend to deploy. 
+Set the two export keys like this: export : encoder_type : combined batch_size : -1 
+A separate-mode ONNX file still builds an engine, but evaluate and inference fail
+afterwards because the engine does not expose the expected three inputs and the image_embedding and text_embedding outputs. A statically batched ONNX file pins the
+optimization profile to that one batch size, so a larger evaluate.batch_size or inference.batch_size fails at run time. 
+TAO Deploy supports three actions for InternVideo2-CLIP: gen_trt_engine , evaluate , and inference . 
+gen_trt_engine # 
+The gen_trt_engine action builds the TensorRT engine from the combined ONNX file. The
+shipped deploy specification configures the action as follows, with example paths
+substituted for the required ??? values: gen_trt_engine : onnx_file : /results/video_clip_experiment/export/video_clip_combined.onnx trt_engine : /results/video_clip_experiment/deploy/video_clip.engine batch_size : -1 # -1 for dynamic batch tensorrt : workspace_size : 8192 # MB data_type : fp32 # fp32 is the recommended precision min_batch_size : 1 opt_batch_size : 8 max_batch_size : 16 
+The shipped specification raises workspace_size to 8192 MB , which is larger than
+the 1024 MB default. 
+TensorRT Engine Generation Configuration # 
+The following table lists the parameters of the gen_trt_engine block. 
+
+Parameter 
+Type 
+Description 
+Default 
+
+results_dir 
+string 
+Path to where all the assets generated from a task are stored. 
+null 
+
+gpu_id 
+int 
+The index of the GPU to build the TensorRT engine. 
+0 
+
+onnx_file 
+string 
+Path to the ONNX model file. 
+Required 
+
+trt_engine 
+string 
+Path to the TensorRT engine generated should be stored. This only works
+with tao-deploy . 
+Required 
+
+timing_cache 
+string 
+Path to a TensorRT timing cache that speeds up engine generation. This
+will be created/read/updated. 
+null 
+
+batch_size 
+int 
+The batch size of the input Tensor for the engine. A value of -1 implies dynamic tensor shapes. 
+-1 
+
+verbose 
+bool 
+Flag to enable verbose TensorRT logging. 
+false 
+
+tensorrt 
+collection 
+TensorRT Builder Configuration 
+TensorRT Builder Configuration # 
+The nested tensorrt block controls the builder precision and the optimization profile. 
+
+Parameter 
+Type 
+Description 
+Default 
+
+workspace_size 
+int 
+The size (in MB) of the workspace TensorRT has to run its optimization
+tactics and generate the TensorRT engine. 
+1024 
+
+min_batch_size 
+int 
+The minimum batch size in the optimization profile for the input tensor
+of the TensorRT engine. 
+1 
+
+opt_batch_size 
+int 
+The optimum batch size in the optimization profile for the input tensor
+of the TensorRT engine. 
+1 
+
+max_batch_size 
+int 
+Maximum batch size in the TensorRT optimization profile. 
+16 
+
+layers_precision 
+list 
+The list to specify layer precision. 
+[] 
+
+data_type 
+categorical 
+TensorRT precision: FP32 or FP16. FP16 automatically keeps numerically
+sensitive InternVideo2 vision block normalization reductions in FP32.
+Valid options: fp32 , fp16 . 
+fp32 
+
+strongly_typed 
+bool 
+Build a strongly-typed TensorRT engine that honors the explicit
+precision of a mixed-precision ONNX (for example, from ModelOpt
+AutoCast, which keeps the vision RMSNorm in FP32). Required for a pin-
+free FP16 engine: a weakly-typed FP16 build re-lowers the RMSNorm
+reduction and collapses accuracy. Use with data_type: fp32 (graph
+carries the precision). 
+false 
+Engine-Build Notes # 
+Keep the following behaviors in mind when you build an InternVideo2-CLIP engine: 
+
+Precision: fp32 is the recommended precision, and the shipped specification sets it.
+An fp16 build is supported. Left unprotected, a weakly typed FP16 build re-lowers the
+vision tower’s root-mean-square normalization reduction and loses accuracy, so TAO
+automatically pins those numerically sensitive vision-block reductions back to FP32 and
+logs how many layers it pinned. The alternative is a strongly typed build, which you enable
+with tensorrt.strongly_typed: true and drive from a mixed-precision ONNX file that
+already carries the precision in the graph. Leave data_type at fp32 for that build,
+because the graph carries the precision. 
+
+Dynamic shapes: only the batch axis is dynamic. The frame count, channel count, height,
+width, and text sequence length are static in the ONNX file and pass through to the engine
+unchanged. TAO reads the batch dimension from the ONNX file itself. When that dimension is
+dynamic, the optimization profile uses tensorrt.min_batch_size , tensorrt.opt_batch_size , and tensorrt.max_batch_size . When it is static, the profile
+is pinned to that value and the three bounds are ignored. The gen_trt_engine.batch_size key does not override the batch dimension recorded in the ONNX file, which is why you set export.batch_size: -1 at export time. An ONNX file that carries a dynamic non-batch axis
+fails the build with an explicit error. 
+
+Export artifacts: after the build, TAO copies the *_config.yaml file and the *_tokenizer/ directory from the ONNX directory to the engine directory. The copy is a
+no-op when the two directories are the same, and TAO skips any destination that already
+exists. 
+Important 
+The evaluate and inference actions require the tokenizer directory. TAO looks for
+it beside the engine, then in a sibling export directory, then in the parent directory,
+and fails with an explicit error when it finds none. A missing configuration file is not
+fatal, but TAO then falls back to assumed defaults for model.type and model.canonicalize_text , which can degrade retrieval accuracy silently. 
+Ask the agent to run the gen_trt_engine action against your specification. For example: Build an FP32 TensorRT engine for InternVideo2-CLIP from the combined ONNX file at
+``s3://my-bucket/video_clip/video_clip_combined.onnx`` using ``trt-spec.yaml``. Write
+the engine to ``s3://my-bucket/video_clip/video_clip.engine``. Run on the local Docker
+backend. 
+Dataset Configuration for Deployment # 
+The deploy evaluate and inference actions score an explicit-relevance retrieval set. dataset.val.gt_queries names a JSON file that holds a gallery of video chunks and a list
+of text queries with their relevant chunks. dataset.val.metadata names the nested
+per-video chunk metadata that resolves each gallery chunk identifier to a video file and a
+time window. 
+Evaluation Dataset Configuration # 
+The following table lists the parameters of the dataset.val block. 
+
+Parameter 
+Type 
+Description 
+Default 
+
+gt_queries 
+string 
+Explicit-relevance evaluation file (for example, domain_test_*.json )
+with gallery and queries (each query carries a text prompt, a
+slice label, and a list of relevant chunk identifiers). 
+Required 
+
+metadata 
+string 
+Nested per-video chunk metadata JSON used to resolve each gallery chunk_id to its video path and time window. 
+Required 
+
+video_root 
+string 
+Optional root prepended to relative video paths. 
+null 
+
+path_prefix_mapping 
+collection 
+Optional mapping from original path prefixes to local prefixes, applied
+before video_root . 
+{} 
+Query File Format # 
+The query file names the gallery and the text queries. A minimal example looks like this: { &quot;gallery&quot; : [ { &quot;chunk_id&quot; : &quot;CHAD/1_086_1#0&quot; }, { &quot;chunk_id&quot; : &quot;CHAD/1_086_1#1&quot; } ], &quot;queries&quot; : [ { &quot;query&quot; : &quot;a person falls down in the parking lot&quot; , &quot;slice&quot; : &quot;anomaly&quot; , &quot;relevant_clip_ids&quot; : [ &quot;CHAD/1_086_1#0&quot; , &quot;CHAD/1_086_1#1&quot; ] }, { &quot;query&quot; : &quot;a white sedan drives past the camera&quot; , &quot;slice&quot; : &quot;specific&quot; , &quot;relevant_clip_ids&quot; : [ &quot;CHAD/1_086_1#1&quot; ] } ] } 
+The chunk metadata file is a list of video records, each with its own chunk list. TAO also
+accepts the same list wrapped in a data key: [ { &quot;dataset&quot; : &quot;CHAD&quot; , &quot;video_id&quot; : &quot;1_086_1&quot; , &quot;video_path&quot; : &quot;/data/CHAD/1_086_1.mp4&quot; , &quot;chunks&quot; : [ { &quot;chunk_index&quot; : 0 , &quot;start_time_sec&quot; : 0.0 , &quot;end_time_sec&quot; : 4.0 , &quot;start_frame&quot; : 0 , &quot;end_frame&quot; : 120 }, { &quot;chunk_index&quot; : 1 , &quot;start_time_sec&quot; : 4.0 , &quot;end_time_sec&quot; : 8.0 , &quot;start_frame&quot; : 120 , &quot;end_frame&quot; : 240 } ] } ] 
+TAO reads only the following keys from the query file: 
+
+gallery : a list whose entries supply chunk_id . 
+
+queries : a list of query objects, each of which supplies the following keys. 
+
+query : the prompt text that TAO tokenizes and embeds. 
+
+relevant_clip_ids : a list of gallery chunk identifiers, so a query can name any
+number of relevant chunks. The field name retains clip for historical reasons. 
+
+slice : a label that groups queries in the per-slice metric breakdown. It defaults to all . 
+TAO forms the chunk identifier as &lt;dataset&gt;/&lt;video_id&gt;#&lt;chunk_index&gt; from the metadata
+record. TAO drops relevant identifiers that are absent from the gallery and logs a
+warning, and it skips any query that has no remaining relevant chunks. A gallery chunk_id that is absent from the chunk metadata is fatal instead, so make sure the two
+files agree. 
+Path Resolution # 
+TAO checks path_prefix_mapping first. The first matching prefix is rewritten, and TAO
+uses the resulting path as it is. Otherwise TAO uses absolute paths unchanged, and only
+relative paths receive video_root . The video_root setting does not rewrite absolute
+paths, which is what path_prefix_mapping is for. 
+Running Evaluation with a TensorRT Engine # 
+The evaluate action embeds the whole gallery of video chunks, embeds every text query,
+scores each query against the entire gallery by cosine similarity, and grades the ranking
+against that query’s explicit relevant chunk identifiers. TAO reports overall numbers and a
+breakdown per slice. 
+Evaluation and Inference Configuration # 
+The same configuration block backs both the evaluate action and the inference action. 
+
+Parameter 
+Type 
+Description 
+Default 
+
+trt_engine 
+string 
+Path to the combined TensorRT engine. 
+null 
+
+batch_size 
+int 
+Batch size for embedding extraction. 
+8 
+
+results_dir 
+string 
+Directory to save results. 
+null 
+
+text_file 
+string 
+Optional text file (one prompt per line) for text-embedding inference. 
+null 
+TAO reports the following metrics: 
+
+mAP : mean average precision over the full ranked gallery. 
+
+recall@1 , recall@5 , and recall@10 : averaged over queries, the fraction of a
+query’s relevant chunks found in the top k . 
+
+hit@1 , hit@5 , and hit@10 : the fraction of queries with at least one relevant
+chunk in the top k . 
+
+ndcg@1 , ndcg@5 , and ndcg@10 : normalized discounted cumulative gain (nDCG) at k . 
+
+median_rank and mean_rank : statistics over the one-based rank of the first relevant
+chunk. 
+
+auc : the mean per-query area under the receiver operating characteristic (ROC) curve
+over the whole gallery. 
+
+num_queries and gallery_size : the number of scored queries and the number of
+gallery chunks. 
+TAO writes the results to &lt;results_dir&gt;/results.json as an object keyed by overall and by each slice name. 
+Important 
+This protocol is not the same as the PyTorch-side evaluate protocol. The PyTorch path
+runs bidirectional N-to-N retrieval or category-as-query classification over the
+validation set, while the deploy path runs multi-relevance text-to-video retrieval against
+a fixed gallery with explicit per-query relevance. The two sets of numbers are therefore
+not directly comparable. Expect agreement at the embedding level instead: the deploy
+preprocessing and metric code are ported from the training path, so an FP32 engine follows
+the same numerical contract. For the PyTorch protocol, refer to Training and Exporting InternVideo2-CLIP . 
+The metrics in this section assume an FP32 engine. Refer to Engine-Build Notes . 
+Ask the agent to run the evaluate action against the engine you built. For example: Evaluate the InternVideo2-CLIP TensorRT engine at
+``s3://my-bucket/video_clip/video_clip.engine`` against ``eval-spec.yaml`` and write the
+retrieval metrics to my results directory. Run on the local Docker backend. 
+Running Inference with a TensorRT Engine # 
+The inference action extracts text embeddings, gallery-video embeddings, or both, and
+writes them as Hierarchical Data Format version 5 (HDF5) files under results_dir : 
+
+text_embeddings.h5 : written when inference.text_file is set. That file is plain
+text with one prompt per line, and TAO skips empty lines. 
+
+video_embeddings.h5 : written when both dataset.val.gt_queries and dataset.val.metadata are set. 
+Setting neither input fails with an explicit error. 
+Each HDF5 file holds a float32 embeddings dataset of shape N by D , an index-aligned
+variable-length string dataset named texts or chunk_ids , and the attributes num_texts or num_videos , embedding_dim , and embedding_type . TAO L2-normalizes
+the embeddings before it writes them. 
+The inference.trt_engine field accepts either an engine file or a directory that holds
+exactly one. Point it at the engine file, so that TAO finds the tokenizer and configuration
+artifacts beside it. 
+Note 
+A text-only inference run still executes the vision tower on a zero-filled dummy video for
+each batch, because the combined engine has a single fused graph. 
+Ask the agent to run the inference action against the engine you built. For example: Run InternVideo2-CLIP inference with the TensorRT engine at
+``s3://my-bucket/video_clip/video_clip.engine`` using ``infer-spec.yaml`` and the prompts
+in ``s3://my-bucket/video_clip/prompts.txt``. Run on the local Docker backend. 
+previous 
+CLIP with TAO Deploy 
+next 
+Classification (PyTorch) with TAO Deploy On this page 
+gen_trt_engine 
+TensorRT Engine Generation Configuration 
+TensorRT Builder Configuration 
+Engine-Build Notes 
+Dataset Configuration for Deployment 
+Evaluation Dataset Configuration 
+Query File Format 
+Path Resolution 
+Running Evaluation with a TensorRT Engine 
+Evaluation and Inference Configuration 
+Running Inference with a TensorRT Engine Privacy Policy | Manage My Privacy | Do Not Sell or Share My Data | Terms of Service | Accessibility | Corporate Policies | Product Security | Contact 
+Copyright © 2026, NVIDIA Corporation. 
+Last updated on Oct 19, 2026.</pre><button id="atlas-theme-toggle" type="button" aria-label="切换为浅色主题" aria-pressed="false">☀️ 浅色</button>
+<script id="atlas-theme-script">
+(()=>{
+  const root=document.documentElement;
+  const button=document.getElementById('atlas-theme-toggle');
+  button.addEventListener('click',()=>{
+    const light=root.dataset.theme!=='light';
+    root.dataset.theme=light?'light':'dark';
+    button.textContent=light?'🌙 深色':'☀️ 浅色';
+    button.setAttribute('aria-pressed',String(light));
+    button.setAttribute('aria-label',light?'切换为深色主题':'切换为浅色主题');
+    window.dispatchEvent(new Event('atlas-theme-change'));
+  });
+})();
+</script></body></html>
