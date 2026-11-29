@@ -1,0 +1,433 @@
+<!doctype html><html lang="zh-CN" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>官方网页响应 · 静态阅读</title><style>body{max-width:1000px;margin:40px auto;padding:0 24px;background:#0c111c;color:#dfe9fa;font:16px/1.8 sans-serif}a{color:#93caff}pre{white-space:pre-wrap;word-break:break-word}</style><style id="atlas-theme-style">
+html{color-scheme:dark}
+#atlas-theme-toggle{position:fixed;top:14px;right:18px;z-index:10000;display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:9px 14px;border:1px solid #53617b;border-radius:999px;background:#182234;color:#f1f5ff;box-shadow:0 4px 18px #0003;font:600 13px/1.2 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;cursor:pointer}
+#atlas-theme-toggle:hover{border-color:#a2b8ee}
+#atlas-theme-toggle:focus-visible{outline:3px solid #79b7ff;outline-offset:3px}
+.topbar,.crumb{padding-right:136px}
+html[data-theme="light"]{color-scheme:light;--bg:#f5f7fb;--panel:#ffffff;--panel2:#edf1f8;--line:#cbd5e1;--text:#172338;--muted:#4b5d75;--accent:#6243b5}
+html[data-theme="light"] body{background:radial-gradient(circle at 55% -10%,#dce5ff88,transparent 34%),#f5f7fb;color:#172338}
+html[data-theme="light"] #atlas-theme-toggle{background:#fff;color:#172338;border-color:#8090aa}
+html[data-theme="light"] :is(.rail,.stat,.doc,.card2,.datecard,.box,.recent-releases,.branch,.repo,.next,.control,.panel,.panel-head,.toolbar){background:#fff;color:#172338;border-color:#cbd5e1}
+html[data-theme="light"] .controls{background:#f5f7fbf2}
+html[data-theme="light"] :is(.search,.chip,.button,.ghost,.variant,select){background:#edf1f8;color:#253b5a;border-color:#bdc9da}
+html[data-theme="light"] :is(.chip.active,.button.primary){background:#304b8b;color:#fff;border-color:#304b8b}
+html[data-theme="light"] :is(.brand,.hero p,.lead,.lead2,.footnote,.team p,.meta,.stat span,.leaf time,.leaf .status,.branch-pack>summary,.lane-title,.empty,.legend,.recent-note,.recent-head p,.recent-releases details,.recent-scroll small,.rail nav a,.back,.crumb a,blockquote){color:#4b5d75}
+html[data-theme="light"] :is(.kicker,.vault,.callout-title,.recent-head h2){color:#315aa3}
+html[data-theme="light"] :is(.note a,.recent-scroll a,.recent-links a,.box a,.open){color:#2455ad}
+html[data-theme="light"] .wikilink{color:#6741a5!important}
+html[data-theme="light"] .recent-links .recent-note{color:#136344}
+html[data-theme="light"] :is(th,.recent-scroll th){background:#e5ecf6;color:#2a4162}
+html[data-theme="light"] :is(th,td,.recent-scroll th,.recent-scroll td,.branch-pack,.branch-lane){border-color:#cbd5e1}
+html[data-theme="light"] pre{background:#e9eef6;color:#25334a;border-color:#bdc9da}
+html[data-theme="light"] :is(.note p code,.note li code,code){background:#e9eef6;color:#25334a}
+html[data-theme="light"] .code-lang{color:#53657e}
+html[data-theme="light"] .callout{background:#ede7fa}
+html[data-theme="light"] .callout.tldr{background:#e1edfc}
+html[data-theme="light"] .callout.insight{background:#dcf3ee}
+html[data-theme="light"] .badge{background:#e0e9f8;color:#304b76}
+html[data-theme="light"] .leaf:before{border-color:#fff}
+html[data-theme="light"] :is(.branch-name,.team h2,.leaf:hover b){color:color-mix(in srgb,var(--team),#172338 58%)}
+html[data-theme="light"] .branch-scroll .leaf b{color:#172338}
+/* Survey tree originally used a paper palette; use a true dark first view. */
+html[data-theme="dark"] body:has(.forest){background:#0f1117;color:#e8edf6;background-image:none}
+html[data-theme="dark"] .forest :is(.team-box,.trunk a,.twig a){background:#171d28;color:#e8edf6;border-color:#3c485e}
+html[data-theme="dark"] .forest :is(.trunk,.twig){border-color:#3c485e}
+html[data-theme="dark"] body:has(.forest) .nav a{background:#171d28;color:#aec8ff;border-color:#4a5870}
+html[data-theme="light"] :is(.team-box,.grid>article,.trunk a,.twig a,.audit-main a,.audit-branch a){background:#fff;color:#253b5a;border-color:#bdc9da}
+html[data-theme="light"] :is(.lead,.lead2,.sub,.recent-releases p,.recent-status,.recent-heading>span,.lane-title,.branch-label){color:#4b5d75!important}
+html[data-theme="light"] :is(.card,.doc-card){background:#fff;color:#172338;border-color:#cbd5e1}
+html[data-theme="light"] :is(.card p,.doc-card p,.card h2,.doc-card h2){color:#253b5a}
+/* Preserve the original AgentScaler dimensions/type; only alternate colors. */
+html[data-theme="light"] .poster{background:#faf8f4;color:#30251e}
+html[data-theme="light"] .poster :is(.bottom-strip,.fig-cap){background:#f0e9df}
+html[data-theme="light"] .poster :is(p.body,.gap-box p,.stage-item p,.trick-box p,.bstrip p,.rtable td,.ood-table td,.abl-card .adesc){color:#463c34}
+html[data-theme="light"] .poster :is(.sec-head h2,.gap-box .title,.stitle,.flabel,.trick-title,.hl,.rtable td.left,.ood-table td.left,.abl-card .aname){color:#785011}
+html[data-theme="light"] .poster :is(.rtable .ours td,.ood-table .ours td,.rtable .cat td){background:#fff0cb;color:#624209}
+html[data-theme="light"] .poster :is(.rtable th,.ood-table th){background:#eadac2;color:#543a17}
+html[data-theme="light"] .poster :is(.abl-card,.formula-box){background:#f4ede3;border-color:#d8c5aa}
+html[data-theme="light"] .poster :is(.fig-cap,.bhead){color:#65584c}
+html[data-theme="light"] .poster :is(.hl,.stitle,.trick-title,.flabel){color:#785011!important}
+html[data-theme="light"] .quality-warning .callout-title{color:#805000!important}
+html[data-theme="light"] .poster :is(.backlinks a,.adelta){color:#9b5108}
+html[data-theme="light"] .poster .score-box .sub{color:#e7d9c8}
+html[data-theme="light"] .poster .score-box .num{color:#fbbf24}
+html[data-theme="light"] mjx-container,html[data-theme="light"] mjx-container *{color:#3d3026!important}
+html[data-theme="light"] mjx-container svg,html[data-theme="light"] mjx-container svg *{fill:#3d3026!important}
+@media(max-width:700px){#atlas-theme-toggle{top:10px;right:10px}.topbar{padding-top:42px;padding-right:0}.crumb{padding-top:42px;padding-right:0}}
+</style></head><body><h1>官方网页响应 · 静态阅读</h1><p>若这里只显示站点导航，原始响应为动态壳；完整正文请打开官方网页，不能视为已离线归档。</p><p><a href="https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-internal-scientific-research-and-development-model-license/">打开官方原文 ↗</a> · <a href="research-license.html.raw.txt">原始HTML响应源码（不运行脚本）</a></p><pre>NVIDIA Internal Scientific Research and Development Model License NVIDIA Home NVIDIA Home Menu Menu icon Menu Menu icon Close Close icon Close Close icon Close Close icon Caret down icon Accordion is closed, click to open. Caret down icon Accordion is closed, click to open. Caret up icon Accordion is open, click to close. Caret right icon Click to expand Caret right icon Click to expand Caret right icon Click to expand menu. Caret left icon Click to collapse menu. Caret left icon Click to collapse menu. Caret left icon Click to collapse menu. Shopping Cart Click to see cart items Search icon Click to search 
+Visit your regional NVIDIA website for local content, pricing, and where to buy partners specific to your country. Argentina Australia België (Belgium) Belgique (Belgium) Brasil (Brazil) Canada Česká Republika (Czech Republic) Chile Colombia Danmark (Denmark) Deutschland (Germany) España (Spain) France India Italia (Italy) México (Mexico) Middle East Nederland (Netherlands) Norge (Norway) Österreich (Austria) Peru Polska (Poland) Rest of Europe România (Romania) Singapore Suomi (Finland) Sverige (Sweden) Türkiye (Turkey) United Kingdom United States 대한민국 (South Korea) 中国大陆 (Mainland China) 台灣 (Taiwan) 日本 (Japan) Continue Skip to main content Artificial Intelligence Computing Leadership from NVIDIA Main Menu 
+Products Cloud Services Creating Data Center Embedded Systems Gaming Graphics Cards and Desktops Laptops Networking Professional Workstations Software Tools Cloud Services DGX Cloud 
+NVIDIA’s AI factory in the cloud NVIDIA APIs 
+Explore, test, and deploy AI models and agents Private Registry 
+Guide for using NVIDIA NGC private registry with GPU cloud NVIDIA NGC 
+Accelerated, containerized AI models and SDKs DSX Platform 
+Build AI factories optimized for lowest cost tokens per megawatt Virtual GPU 
+Virtual solutions for scalable, high-performance computing Creating NVIDIA Studio 
+High performance GeForce RTX PCs, purpose-built for creators NVIDIA Broadcast App 
+AI-enhanced voice and video for next-level streams, videos, and calls NVIDIA App and Studio Drivers 
+Optimize gaming, streaming, and AI-powered creativity RTX AI PCs 
+AI PCs for gaming, creating, productivity and development RTX Remix 
+Create RTX remasters of classic games with open-source AI Project G-Assist 
+AI assistant to optimize and control your GeForce RTX PC Data Center Overview 
+Modernizing data centers with AI and accelerated computing DGX Platform 
+Enterprise AI factory for model development and deployment Grace CPU 
+Architecture for data centers that transform data into intelligence HGX Platform 
+A supercomputer purpose-built for AI and HPC IGX Platform 
+Advanced functional safety and security for edge AI MGX Platform 
+Accelerated computing with modular servers OVX Systems 
+Scalable data center infrastructure for high-performance AI DSX Platform 
+Build AI factories optimized for lowest cost tokens per megawatt Embedded Systems Jetson 
+Leading platform for autonomous machines and embedded applications DRIVE AGX 
+Powerful in-vehicle computing for AI-driven autonomous vehicle systems IGX Platform 
+Advanced functional safety and security for edge AI Gaming GeForce 
+Explore graphics cards, gaming solutions, AI technology, and more GeForce Graphics Cards 
+RTX graphics cards bring game-changing AI capabilities Gaming Laptops 
+Thinnest and longest lasting RTX laptops, optimized by Max-Q G-SYNC Monitors 
+Smooth, tear-free gaming with NVIDIA G-SYNC monitors DLSS 
+Neural rendering tech boosts FPS and enhances image quality Reflex 
+Ultimate responsiveness for faster reactions and better aim RTX Remix 
+Create RTX remasters of classic games with open-source AI Project G-Assist 
+AI assistant to optimize and control your GeForce RTX PC GeForce NOW Cloud Gaming 
+RTX-powered cloud gaming. Choose from 3 memberships NVIDIA App and Game Ready Drivers 
+Optimize gaming, streaming, and AI-powered creativity NVIDIA Broadcast App 
+AI-enhanced voice and video for next-level streams, videos, and calls SHIELD TV 
+World-class streaming media performance Graphics Cards and Desktops GeForce RTX 
+RTX graphics cards and desktops bring game-changing AI capabilities RTX PRO 
+Accelerating professional AI, graphics, rendering and compute workloads RTX Spark 
+Slim, powerful laptops and compact desktops for AI, creation, and gaming RTX AI PCs 
+AI PCs for gaming, creating, productivity and development DGX Spark 
+A Grace Blackwell AI supercomputer on your desk Laptops GeForce Laptops 
+GPU-powered laptops for gamers and creators RTX Spark 
+Slim, powerful laptops and compact desktops for AI, creation, and gaming Studio Laptops 
+High performance laptops purpose-built for creators RTX PRO Laptops 
+Accelerate professional AI and visual computing from anywhere RTX AI PCs 
+AI PCs for gaming, creating, productivity and development Networking Overview 
+Accelerated networks for modern workloads DPUs 
+Software-defined hardware accelerators for networking, storage, and security Ethernet 
+Ethernet performance, availability, and ease of use across a wide range of applications InfiniBand 
+High-performance networking for super computers, AI, and cloud data centers Networking Software 
+Networking software for optimized performance and scalability Network Acceleration 
+IO subsystem for modern, GPU-accelerated data centers Professional Workstations Overview 
+Accelerating professional AI, graphics, rendering, and compute workloads DGX Spark 
+A Grace Blackwell AI Supercomputer on your desk DGX Station 
+The ultimate deskside AI supercomputer powered by NVIDIA Grace Blackwell DGX Station for Windows 
+The world’s most powerful deskside AI supercomputer for Windows NVIDIA RTX PRO Desktops 
+Powerful AI, graphics, rendering, and compute workloads NVIDIA RTX PRO Laptops 
+Accelerate professional AI and visual computing from anywhere Software Agentic AI Models - Nemotron 
+AI Agents - NeMo 
+AI Blueprints 
+AI Inference - Dynamo 
+AI Inference - NIM 
+AI Microservices - CUDA-X 
+Automotive - DRIVE 
+Data Science - Apache Spark 
+Data Science - RAPIDS 
+Decision Optimization - cuOpt 
+Healthcare Platforms 
+Industrial AI - Omniverse 
+Intelligent Video Analytics - Metropolis 
+NVIDIA AI Enterprise 
+NVIDIA Mission Control 
+NVIDIA Run:ai 
+Physical AI - Cosmos 
+Robotics - Isaac 
+Telecommunications - Aerial 
+See All Software 
+Tools AI Workbench 
+Simplify AI development with NVIDIA AI Workbench on GPUs API Catalog 
+Explore NVIDIA&#x27;s AI models, blueprints, and tools for developers GPU Monitoring 
+Monitor and manage GPU performance in cluster environments Nsight 
+Explore NVIDIA developer tools for AI, graphics, and HPC NGC Catalog 
+Discover GPU-optimized AI, HPC, and data science software NVIDIA App for Laptops 
+Optimize enterprise GPU management NVIDIA NGC 
+Accelerate AI and HPC workloads with NVIDIA GPU Cloud solutions Desktop Manager 
+Enhance multi-display productivity with NVIDIA RTX Desktop Manager RTX Accelerated Creative Apps 
+Creative tools and AI-powered apps for artists and designers Video Conferencing 
+AI-powered audio and video enhancement 
+Solutions Artificial Intelligence Cloud and Data Center Design and Simulation High-Performance Computing Robotics and Edge AI Autonomous Vehicles Artificial Intelligence Overview 
+Add intelligence and efficiency to your business with AI and machine learning Agentic AI 
+Build AI agents designed to reason, plan, and act AI Data 
+Powering a new class of enterprise infrastructure for AI Conversational AI 
+Enables natural, personalized interactions with real-time speech AI Cybersecurity 
+AI-driven solutions to strengthen cybersecurity and AI infrastructure Data Science 
+Iterate on large datasets, deploy models more frequently, and lower total cost Inference 
+Drive breakthrough performance with AI-enabled applications and services Data Processing 
+Data engines ready for AI Cloud and Data Center Overview 
+Powering AI, HPC, and modern workloads with NVIDIA AI Storage 
+Bringing codesigned enterprise storage into the era of agentic AI AI Factory 
+Full-stack infrastructure for scalable AI workloads AI Grid 
+Scale AI across connected, distributed AI infrastructure Accelerated Computing 
+Accelerated computing uses specialized hardware to boost IT performance Cloud Computing 
+On-demand IT resources and services, enabling scalability and intelligent insights Colocation 
+Accelerate the scaling of AI across your organization Networking 
+High speed ethernet interconnect solutions and services Sustainable Computing 
+Save energy and lower cost with AI and accelerated computing Virtualization 
+NVIDIA virtual GPU software delivers powerful GPU performance Design and Simulation Overview 
+Streamline building, operating, and connecting metaverse apps Computer Aided-Engineering 
+Develop real-time interactive design using AI-accelerated real-time digital twins Digital Twin Development 
+Harness the power of large-scale, physically-based OpenUSD simulation Rendering 
+Bring state-of-the-art rendering to professional workflows Robotic Simulation 
+Innovative solutions to take on your robotics, edge, and vision AI challenges Scientific Visualization 
+Enablies researchers to visualize their large datasets at interactive speeds Vehicle Simulation 
+AI-defined vehicles are transforming the future of mobility Extended Reality 
+Transform workflows with immersive, scalable interactions in virtual environments High-Performance Computing Overview 
+Discover NVIDIA’s HPC solutions for AI, simulation, and accelerated computing HPC and AI 
+Boost accuracy with GPU-accelerating HPC and AI Scientific Visualization 
+Enables researchers to visualize large datasets at interactive speeds Simulation and Modeling 
+Accelerate simulation workloads Quantum Computing 
+Fast-tracking the advancement of scientific innovations with QPUs Robotics and Edge AI Overview 
+Innovative solutions to take on robotics, edge, and vision AI challenges Robotics 
+GPU-accelerated advances in AI perception, simulation, and software Edge AI 
+Bring the power of NVIDIA AI to the edge for real-time decision-making solutions Vision AI 
+Transform data into valuable insights using vision AI AI Grid 
+Scale AI-native services efficiently across connected, distributed AI infrastructure Autonomous Vehicles Overview 
+AI-enhanced vehicles are transforming the future of mobility Open Source AV Models and Tools 
+For reasoning-based AV systems AV Simulation 
+Explore high-fidelity sensor simulation for safe autonomous vehicle development Infrastructure 
+Essential data center tools for safe autonomous vehicle development Safety 
+State-of-the-art system for AV safety, from the cloud to the car 
+Industries Industries Overview Architecture, Engineering, Construction &amp; Operations Automotive Energy Financial Services Government Healthcare and Life Sciences Higher Education Industrial Sector Media and Entertainment Restaurants Retail and CPG Robotics Semiconductor Telecommunications 
+
+Shop 
+Drivers 
+Support 
+
+
+US 
+
+Sign In 
+Log In LogOut Skip to main content 
+
+
+
+Artificial Intelligence Computing Leadership from NVIDIA 
+0 
+US 
+
+Sign In 
+Login LogOut NVIDIA NVIDIA logo Products Cloud Services DGX Cloud 
+NVIDIA’s AI factory in the cloud NVIDIA APIs 
+Explore, test, and deploy AI models and agents Private Registry 
+Guide for using NVIDIA NGC private registry with GPU cloud NVIDIA NGC 
+Accelerated, containerized AI models and SDKs DSX Platform 
+Build AI factories optimized for lowest cost tokens per megawatt Virtual GPU 
+Virtual solutions for scalable, high-performance computing Creating NVIDIA Studio 
+High performance GeForce RTX PCs, purpose-built for creators NVIDIA Broadcast App 
+AI-enhanced voice and video for next-level streams, videos, and calls NVIDIA App and Studio Drivers 
+Optimize gaming, streaming, and AI-powered creativity RTX AI PCs 
+AI PCs for gaming, creating, productivity and development RTX Remix 
+Create RTX remasters of classic games with open-source AI Project G-Assist 
+AI assistant to optimize and control your GeForce RTX PC Data Center Overview 
+Modernizing data centers with AI and accelerated computing DGX Platform 
+Enterprise AI factory for model development and deployment Grace CPU 
+Architecture for data centers that transform data into intelligence HGX Platform 
+A supercomputer purpose-built for AI and HPC IGX Platform 
+Advanced functional safety and security for edge AI MGX Platform 
+Accelerated computing with modular servers OVX Systems 
+Scalable data center infrastructure for high-performance AI DSX Platform 
+Build AI factories optimized for lowest cost tokens per megawatt Embedded Systems Jetson 
+Leading platform for autonomous machines and embedded applications DRIVE AGX 
+Powerful in-vehicle computing for AI-driven autonomous vehicle systems IGX Platform 
+Advanced functional safety and security for edge AI Gaming GeForce 
+Explore graphics cards, gaming solutions, AI technology, and more GeForce Graphics Cards 
+RTX graphics cards bring game-changing AI capabilities Gaming Laptops 
+Thinnest and longest lasting RTX laptops, optimized by Max-Q G-SYNC Monitors 
+Smooth, tear-free gaming with NVIDIA G-SYNC monitors DLSS 
+Neural rendering tech boosts FPS and enhances image quality Reflex 
+Ultimate responsiveness for faster reactions and better aim RTX Remix 
+Create RTX remasters of classic games with open-source AI Project G-Assist 
+AI assistant to optimize and control your GeForce RTX PC GeForce NOW Cloud Gaming 
+RTX-powered cloud gaming. Choose from 3 memberships NVIDIA App and Game Ready Drivers 
+Optimize gaming, streaming, and AI-powered creativity NVIDIA Broadcast App 
+AI-enhanced voice and video for next-level streams, videos, and calls SHIELD TV 
+World-class streaming media performance Graphics Cards and Desktops GeForce RTX 
+RTX graphics cards and desktops bring game-changing AI capabilities RTX PRO 
+Accelerating professional AI, graphics, rendering and compute workloads RTX Spark 
+Slim, powerful laptops and compact desktops for AI, creation, and gaming RTX AI PCs 
+AI PCs for gaming, creating, productivity and development DGX Spark 
+A Grace Blackwell AI supercomputer on your desk Laptops GeForce Laptops 
+GPU-powered laptops for gamers and creators RTX Spark 
+Slim, powerful laptops and compact desktops for AI, creation, and gaming Studio Laptops 
+High performance laptops purpose-built for creators RTX PRO Laptops 
+Accelerate professional AI and visual computing from anywhere RTX AI PCs 
+AI PCs for gaming, creating, productivity and development Networking Overview 
+Accelerated networks for modern workloads DPUs 
+Software-defined hardware accelerators for networking, storage, and security Ethernet 
+Ethernet performance, availability, and ease of use across a wide range of applications InfiniBand 
+High-performance networking for super computers, AI, and cloud data centers Networking Software 
+Networking software for optimized performance and scalability Network Acceleration 
+IO subsystem for modern, GPU-accelerated data centers Professional Workstations Overview 
+Accelerating professional AI, graphics, rendering, and compute workloads DGX Spark 
+A Grace Blackwell AI Supercomputer on your desk DGX Station 
+The ultimate deskside AI supercomputer powered by NVIDIA Grace Blackwell DGX Station for Windows 
+The world’s most powerful deskside AI supercomputer for Windows NVIDIA RTX PRO Desktops 
+Powerful AI, graphics, rendering, and compute workloads NVIDIA RTX PRO Laptops 
+Accelerate professional AI and visual computing from anywhere Software Agentic AI Models - Nemotron 
+AI Agents - NeMo 
+AI Blueprints 
+AI Inference - Dynamo 
+AI Inference - NIM 
+AI Microservices - CUDA-X 
+Automotive - DRIVE 
+Data Science - Apache Spark 
+Data Science - RAPIDS 
+Decision Optimization - cuOpt 
+Healthcare Platforms 
+Industrial AI - Omniverse 
+Intelligent Video Analytics - Metropolis 
+NVIDIA AI Enterprise 
+NVIDIA Mission Control 
+NVIDIA Run:ai 
+Physical AI - Cosmos 
+Robotics - Isaac 
+Telecommunications - Aerial 
+See All Software 
+Tools AI Workbench 
+Simplify AI development with NVIDIA AI Workbench on GPUs API Catalog 
+Explore NVIDIA&#x27;s AI models, blueprints, and tools for developers GPU Monitoring 
+Monitor and manage GPU performance in cluster environments Nsight 
+Explore NVIDIA developer tools for AI, graphics, and HPC NGC Catalog 
+Discover GPU-optimized AI, HPC, and data science software NVIDIA App for Laptops 
+Optimize enterprise GPU management NVIDIA NGC 
+Accelerate AI and HPC workloads with NVIDIA GPU Cloud solutions Desktop Manager 
+Enhance multi-display productivity with NVIDIA RTX Desktop Manager RTX Accelerated Creative Apps 
+Creative tools and AI-powered apps for artists and designers Video Conferencing 
+AI-powered audio and video enhancement Solutions Artificial Intelligence Overview 
+Add intelligence and efficiency to your business with AI and machine learning Agentic AI 
+Build AI agents designed to reason, plan, and act AI Data 
+Powering a new class of enterprise infrastructure for AI Conversational AI 
+Enables natural, personalized interactions with real-time speech AI Cybersecurity 
+AI-driven solutions to strengthen cybersecurity and AI infrastructure Data Science 
+Iterate on large datasets, deploy models more frequently, and lower total cost Inference 
+Drive breakthrough performance with AI-enabled applications and services Data Processing 
+Data engines ready for AI Cloud and Data Center Overview 
+Powering AI, HPC, and modern workloads with NVIDIA AI Storage 
+Bringing codesigned enterprise storage into the era of agentic AI AI Factory 
+Full-stack infrastructure for scalable AI workloads AI Grid 
+Scale AI across connected, distributed AI infrastructure Accelerated Computing 
+Accelerated computing uses specialized hardware to boost IT performance Cloud Computing 
+On-demand IT resources and services, enabling scalability and intelligent insights Colocation 
+Accelerate the scaling of AI across your organization Networking 
+High speed ethernet interconnect solutions and services Sustainable Computing 
+Save energy and lower cost with AI and accelerated computing Virtualization 
+NVIDIA virtual GPU software delivers powerful GPU performance Design and Simulation Overview 
+Streamline building, operating, and connecting metaverse apps Computer Aided-Engineering 
+Develop real-time interactive design using AI-accelerated real-time digital twins Digital Twin Development 
+Harness the power of large-scale, physically-based OpenUSD simulation Rendering 
+Bring state-of-the-art rendering to professional workflows Robotic Simulation 
+Innovative solutions to take on your robotics, edge, and vision AI challenges Scientific Visualization 
+Enablies researchers to visualize their large datasets at interactive speeds Vehicle Simulation 
+AI-defined vehicles are transforming the future of mobility Extended Reality 
+Transform workflows with immersive, scalable interactions in virtual environments High-Performance Computing Overview 
+Discover NVIDIA’s HPC solutions for AI, simulation, and accelerated computing HPC and AI 
+Boost accuracy with GPU-accelerating HPC and AI Scientific Visualization 
+Enables researchers to visualize large datasets at interactive speeds Simulation and Modeling 
+Accelerate simulation workloads Quantum Computing 
+Fast-tracking the advancement of scientific innovations with QPUs Robotics and Edge AI Overview 
+Innovative solutions to take on robotics, edge, and vision AI challenges Robotics 
+GPU-accelerated advances in AI perception, simulation, and software Edge AI 
+Bring the power of NVIDIA AI to the edge for real-time decision-making solutions Vision AI 
+Transform data into valuable insights using vision AI AI Grid 
+Scale AI-native services efficiently across connected, distributed AI infrastructure Autonomous Vehicles Overview 
+AI-enhanced vehicles are transforming the future of mobility Open Source AV Models and Tools 
+For reasoning-based AV systems AV Simulation 
+Explore high-fidelity sensor simulation for safe autonomous vehicle development Infrastructure 
+Essential data center tools for safe autonomous vehicle development Safety 
+State-of-the-art system for AV safety, from the cloud to the car Industries Overview Architecture, Engineering, Construction &amp; Operations Automotive Energy Financial Services Government Healthcare and Life Sciences Higher Education Industrial Sector Media and Entertainment Restaurants Retail and CPG Robotics Semiconductor Telecommunications 
+
+Shop 
+Drivers 
+Support Agreements This site requires Javascript in order to view all its content. Please enable Javascript in order to access all the functionality of this web site. Here are the instructions how to enable JavaScript in your web browser. 
+Agreements 
+Agreements 
+Agreements Download PDF 
+NVIDIA Internal Scientific Research and Development Model License 
+Last Modified: April 11, 2025 
+IMPORTANT NOTICE – PLEASE READ AND AGREE BEFORE USING THE NVIDIA MODELS 
+This NVIDIA Internal Scientific Research and Development Model License (the “Agreement”) is a legal agreement between the Legal Entity that You represent, or if no entity is identified, You and NVIDIA Corporation and its Affiliates (“NVIDIA”) and governs Your use of the Models that NVIDIA provides to You under this Agreement. NVIDIA and You are each a “party” and collectively the “parties.” 
+Purpose: Although the Models are not designed or intended to generate works for sale or distribution, NVIDIA confirms that the Models, Derivative Models, and any of their outputs may be used for research and development, including any non-production efforts to develop new technologies. 
+
+Definitions . The following definitions apply to this Agreement: 
+
+“ Legal Entity ” means the union of the acting entity and all other entities that control, are controlled by, or are under common control with that entity. For the purposes of this definition, “ control ” means (a) the power, direct or indirect, to cause the direction or management of such entity, whether by contract or otherwise, or (b) ownership of fifty percent (50%) or more of the outstanding shares, or (c) beneficial ownership of such entity. 
+
+“ Derivative Model ” means all (a) modifications to the Model, (b) works based on the Model, and (c) any other derivative works of the Model. An output is not a Derivative Model. 
+
+“ Model ” means the machine learning model, software, checkpoints, learnt weights, algorithms, parameters, configuration files and documentation shared under this Agreement. 
+
+“ You ” or “ Your ” means an individual or Legal Entity exercising permissions granted by this Agreement. 
+
+License Grant . The rights granted herein are explicitly conditioned on Your full compliance with the terms of this Agreement. Subject to the terms and conditions of this Agreement, NVIDIA hereby grants to You a limited, worldwide, non-exclusive, no-charge, royalty-free, revocable license to install, use, reproduce, prepare Derivative Models, and configure the Model for the sole purpose of Your internal, scientific research and development and in a non-production environment. 
+
+Conditions on Use . The Model and any Derivative Model are subject to additional terms as described in Section 3 of this Agreement and govern Your use. 
+
+The Model and any Derivative Model may not be distributed, deployed, sublicensed, publicly displayed, publicly performed, or sublicensed by You. You may not use the Model or a Derivative Model in a production environment or for the purpose of generating works for sale or distribution. 
+
+If You institute copyright or patent litigation against any entity (including a cross-claim or counterclaim in a lawsuit) alleging that the Model or a Derivative Model constitutes direct or contributory copyright or patent infringement, then any licenses granted to You under this Agreement for that Model or Derivative Model will terminate as of the date such litigation is filed. 
+
+NVIDIA owns the Model and any Derivative Models created by NVIDIA. Subject to NVIDIA’s underlying ownership rights in the Model or its Derivative Models, You are and will be the owner of Your Derivative Models. NVIDIA claims no ownership rights in outputs. You are responsible for outputs and their subsequent uses. Except as expressly granted in this Agreement, (a) NVIDIA reserves all rights, interests and remedies in connection with the Model and (b) no other license or right is granted to You by implication, estoppel or otherwise. 
+
+Components Under Other Licenses . The Models may include or be distributed with components provided with separate legal notices or terms that accompany the components, such as an Open Source Software License or other third-party license. The components are subject to the applicable other licenses, including any proprietary notices, disclaimers, requirements and extended use rights; except that this Agreement will prevail regarding the use of third-party Open Source Software License, unless a third-party Open Source Software License requires its license terms to prevail. “ Open Source Software License ” means any software, data or documentation subject to any license identified as an open source license by the Open Source Initiative ( https://opensource.org ), Free Software Foundation ( https://www.fsf.org ) or other similar open source organization or listed by the Software Package Data Exchange (SPDX) Workgroup under the Linux Foundation ( https://www.spdx.org ). 
+
+Trademarks. This Agreement does not grant permission to use the trade names, trademarks, service marks, or product names of NVIDIA, except as required for reasonable and customary use in describing the origin of the Model and reproducing the content of the “Notice” text file. 
+
+Termination . This Agreement will automatically terminate without notice from NVIDIA if You fail to comply with any of the terms in this Agreement or if You commence or participate in any legal proceeding against NVIDIA with respect to the Models, Derivative Models or any output or results of them. Upon any termination, You must stop using and destroy all copies of the NVIDIA Models and Derivative Models. Upon written request, You will certify in writing that You have complied with your commitments under this Section 5. All provisions of the Agreement will survive termination, except for the licenses granted to You (Section 2). 
+
+Disclaimer of Warranty. Unless required by applicable law or agreed to in writing, NVIDIA provides the Model on an “AS IS” BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied, including, without limitation, any warranties or conditions of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A PARTICULAR PURPOSE. You are solely responsible for determining the appropriateness of using or redistributing the Model, Derivative Models and outputs and assume any risks associated with Your exercise of permissions under this Agreement. 
+
+Limitation of Liability. In no event and under no legal theory, whether in tort (including negligence), contract, or otherwise, unless required by applicable law (such as deliberate and grossly negligent acts) or agreed to in writing, will NVIDIA be liable to You for damages, including any direct, indirect, special, incidental, or consequential damages of any character arising as a result of this Agreement or out of the use or inability to use the Model, Derivative Models or outputs (including but not limited to damages for loss of goodwill, work stoppage, computer failure or malfunction, or any and all other commercial damages or losses), even if NVIDIA has been advised of the possibility of such damages. 
+
+Indemnity. You will indemnify and hold harmless NVIDIA from and against any claim by any third party arising out of or related to Your use or distribution of the Model, Model Derivatives or outputs. 
+
+Feedback. NVIDIA appreciates Your feedback, and You agree that NVIDIA may use it without restriction or compensation to You. 
+
+Governing Law. This Agreement will be governed in all respects by the laws of the United States and the laws of the State of Delaware, without regard to conflict of laws principles or the United Nations Convention on Contracts for the International Sale of Goods. The state and federal courts residing in Santa Clara County, California will have exclusive jurisdiction over any dispute or claim arising out of or related to this Agreement, and the parties irrevocably consent to personal jurisdiction and venue in those courts; except that, either party may apply for injunctive remedies or an equivalent type of urgent legal relief in any jurisdiction. 
+
+Trade and Compliance. You agree to comply with all applicable export, import, trade and economic sanctions laws and regulations, as amended, including without limitation U.S. Export Administration Regulations and Office of Foreign Assets Control regulations. These laws include restrictions on destinations, end-users and end-use. 
+Version Release Date: April 7, 2025 Company Information 
+About Us 
+Company Overview 
+Investors 
+Venture Capital (NVentures) 
+NVIDIA Foundation 
+Research 
+Corporate Sustainability 
+Technologies 
+Careers News and Events 
+Newsroom 
+Company Blog 
+Technical Blog 
+Webinars 
+Stay Informed 
+Events Calendar 
+GTC AI Conference 
+NVIDIA On-Demand Popular Links 
+Developers 
+Partners 
+Executive Insights 
+Startups and VCs 
+Documentation 
+Technical Training 
+Training for IT Professionals 
+Professional Services for Data Science Follow NVIDIA NVIDIA United States 
+Privacy Policy 
+Your Privacy Choices 
+Terms of Service 
+Accessibility 
+Corporate Policies 
+Product Security 
+Contact Copyright © 2026 NVIDIA Corporation</pre><button id="atlas-theme-toggle" type="button" aria-label="切换为浅色主题" aria-pressed="false">☀️ 浅色</button>
+<script id="atlas-theme-script">
+(()=>{
+  const root=document.documentElement;
+  const button=document.getElementById('atlas-theme-toggle');
+  button.addEventListener('click',()=>{
+    const light=root.dataset.theme!=='light';
+    root.dataset.theme=light?'light':'dark';
+    button.textContent=light?'🌙 深色':'☀️ 浅色';
+    button.setAttribute('aria-pressed',String(light));
+    button.setAttribute('aria-label',light?'切换为深色主题':'切换为浅色主题');
+    window.dispatchEvent(new Event('atlas-theme-change'));
+  });
+})();
+</script></body></html>

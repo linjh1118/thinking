@@ -1,0 +1,560 @@
+<!doctype html><html lang="zh-CN" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>官方网页响应 · 静态阅读</title><style>body{max-width:1000px;margin:40px auto;padding:0 24px;background:#0c111c;color:#dfe9fa;font:16px/1.8 sans-serif}a{color:#93caff}pre{white-space:pre-wrap;word-break:break-word}</style><style id="atlas-theme-style">
+html{color-scheme:dark}
+#atlas-theme-toggle{position:fixed;top:14px;right:18px;z-index:10000;display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:9px 14px;border:1px solid #53617b;border-radius:999px;background:#182234;color:#f1f5ff;box-shadow:0 4px 18px #0003;font:600 13px/1.2 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;cursor:pointer}
+#atlas-theme-toggle:hover{border-color:#a2b8ee}
+#atlas-theme-toggle:focus-visible{outline:3px solid #79b7ff;outline-offset:3px}
+.topbar,.crumb{padding-right:136px}
+html[data-theme="light"]{color-scheme:light;--bg:#f5f7fb;--panel:#ffffff;--panel2:#edf1f8;--line:#cbd5e1;--text:#172338;--muted:#4b5d75;--accent:#6243b5}
+html[data-theme="light"] body{background:radial-gradient(circle at 55% -10%,#dce5ff88,transparent 34%),#f5f7fb;color:#172338}
+html[data-theme="light"] #atlas-theme-toggle{background:#fff;color:#172338;border-color:#8090aa}
+html[data-theme="light"] :is(.rail,.stat,.doc,.card2,.datecard,.box,.recent-releases,.branch,.repo,.next,.control,.panel,.panel-head,.toolbar){background:#fff;color:#172338;border-color:#cbd5e1}
+html[data-theme="light"] .controls{background:#f5f7fbf2}
+html[data-theme="light"] :is(.search,.chip,.button,.ghost,.variant,select){background:#edf1f8;color:#253b5a;border-color:#bdc9da}
+html[data-theme="light"] :is(.chip.active,.button.primary){background:#304b8b;color:#fff;border-color:#304b8b}
+html[data-theme="light"] :is(.brand,.hero p,.lead,.lead2,.footnote,.team p,.meta,.stat span,.leaf time,.leaf .status,.branch-pack>summary,.lane-title,.empty,.legend,.recent-note,.recent-head p,.recent-releases details,.recent-scroll small,.rail nav a,.back,.crumb a,blockquote){color:#4b5d75}
+html[data-theme="light"] :is(.kicker,.vault,.callout-title,.recent-head h2){color:#315aa3}
+html[data-theme="light"] :is(.note a,.recent-scroll a,.recent-links a,.box a,.open){color:#2455ad}
+html[data-theme="light"] .wikilink{color:#6741a5!important}
+html[data-theme="light"] .recent-links .recent-note{color:#136344}
+html[data-theme="light"] :is(th,.recent-scroll th){background:#e5ecf6;color:#2a4162}
+html[data-theme="light"] :is(th,td,.recent-scroll th,.recent-scroll td,.branch-pack,.branch-lane){border-color:#cbd5e1}
+html[data-theme="light"] pre{background:#e9eef6;color:#25334a;border-color:#bdc9da}
+html[data-theme="light"] :is(.note p code,.note li code,code){background:#e9eef6;color:#25334a}
+html[data-theme="light"] .code-lang{color:#53657e}
+html[data-theme="light"] .callout{background:#ede7fa}
+html[data-theme="light"] .callout.tldr{background:#e1edfc}
+html[data-theme="light"] .callout.insight{background:#dcf3ee}
+html[data-theme="light"] .badge{background:#e0e9f8;color:#304b76}
+html[data-theme="light"] .leaf:before{border-color:#fff}
+html[data-theme="light"] :is(.branch-name,.team h2,.leaf:hover b){color:color-mix(in srgb,var(--team),#172338 58%)}
+html[data-theme="light"] .branch-scroll .leaf b{color:#172338}
+/* Survey tree originally used a paper palette; use a true dark first view. */
+html[data-theme="dark"] body:has(.forest){background:#0f1117;color:#e8edf6;background-image:none}
+html[data-theme="dark"] .forest :is(.team-box,.trunk a,.twig a){background:#171d28;color:#e8edf6;border-color:#3c485e}
+html[data-theme="dark"] .forest :is(.trunk,.twig){border-color:#3c485e}
+html[data-theme="dark"] body:has(.forest) .nav a{background:#171d28;color:#aec8ff;border-color:#4a5870}
+html[data-theme="light"] :is(.team-box,.grid>article,.trunk a,.twig a,.audit-main a,.audit-branch a){background:#fff;color:#253b5a;border-color:#bdc9da}
+html[data-theme="light"] :is(.lead,.lead2,.sub,.recent-releases p,.recent-status,.recent-heading>span,.lane-title,.branch-label){color:#4b5d75!important}
+html[data-theme="light"] :is(.card,.doc-card){background:#fff;color:#172338;border-color:#cbd5e1}
+html[data-theme="light"] :is(.card p,.doc-card p,.card h2,.doc-card h2){color:#253b5a}
+/* Preserve the original AgentScaler dimensions/type; only alternate colors. */
+html[data-theme="light"] .poster{background:#faf8f4;color:#30251e}
+html[data-theme="light"] .poster :is(.bottom-strip,.fig-cap){background:#f0e9df}
+html[data-theme="light"] .poster :is(p.body,.gap-box p,.stage-item p,.trick-box p,.bstrip p,.rtable td,.ood-table td,.abl-card .adesc){color:#463c34}
+html[data-theme="light"] .poster :is(.sec-head h2,.gap-box .title,.stitle,.flabel,.trick-title,.hl,.rtable td.left,.ood-table td.left,.abl-card .aname){color:#785011}
+html[data-theme="light"] .poster :is(.rtable .ours td,.ood-table .ours td,.rtable .cat td){background:#fff0cb;color:#624209}
+html[data-theme="light"] .poster :is(.rtable th,.ood-table th){background:#eadac2;color:#543a17}
+html[data-theme="light"] .poster :is(.abl-card,.formula-box){background:#f4ede3;border-color:#d8c5aa}
+html[data-theme="light"] .poster :is(.fig-cap,.bhead){color:#65584c}
+html[data-theme="light"] .poster :is(.hl,.stitle,.trick-title,.flabel){color:#785011!important}
+html[data-theme="light"] .quality-warning .callout-title{color:#805000!important}
+html[data-theme="light"] .poster :is(.backlinks a,.adelta){color:#9b5108}
+html[data-theme="light"] .poster .score-box .sub{color:#e7d9c8}
+html[data-theme="light"] .poster .score-box .num{color:#fbbf24}
+html[data-theme="light"] mjx-container,html[data-theme="light"] mjx-container *{color:#3d3026!important}
+html[data-theme="light"] mjx-container svg,html[data-theme="light"] mjx-container svg *{fill:#3d3026!important}
+@media(max-width:700px){#atlas-theme-toggle{top:10px;right:10px}.topbar{padding-top:42px;padding-right:0}.crumb{padding-top:42px;padding-right:0}}
+</style></head><body><h1>官方网页响应 · 静态阅读</h1><p>若这里只显示站点导航，原始响应为动态壳；完整正文请打开官方网页，不能视为已离线归档。</p><p><a href="https://docs.nvidia.com/tao/tao-toolkit/latest/text/embedding/video_clip/overview.html">打开官方原文 ↗</a> · <a href="overview.html.raw.txt">原始HTML响应源码（不运行脚本）</a></p><pre>InternVideo2-CLIP Introduction — Tao Toolkit Skip to main content Back to top Ctrl + K 
+Tao Toolkit Choose version Search Ctrl + K Search Ctrl + K 
+Tao Toolkit Choose version 
+Table of Contents 
+Introduction 
+Overview 
+Migration Guides 
+Migrating to TAO 7.0 
+Migrating to TAO 6.0 
+Migrating to TAO 5.5 
+Migrating to the TAO API from TAO 5.3.0 
+Migrating from TAO 4.0.x to TAO 5.0.0 
+Migrating from TAO 3.x to TAO 4.0 
+Migrating from Legacy TLT to TAO 
+Getting Started 
+Getting Started with NVIDIA TAO Toolkit 
+Model Zoo 
+Overview 
+Foundation Models 
+Dataset 
+Data Annotation Format 
+Annotations 
+Offline Data Augmentation 
+Auto-Label 
+Mask Auto Label 
+Grounding DINO 
+2D Grounding 
+Video Reasoning Annotation 
+Data Analytics 
+Data Mining 
+Generating Embeddings 
+Targeted Mode Matching (TMM) 
+Gap Analysis 
+Embedding Model Fine-tuning 
+Overview 
+CLIP 
+CLIP Introduction 
+CLIP Training, Evaluation, Inference, and Export 
+Using CLIP Embeddings 
+InternVideo2-CLIP 
+InternVideo2-CLIP Introduction 
+InternVideo2-CLIP Training, Evaluation, Inference, and Export 
+Using InternVideo2-CLIP Embeddings 
+Cosmos-Embed1 
+VLM Model Fine-tuning 
+Vision-Language Model (VLM) Fine-Tuning 
+Cosmos-Reason 
+Computer Vision 
+Overview 
+Self-Supervised Learning 
+Self-Supervised Learning 
+Nv-DINOv2 
+DINOv3 
+Masked Autoencoders (MAE) 
+Image Classification 
+Object Detection 
+Grounding DINO 
+DINO 
+Co-DETR 
+OCDNet 
+Deformable DETR 
+RT-DETR 
+Segmentation 
+SegFormer 
+Instance Segmentation 
+Data Input for Instance Segmentation 
+Mask2former 
+Mask Auto Labeler 
+Mask Grounding DINO 
+OneFormer 
+Visual ChangeNet 
+Visual ChangeNet-Segmentation 
+Visual ChangeNet-Classification 
+Depth Estimation - Monocular and Stereo 
+Monocular Depth Estimation 
+Stereo Depth Estimation 
+Fast Foundation Stereo 
+3D Perception 
+PointPillars 
+BEVFusion 
+Sparse4D 
+Sparse4D 
+Panoptic 3D Reconstruction with NVIDIA TAO Toolkit 
+NvPanoptix3D 
+CenterPose 
+CenterPose 
+Recognition &amp; Re-Identification 
+Metric Learning Recognition 
+Metric Learning Recognition 
+ReIdentificationNet 
+ReIdentificationNet 
+ReIdentificationNet Transformer 
+ReIdentificationNet Transformer 
+Character Recognition 
+OCRNet 
+Pose Classification 
+PoseClassificationNet 
+ActionRecognitionNet 
+Optical Inspection 
+SiameseOI 
+Model Optimization 
+Knowledge Distillation 
+Model Pruning 
+Quantization Aware Training 
+Post-Training Quantization 
+Quantizing a model in TAO (TAO Quant) 
+1. Terminology 
+2. Getting Started 
+3. Choosing a Backend 
+4. Configuration 
+6. Skipping Layers From Quantization 
+7. TorchAO Backend (Weight-Only PTQ) 
+8. ModelOpt PyTorch Backend (Static PTQ) 
+9. ModelOpt ONNX Backend (Static PTQ) 
+10. API Reference 
+11. Extending TAO Quant With a Custom Backend 
+12. Limitations and Current Status 
+AutoML 
+AutoML 
+Reference Workflows 
+Reference Workflows 
+Data Enhanced Fine-tuning (DEFT) 
+DEFT for Automated Optical Inspection 
+DEFT for Object Detection 
+DEFT for DINOv3 Self-Supervised Learning 
+Training Pipeline Features 
+Automatic Mixed Precision 
+Deterministic Training and Reproducibility 
+Best Checkpoint Saving 
+Visualizing Training 
+MLOps 
+Overview 
+TAO WandB Integration 
+TAO Clearml Integration 
+Deploying to Inference SDKs 
+TAO Deploy Overview 
+CenterPose with TAO Deploy 
+CLIP with TAO Deploy 
+InternVideo2-CLIP with TAO Deploy 
+Classification (PyTorch) with TAO Deploy 
+Classification (TF1) with TAO Deploy 
+Classification (TF2) with TAO Deploy 
+Deformable DETR with TAO Deploy 
+DINO with TAO Deploy 
+Grounding DINO with TAO Deploy 
+DetectNet_v2 with TAO Deploy 
+DSSD with TAO Deploy 
+EfficientDet (TF1) with TAO Deploy 
+EfficientDet (TF2) with TAO Deploy 
+Faster RCNN with TAO Deploy 
+LPRNet with TAO Deploy 
+MAE with TAO Deploy 
+Mask RCNN with TAO Deploy 
+Mask2former with TAO Deploy 
+MLRecogNet with TAO Deploy 
+Monocular Depth with TAO Deploy 
+Multitask Image Classification with TAO Deploy 
+OCDNet with TAO Deploy 
+RetinaNet with TAO Deploy 
+RT-DETR with TAO Deploy 
+Sparse4D with TAO Deploy 
+SSD with TAO Deploy 
+Segformer with TAO Deploy 
+UNet with TAO Deploy 
+YOLOv3 with TAO Deploy 
+YOLOv4 with TAO Deploy 
+YOLOv4-tiny with TAO Deploy 
+OCRNet with TAO Deploy 
+SiameseOI with TAO Deploy 
+Stereo Depth with TAO Deploy 
+VisualChangeNet-Classification with TAO Deploy 
+VisualChangeNet-Segmentation with TAO Deploy 
+Mask Grounding DINO with TAO Deploy 
+PointPillars with TAO Deploy 
+Integrating TAO Models with NSight DL Designer 
+Integrating TAO CV Models with Triton Inference Server 
+Optimizing and Profiling with TensorRT 
+TRTEXEC with ActionRecognitionNet 
+TRTEXEC with BodyPoseNet 
+TRTEXEC with CenterPose 
+TRTEXEC with CLIP 
+TRTEXEC with Classification TF1/TF2/PyT 
+TRTEXEC with Deformable-DETR 
+TRTEXEC with DetectNet-v2 
+TRTEXEC with DINO 
+TRTEXEC with DSSD 
+TRTEXEC with EfficientDet TF1/TF2 
+TRTEXEC with Facial Landmarks Estimation 
+TRTEXEC with Faster RCNN 
+TRTEXEC with Grounding DINO 
+TRTEXEC with LPRNet 
+TRTEXEC with MAE 
+TRTEXEC with Metric Learning Recognition 
+TRTEXEC with Mask RCNN 
+TRTEXEC with Multitask Classification 
+TRTEXEC with OCDNet 
+TRTEXEC with OCRNet 
+TRTEXEC with PointPillars 
+TRTEXEC with PoseClassificationNet 
+TRTEXEC with ReIdentificationNet 
+TRTEXEC with ReIdentificationNet Transformer 
+TRTEXEC with RetinaNet 
+TRTEXEC with RT-DETR 
+TRTEXEC with Segformer 
+TRTEXEC with SiameseOI 
+TRTEXEC with SSD 
+TRTEXEC with UNet 
+TRTEXEC with YOLO_v3 
+TRTEXEC with YOLO_v4 
+TRTEXEC with YOLO_v4_tiny 
+TRTEXEC with VisualChangeNet 
+TRTEXEC with Mask2former 
+TRTEXEC with Mask Grounding DINO 
+Integrating TAO Models into DeepStream 
+Deploying to DeepStream for Classification TF1/TF2/PyTorch 
+Deploying to DeepStream for Multitask Classification 
+Deploying to DeepStream for DetectNet_v2 
+Deploying to DeepStream for Deformable DETR 
+Deploying to DeepStream for DINO 
+Deploying to DeepStream for DSSD 
+Deploying to DeepStream for EfficientDet 
+Deploying to DeepStream for FasterRCNN 
+Deploying to DeepStream for RetinaNet 
+Deploying to DeepStream for SSD 
+Deploying to DeepStream for YOLOv3 
+Deploying to DeepStream for YOLOv4 
+Deploying to DeepStream for YOLOv4-tiny 
+Deploying to DeepStream for MaskRCNN 
+Deploying to Deepstream for UNet 
+Deploying to Deepstream for Segformer 
+Deploying nvOCDR to DeepStream 
+More Information 
+Release Notes 
+Frequently Asked Questions 
+Troubleshooting Guide 
+Tutorial Videos 
+Getting started with NVIDIA TAO 
+Create Custom Multi-Modal Fusion Models 
+Use Visual Prompt for In-Context Segmentation with NVIDIA TAO 
+Estimate and Track Object Poses with the NVIDIA TAO FoundationPose Model 
+Open Vocabulary Object Detection with NVIDIA Grounding-DINO 
+Use Text Prompts for Auto-Labeling with NVIDIA TAO 
+Visualize Model Training with TensorBoard 
+Support Information 
+Acknowledgements 
+Deprecations 
+Deprecations 
+TensorFlow 2.x [Deprecated] 
+Image Classification (TF2) 
+EfficientDet (TF2) 
+TensorFlow 1.x [Deprecated] 
+Body Pose Estimation 
+Body Pose Estimation 
+Character Recognition 
+LPRNet 
+Emotion Classification 
+Facial Landmarks Estimation 
+Facial Landmarks Estimation 
+Gaze Estimation 
+Gesture Recognition 
+HeartRate Estimation 
+Instance Segmentation 
+Data Input for Instance Segmentation 
+MaskRCNN 
+Image Classification (TF1) 
+Multitask Image Classification 
+Object Detection 
+DetectNet_v2 
+FasterRCNN 
+YOLOv3 
+YOLOv4 
+YOLOv4-tiny 
+SSD 
+DSSD 
+RetinaNet 
+EfficientDet (TF1) 
+Semantic Segmentation 
+UNET 
+Bring Your Own Model (BYOM)[DEPRECATED] 
+
+InternVideo2-CLIP 
+InternVideo2-CLIP Introduction 
+InternVideo2-CLIP Introduction # 
+InternVideo2-CLIP is a dual-encoder video-text embedding model that aligns short
+video clips and text in a shared 512-dimensional space. You can use it for
+text-to-video retrieval, zero-shot video classification, and video-anomaly
+search. 
+TAO Toolkit supports fine-tuning InternVideo2-CLIP on custom video-text data and
+zero-shot evaluation of the pretrained model. 
+The video_clip task supports the following subtasks: 
+
+train 
+
+evaluate 
+
+inference 
+
+export 
+
+default_specs 
+The gen_trt_engine action belongs to TAO Deploy. It is not a video_clip subtask. 
+For full training, evaluation, inference, and export commands, refer to InternVideo2-CLIP Training and Deployment . 
+For downstream application examples that use InternVideo2-CLIP embeddings, refer
+to Using InternVideo2-CLIP Embeddings . 
+For engine generation and NVIDIA ® TensorRT ™ usage notes, refer to Deploying InternVideo2-CLIP . 
+Supported Models # 
+The video_clip task supports a single model.type value, internvideo2-clip-l14 . It pairs an InternVideo2 L14 vision tower, which uses
+a patch size of 14, 24 transformer blocks, and an embedding width of 1024, with
+a MobileCLIP mobileclip_b text tower, which uses 12 transformer blocks and a
+77-token context length. Both towers project into a shared 512-dimensional
+embedding space. The default input resolution is 224, and the default model.num_frames value is 8 . 
+
+Model type 
+Image size 
+Frames 
+Embedding dimension 
+Vision tower 
+Text tower 
+
+internvideo2-clip-l14 
+224 
+8 
+512 
+InternVideo2 L14 
+MobileCLIP mobileclip_b 
+The clip task handles the image-only C-RADIO, SigLIP2, and OpenCLIP
+families. The video_clip task rejects any other model.type at build
+time, because the video dataloader emits a five-dimensional [B, T, C, H, W] batch that only the InternVideo2-CLIP adapter consumes. 
+Note 
+The model.canonicalize_text and dataset.augmentation settings have no
+effect on this task. The InternVideo2-CLIP adapter applies the same fixed
+frame transform for training and evaluation. 
+Model Weights # 
+InternVideo2-CLIP accepts two initialization forms: a set of component weight
+sources, or one complete checkpoint. Each weight-source field defaults to null , so you must choose one of the two forms in your experiment
+specification. 
+In the component form, model.internvideo2clip_hf_id supplies the vision
+encoder and the CLIP alignment head, and model.text_encoder supplies the
+MobileCLIP text tower. The model.text_encoder field is required in this
+form. The model.vision_encoder and model.clip_head fields are optional
+explicit overrides for the two components that model.internvideo2clip_hf_id otherwise provides. Each of these fields
+accepts either a local file path or a HuggingFace repository identifier. TAO
+resolves repository identifiers through the ambient HuggingFace cache, so set HF_HOME before you run any subtask. 
+In the complete form, model.pretrained_ckpt points at a local .pth file
+that holds the complete model state dictionary. When you set this field, it
+overrides everything else and TAO ignores the component sources. 
+Within the component form, TAO loads the vision keys first, then the text keys,
+and applies the alignment head last. The alignment head overwrites any
+overlapping vision and text keys. 
+Setting every weight-source field to null constructs the architecture with
+random initialization. Training from random initialization is not a validated
+path in this release. 
+The suggested HuggingFace repository for the vision encoder and the alignment
+head is OpenGVLab/InternVideo2_distillation_models . TAO pins a specific
+revision of that repository. A repository identifier that you supply yourself
+resolves at its own default branch instead. 
+Set model.text_encoder to the MobileCLIP text-tower weights. The expected
+file is mobileclip_blt.pt , which you obtain from HuggingFace. 
+Note 
+The model.text_encoder field is required whenever you set model.pretrained_ckpt to null and set any other weight source,
+because the MobileCLIP weights are not part of the InternVideo2-CLIP
+repository. Omitting it in that case raises an error at model build time. The
+one exception is the all-null configuration described above, which builds the
+architecture without pretrained weights. 
+Limitations # 
+Keep the following constraints in mind when you plan an InternVideo2-CLIP
+experiment. 
+
+The task supports only the internvideo2-clip-l14 model type. 
+
+The dataset.&lt;split&gt;.type field accepts only video_text . This task has
+no image-text dataset type. 
+
+The model configuration fixes model.num_frames and bakes it into the
+temporal position embedding at build time, so you cannot change it for an
+existing checkpoint. 
+
+The model.use_flash_attn , model.use_fused_rmsnorm , and model.use_fused_mlp toggles default to false and require additional flash-attn CUDA extensions in the environment. 
+
+The dataset.train.video_text.caption_mode values all and one_per_field apply to training only and require train.loss_type: internvideo2_vtc . 
+Warning 
+TAO Deploy consumes only the combined Open Neural Network Exchange (ONNX)
+export, and 32-bit floating point (FP32) is the validated TensorRT
+precision. FP16 is available but is not the recommended path. Refer to Deploying InternVideo2-CLIP . 
+Data Input for InternVideo2-CLIP # 
+Your video files can live anywhere on disk. A metadata JSON or JSONL file
+references them, and you point TAO at that file with dataset.&lt;split&gt;.video_text.metadata . You can also supply a list of metadata
+files, in which case TAO concatenates their records. This input format is
+metadata plus video files, not WebDataset tar shards. 
+Path Resolution # 
+Metadata files often store video paths that were recorded on a different
+machine. Two fields reconcile those stored paths with your local layout: path_prefix_mapping remaps a stored path prefix to a local one, and data_root supplies a root directory for relative paths. dataset : train : type : video_text video_text : metadata : /data/vad/metadata.json data_root : /data/vad/videos path_prefix_mapping : /mnt/original/videos : /data/vad/videos 
+Metadata Schemas # 
+TAO detects the metadata schema automatically from the file contents, so you do
+not declare it. TAO recognizes three layouts. Nested Per-Video Chunks # 
+This is the canonical schema. The file holds a JSON array of video records. Each
+record carries video_path , split , anomaly_type , video_id , dataset , total_frames , and a chunks list. Each entry in chunks carries chunk_index , is_anomaly , start_time_sec , end_time_sec , start_frame , end_frame , and the caption fields. [ { &quot;video_path&quot; : &quot;/data/vad/videos/store_0142.mp4&quot; , &quot;split&quot; : &quot;train&quot; , &quot;anomaly_type&quot; : &quot;Shoplifting&quot; , &quot;video_id&quot; : &quot;store_0142&quot; , &quot;dataset&quot; : &quot;vad&quot; , &quot;total_frames&quot; : 4500 , &quot;chunks&quot; : [ { &quot;chunk_index&quot; : 0 , &quot;is_anomaly&quot; : false , &quot;start_time_sec&quot; : 0.0 , &quot;end_time_sec&quot; : 8.0 , &quot;start_frame&quot; : 0 , &quot;end_frame&quot; : 240 , &quot;caption&quot; : &quot;A customer walks along the aisle and looks at the shelf.&quot; }, { &quot;chunk_index&quot; : 1 , &quot;is_anomaly&quot; : true , &quot;start_time_sec&quot; : 8.0 , &quot;end_time_sec&quot; : 16.0 , &quot;start_frame&quot; : 240 , &quot;end_frame&quot; : 480 , &quot;caption&quot; : &quot;A customer conceals an item inside a jacket and leaves.&quot; } ] } ] 
+Each chunk becomes one training sample with its own temporal bounds, and the
+sample identifier is &lt;dataset&gt;/&lt;video_id&gt;#&lt;chunk_index&gt; . The caption_fields setting selects which record or chunk keys become captions.
+The caption_fields default is [caption] , which applies whenever you omit
+the key. Set caption_fields to null or to an empty list to fall back to [anomaly_type] instead, which is the useful setting for this schema. A chunk
+that is not an anomaly and carries no caption falls back to the literal string Normal . MSR-VTT Style # 
+This schema is a JSON object with a videos section and a sentences section. Use it for standard retrieval benchmarks. { &quot;videos&quot; : [ { &quot;video_id&quot; : &quot;video7010&quot; , &quot;split&quot; : &quot;test&quot; , &quot;video_path&quot; : &quot;/data/msrvtt/video7010.mp4&quot; } ], &quot;sentences&quot; : [ { &quot;video_id&quot; : &quot;video7010&quot; , &quot;caption&quot; : &quot;A man is riding a motorcycle down a road.&quot; }, { &quot;video_id&quot; : &quot;video7010&quot; , &quot;caption&quot; : &quot;Someone rides a motorbike along a highway.&quot; } ] } Flat Rows # 
+This schema is a JSON array or a JSONL file with one row per sample. Each row
+carries a video path key and a caption key, plus optional category , split,
+and temporal-bound keys. [ { &quot;video_path&quot; : &quot;/data/clips/clip_00001.mp4&quot; , &quot;caption&quot; : &quot;A dog runs across a beach toward the water.&quot; , &quot;category&quot; : &quot;animal&quot; , &quot;split&quot; : &quot;train&quot; , &quot;start_time_sec&quot; : 2.5 , &quot;end_time_sec&quot; : 10.5 } ] 
+TAO checks the layouts in order. A JSON array whose first record carries a chunks list is read as nested per-video chunks. A JSON object carrying both videos and sentences is read as MSR-VTT. A file with a .jsonl extension is read as flat rows, as is any remaining JSON array. A top-level JSON
+object that matches none of these raises an error rather than degrading
+silently. 
+Training and Evaluation Splits # 
+The same metadata file can serve both training and evaluation. The split field filters the records that each dataset section reads. The shipped
+specifications define the shared video_text block once as a YAML anchor and
+reuse it for validation and inference, overriding only the fields that differ: dataset : train : type : video_text video_text : &amp;vt metadata : /data/vad/metadata.json split : train caption_fields : [ caption ] num_frames : ${model.num_frames} val : type : video_text video_text : &lt;&lt; : *vt split : test 
+Video Decoding and Frame Sampling # 
+TAO decodes each clip through a chain of three backends. It tries PyAV first,
+then the FFmpeg command-line tool, and then OpenCV. The first backend that
+succeeds wins, and TAO logs the winning backend once per process. A silent fallback
+from PyAV to the command-line tool is roughly 10 times slower, which is why
+TAO logs the active backend. 
+TAO samples num_frames indices uniformly across the temporal bounds of the
+clip. A clip that is shorter than num_frames pads by repeating its last
+frame. 
+During training, TAO skips a clip that fails to decode and advances the loader
+to the next sample. During evaluation and inference, TAO disables substitution
+so that the gallery and query indices stay aligned. 
+Inference Text Input # 
+The inference.query block defines what you embed or search with. Set input_texts for inline prompts, input_videos for inline video paths, and text_file for a plain-text file that holds one prompt per line. TAO merges
+the prompts from text_file with input_texts and removes duplicates. 
+An example prompt file looks like this: A person throws a bag over a fence.
+A car drives the wrong way down a one-way street.
+A crowd runs away from a storefront. 
+Set inference.query.text_file to the path of this file in your experiment
+specification. 
+End-to-End Workflow # 
+The following two paths illustrate common InternVideo2-CLIP workflows. For full
+command details, refer to InternVideo2-CLIP Training and Deployment . 
+Fine-Tuning on Custom Video Data # 
+Use this path when you have domain-specific video-text pairs and want to
+fine-tune the pretrained model on your data. 
+
+Prepare your metadata 
+Write a metadata JSON or JSONL file in one of the recognized schemas and
+confirm that the video paths resolve on your machine. 
+
+Obtain the text-encoder weights 
+Set model.text_encoder to the MobileCLIP mobileclip_blt.pt weights. 
+
+Train 
+Run full fine-tuning, or enable Low-Rank Adaptation (LoRA) with the LoRA
+experiment specification. 
+
+Evaluate 
+
+Export 
+Set export.encoder_type to combined and export.batch_size to -1 so that TAO Deploy can consume the result. 
+
+Generate a TensorRT Engine 
+
+Evaluate or Infer with the Engine 
+Zero-Shot Evaluation of the Pretrained Model # 
+Use this path to measure the pretrained model on your own data without any
+training. 
+
+Configure the experiment specification 
+Point dataset.val.video_text at your evaluation metadata and set the
+weight sources described in Model Weights . 
+
+Evaluate 
+The evaluate.checkpoint field is required in the shipped specification. 
+previous 
+InternVideo2-CLIP 
+next 
+InternVideo2-CLIP Training, Evaluation, Inference, and Export On this page 
+Supported Models 
+Model Weights 
+Limitations 
+Data Input for InternVideo2-CLIP 
+Path Resolution 
+Metadata Schemas 
+Nested Per-Video Chunks 
+MSR-VTT Style 
+Flat Rows 
+Training and Evaluation Splits 
+Video Decoding and Frame Sampling 
+Inference Text Input 
+End-to-End Workflow 
+Fine-Tuning on Custom Video Data 
+Zero-Shot Evaluation of the Pretrained Model Privacy Policy | Manage My Privacy | Do Not Sell or Share My Data | Terms of Service | Accessibility | Corporate Policies | Product Security | Contact 
+Copyright © 2026, NVIDIA Corporation. 
+Last updated on Oct 19, 2026.</pre><button id="atlas-theme-toggle" type="button" aria-label="切换为浅色主题" aria-pressed="false">☀️ 浅色</button>
+<script id="atlas-theme-script">
+(()=>{
+  const root=document.documentElement;
+  const button=document.getElementById('atlas-theme-toggle');
+  button.addEventListener('click',()=>{
+    const light=root.dataset.theme!=='light';
+    root.dataset.theme=light?'light':'dark';
+    button.textContent=light?'🌙 深色':'☀️ 浅色';
+    button.setAttribute('aria-pressed',String(light));
+    button.setAttribute('aria-label',light?'切换为深色主题':'切换为浅色主题');
+    window.dispatchEvent(new Event('atlas-theme-change'));
+  });
+})();
+</script></body></html>

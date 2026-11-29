@@ -1,0 +1,1200 @@
+
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../../../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Using InternVideo2-CLIP Embeddings &#8212; Tao Toolkit</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../../_static/styles/theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+<link href="../../../_static/styles/pydata-sphinx-theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/styles/nvidia-sphinx-theme.css?v=df3ac72c" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=767de534" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=95c83b7e" />
+  
+  <!-- So that users can add custom icons -->
+  <script src="../../../_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
+<link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
+
+    <script rel="preload" src="../../../_static/modal-table.js"></script>
+    <script src="../../../_static/documentation_options.js?v=630906c7"></script>
+    <script src="../../../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../../_static/scrollspy-patch.js?v=edc4054a"></script>
+    <script src="../../../_static/external-links.js"></script>
+    <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../../../_static/copybutton.js?v=65e89d2a"></script>
+    <script src="../../../_static/design-tabs.js?v=f930bc37"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'text/embedding/video_clip/applications';</script>
+    <script>
+        DOCUMENTATION_OPTIONS.theme_version = '0.16.1';
+        DOCUMENTATION_OPTIONS.theme_switcher_json_url = '../versions1.json';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '7.3.0';
+        DOCUMENTATION_OPTIONS.show_version_warning_banner =
+            true;
+        </script>
+    <script src="../../../_static/version-patch.js?v=3e13fdd2"></script>
+    <link rel="icon" href="../../../_static/favicon.ico"/>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+    <link rel="next" title="Cosmos-Embed1" href="../cosmos_embed1.html" />
+    <link rel="prev" title="InternVideo2-CLIP Training, Evaluation, Inference, and Export" href="training.html" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+    <meta name="docbuild:last-update" content="Oct 19, 2026"/>
+
+    <script src="https://assets.adobedtm.com/5d4962a43b79/c1061d2c5e7b/launch-191c2462b890.min.js" ></script>
+    
+
+
+  </head>
+  
+  
+  <body data-bs-spy="scroll" data-bs-target=".bd-toc-nav" data-offset="180" data-bs-root-margin="0px 0px -60%" data-default-mode="">
+
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../../../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../../../_static/nvidia-logo-horiz-rgb-blk-for-screen.svg" class="logo__image only-light" alt="Tao Toolkit - Home"/>
+    <img src="../../../_static/nvidia-logo-horiz-rgb-wht-for-screen.svg" class="logo__image only-dark pst-js-only" alt="Tao Toolkit - Home"/>
+  
+  
+    <p class="title logo__title">Tao Toolkit</p>
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+
+
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-2"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-2"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-2"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-2">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../../../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../../../_static/nvidia-logo-horiz-rgb-blk-for-screen.svg" class="logo__image only-light" alt="Tao Toolkit - Home"/>
+    <img src="../../../_static/nvidia-logo-horiz-rgb-wht-for-screen.svg" class="logo__image only-dark pst-js-only" alt="Tao Toolkit - Home"/>
+  
+  
+    <p class="title logo__title">Tao Toolkit</p>
+  
+</a>
+
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+
+
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-3"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-3"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-3"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-3">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="Table of Contents">
+  <p class="bd-links__title" role="heading" aria-level="1">Table of Contents</p>
+  <div class="bd-toc-item navbar-nav"><p aria-level="2" class="caption" role="heading"><span class="caption-text">Introduction</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../overview.html">Overview</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Migration Guides</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../migration_guides/migrating_to_tao_7.0.html">Migrating to TAO 7.0</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../migration_guides/migrating_to_tao_6.0.html">Migrating to TAO 6.0</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../migration_guides/migrating_to_tao_5.5.html">Migrating to TAO 5.5</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../migration_guides/migrating_to_tao_5.3_toolkit_apis.html">Migrating to the TAO API from TAO 5.3.0</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../migration_guides/migrating_to_tao_5.0.html">Migrating from TAO 4.0.x to TAO 5.0.0</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../migration_guides/migrating_to_tao_4.0.html">Migrating from TAO 3.x to TAO 4.0</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../migration_guides/migrating_older_tlt_to_tao.html">Migrating from Legacy TLT to TAO</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Getting Started</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../getting_started.html">Getting Started with NVIDIA TAO Toolkit</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Model Zoo</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../model_zoo/overview.html">Overview</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../foundation_models/overview.html">Foundation Models</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Dataset</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../data_annotation_format.html">Data Annotation Format</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../data_services/annotations.html">Annotations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../data_services/augment.html">Offline Data Augmentation</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../data_services/auto-label/index.html">Auto-Label</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../data_services/auto-label/mask_auto_label.html">Mask Auto Label</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../data_services/auto-label/grounding_dino.html">Grounding DINO</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../data_services/auto-label/2d_grounding.html">2D Grounding</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../data_services/auto-label/video_reasoning_annotation.html">Video Reasoning Annotation</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1"><a class="reference internal" href="../../data_services/data_analytics.html">Data Analytics</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../data_services/data_mining/index.html">Data Mining</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../data_services/data_mining/embedding.html">Generating Embeddings</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../data_services/data_mining/tmm.html">Targeted Mode Matching (TMM)</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1"><a class="reference internal" href="../../data_services/gap_analysis.html">Gap Analysis</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Embedding Model Fine-tuning</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../overview.html">Overview</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../clip/index.html">CLIP</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../clip/overview.html">CLIP Introduction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../clip/training.html">CLIP Training, Evaluation, Inference, and Export</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../clip/applications.html">Using CLIP Embeddings</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 current active has-children"><a class="reference internal" href="index.html">InternVideo2-CLIP</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="overview.html">InternVideo2-CLIP Introduction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="training.html">InternVideo2-CLIP Training, Evaluation, Inference, and Export</a></li>
+<li class="toctree-l2 current active"><a class="current reference internal" href="#">Using InternVideo2-CLIP Embeddings</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1"><a class="reference internal" href="../cosmos_embed1.html">Cosmos-Embed1</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">VLM Model Fine-tuning</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../vlm_finetuning/index.html">Vision-Language Model (VLM) Fine-Tuning</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../vlm_finetuning/cosmos_rl.html">Cosmos-Reason</a></li>
+</ul>
+</details></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Computer Vision</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../cv_finetuning/overview.html">Overview</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../cv_finetuning/pytorch/self_supervised_learning/index.html">Self-Supervised Learning</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../cv_finetuning/pytorch/self_supervised_learning/overview.html">Self-Supervised Learning</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../cv_finetuning/pytorch/self_supervised_learning/nvdinov2.html">Nv-DINOv2</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../cv_finetuning/pytorch/self_supervised_learning/dinov3.html">DINOv3</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../cv_finetuning/pytorch/self_supervised_learning/mae.html">Masked Autoencoders (MAE)</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cv_finetuning/pytorch/image_classification_pyt.html">Image Classification</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../cv_finetuning/pytorch/object_detection/index.html">Object Detection</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../cv_finetuning/pytorch/object_detection/grounding_dino.html">Grounding DINO</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../cv_finetuning/pytorch/object_detection/dino.html">DINO</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../cv_finetuning/pytorch/object_detection/co_detr.html">Co-DETR</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../cv_finetuning/pytorch/object_detection/ocd.html">OCDNet</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../cv_finetuning/pytorch/object_detection/deformable_detr.html">Deformable DETR</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../cv_finetuning/pytorch/object_detection/rt_detr.html">RT-DETR</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../cv_finetuning/pytorch/segmentation.html">Segmentation</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../cv_finetuning/pytorch/segformer.html">SegFormer</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../cv_finetuning/pytorch/instance_segmentation/index.html">Instance Segmentation</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../cv_finetuning/pytorch/instance_segmentation/dataset_format.html">Data Input for Instance Segmentation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../cv_finetuning/pytorch/instance_segmentation/mask2former.html">Mask2former</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../cv_finetuning/pytorch/instance_segmentation/mal.html">Mask Auto Labeler</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../cv_finetuning/pytorch/instance_segmentation/mask_grounding_dino.html">Mask Grounding DINO</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../cv_finetuning/pytorch/instance_segmentation/oneformer.html">OneFormer</a></li>
+</ul>
+</details></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../cv_finetuning/pytorch/visual_changenet/index.html">Visual ChangeNet</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../cv_finetuning/pytorch/visual_changenet/visual_changenet_segment.html">Visual ChangeNet-Segmentation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../cv_finetuning/pytorch/visual_changenet/visual_changenet_classify.html">Visual ChangeNet-Classification</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../cv_finetuning/pytorch/depth_estimation/index.html">Depth Estimation - Monocular and Stereo</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../cv_finetuning/pytorch/depth_estimation/monocular_depth_estimation.html">Monocular Depth Estimation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../cv_finetuning/pytorch/depth_estimation/stereo_depth_estimation.html">Stereo Depth Estimation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../cv_finetuning/pytorch/depth_estimation/fast_foundation_stereo.html">Fast Foundation Stereo</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../cv_finetuning/pytorch/three_d_point_cloud.html">3D Perception</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../cv_finetuning/pytorch/point_cloud/pointpillars.html">PointPillars</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../cv_finetuning/pytorch/bevfusion.html">BEVFusion</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../cv_finetuning/pytorch/sparse4d/index.html">Sparse4D</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../cv_finetuning/pytorch/sparse4d/sparse4d.html">Sparse4D</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../cv_finetuning/pytorch/panoptic_3d_reconstruction/index.html">Panoptic 3D Reconstruction with NVIDIA TAO Toolkit</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../cv_finetuning/pytorch/panoptic_3d_reconstruction/nvpanoptix3d.html">NvPanoptix3D</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../cv_finetuning/pytorch/centerpose/index.html">CenterPose</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../cv_finetuning/pytorch/centerpose/centerpose.html">CenterPose</a></li>
+</ul>
+</details></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../cv_finetuning/pytorch/recognition.html">Recognition &amp; Re-Identification</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../cv_finetuning/pytorch/metric_learning_recognition/index.html">Metric Learning Recognition</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../cv_finetuning/pytorch/metric_learning_recognition/metric_learning_recognition.html">Metric Learning Recognition</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../cv_finetuning/pytorch/re_identification/index.html">ReIdentificationNet</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../cv_finetuning/pytorch/re_identification/re_identification.html">ReIdentificationNet</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../cv_finetuning/pytorch/re_identification_transformer/index.html">ReIdentificationNet Transformer</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../cv_finetuning/pytorch/re_identification_transformer/re_identification_transformer.html">ReIdentificationNet Transformer</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../cv_finetuning/pytorch/character_recognition/index.html">Character Recognition</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../cv_finetuning/pytorch/character_recognition/ocrnet.html">OCRNet</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../cv_finetuning/pytorch/pose_classification/index.html">Pose Classification</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../cv_finetuning/pytorch/pose_classification/pose_classification.html">PoseClassificationNet</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2"><a class="reference internal" href="../../cv_finetuning/pytorch/action_recognition_net.html">ActionRecognitionNet</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../cv_finetuning/pytorch/siamese_oi/index.html">Optical Inspection</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../cv_finetuning/pytorch/siamese_oi/siamese_oi.html">SiameseOI</a></li>
+</ul>
+</details></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Model Optimization</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../distillation.html">Knowledge Distillation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../model_pruning.html">Model Pruning</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../quantization_aware_training.html">Quantization Aware Training</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../post_training_quantization.html">Post-Training Quantization</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../tao_quant.html">Quantizing a model in TAO (TAO Quant)</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../tao_quant/terminology.html">1. Terminology</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tao_quant/getting_started.html">2. Getting Started</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tao_quant/choosing_a_backend.html">3. Choosing a Backend</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tao_quant/configuration.html">4. Configuration</a></li>
+
+<li class="toctree-l2"><a class="reference internal" href="../../tao_quant/skip_layers.html">6. Skipping Layers From Quantization</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tao_quant/backends_torchao.html">7. TorchAO Backend (Weight-Only PTQ)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tao_quant/backends_modelopt_pytorch.html">8. ModelOpt PyTorch Backend (Static PTQ)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tao_quant/backends_modelopt_onnx.html">9. ModelOpt ONNX Backend (Static PTQ)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tao_quant/api_reference.html">10. API Reference</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tao_quant/extending_backends.html">11. Extending TAO Quant With a Custom Backend</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tao_quant/limitations.html">12. Limitations and Current Status</a></li>
+</ul>
+</details></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">AutoML</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../automl/automl.html">AutoML</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Reference Workflows</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../reference_workflows/index.html">Reference Workflows</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../reference_workflows/deft/index.html">Data Enhanced Fine-tuning (DEFT)</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../reference_workflows/deft/aoi.html">DEFT for Automated Optical Inspection</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../reference_workflows/deft/object_detection.html">DEFT for Object Detection</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../reference_workflows/deft/dinov3_ssl.html">DEFT for DINOv3 Self-Supervised Learning</a></li>
+</ul>
+</details></li>
+</ul>
+</details></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Training Pipeline Features</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../automatic_mixed_precision.html">Automatic Mixed Precision</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../deterministic_training.html">Deterministic Training and Reproducibility</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../best_checkpoint_saving.html">Best Checkpoint Saving</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../tensorboard_visualization.html">Visualizing Training</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../mlops/index.html">MLOps</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../mlops/overview.html">Overview</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../mlops/wandb.html">TAO WandB Integration</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../mlops/clearml.html">TAO Clearml Integration</a></li>
+</ul>
+</details></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Deploying to Inference SDKs</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../tao_deploy/tao_deploy_overview.html">TAO Deploy Overview</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../tao_deploy/centerpose.html">CenterPose with TAO Deploy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tao_deploy/clip.html">CLIP with TAO Deploy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tao_deploy/video_clip.html">InternVideo2-CLIP with TAO Deploy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tao_deploy/classification_pyt.html">Classification (PyTorch) with TAO Deploy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tao_deploy/classification_tf1.html">Classification (TF1) with TAO Deploy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tao_deploy/classification_tf2.html">Classification (TF2) with TAO Deploy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tao_deploy/deformable_detr.html">Deformable DETR with TAO Deploy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tao_deploy/dino.html">DINO with TAO Deploy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tao_deploy/grounding_dino.html">Grounding DINO with TAO Deploy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tao_deploy/detectnet_v2.html">DetectNet_v2 with TAO Deploy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tao_deploy/dssd.html">DSSD with TAO Deploy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tao_deploy/efficientdet_tf1.html">EfficientDet (TF1) with TAO Deploy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tao_deploy/efficientdet_tf2.html">EfficientDet (TF2) with TAO Deploy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tao_deploy/faster_rcnn.html">Faster RCNN with TAO Deploy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tao_deploy/lprnet.html">LPRNet with TAO Deploy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tao_deploy/mae.html">MAE with TAO Deploy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tao_deploy/mask_rcnn.html">Mask RCNN with TAO Deploy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tao_deploy/mask2former.html">Mask2former with TAO Deploy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tao_deploy/metric_learning_recognition.html">MLRecogNet with TAO Deploy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tao_deploy/mono_depth.html">Monocular Depth with TAO Deploy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tao_deploy/multitask_classification.html">Multitask Image Classification with TAO Deploy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tao_deploy/ocdnet.html">OCDNet with TAO Deploy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tao_deploy/retinanet.html">RetinaNet with TAO Deploy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tao_deploy/rtdetr.html">RT-DETR with TAO Deploy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tao_deploy/sparse4d.html">Sparse4D with TAO Deploy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tao_deploy/ssd.html">SSD with TAO Deploy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tao_deploy/segformer.html">Segformer with TAO Deploy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tao_deploy/unet.html">UNet with TAO Deploy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tao_deploy/yolo_v3.html">YOLOv3 with TAO Deploy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tao_deploy/yolo_v4.html">YOLOv4 with TAO Deploy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tao_deploy/yolo_v4_tiny.html">YOLOv4-tiny with TAO Deploy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tao_deploy/ocrnet.html">OCRNet with TAO Deploy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tao_deploy/siamese_oi.html">SiameseOI with TAO Deploy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tao_deploy/stereo_depth.html">Stereo Depth with TAO Deploy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tao_deploy/visual_changenet_classification.html">VisualChangeNet-Classification with TAO Deploy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tao_deploy/visual_changenet_segmentation.html">VisualChangeNet-Segmentation with TAO Deploy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tao_deploy/mask_grounding_dino.html">Mask Grounding DINO with TAO Deploy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tao_deploy/pointpillars.html">PointPillars with TAO Deploy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tao_deploy/nsight_dl_designer_integration.html">Integrating TAO Models with NSight DL Designer</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1"><a class="reference internal" href="../../tao_cv_triton_inf_server/index.html">Integrating TAO CV Models with Triton Inference Server</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../trtexec_integration/index.html">Optimizing and Profiling with TensorRT</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../trtexec_integration/trtexec_action_recognition_net.html">TRTEXEC with ActionRecognitionNet</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../trtexec_integration/trtexec_bodyposenet.html">TRTEXEC with BodyPoseNet</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../trtexec_integration/trtexec_centerpose.html">TRTEXEC with CenterPose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../trtexec_integration/trtexec_clip.html">TRTEXEC with CLIP</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../trtexec_integration/trtexec_classification_ds.html">TRTEXEC with Classification TF1/TF2/PyT</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../trtexec_integration/trtexec_deformable_detr.html">TRTEXEC with Deformable-DETR</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../trtexec_integration/trtexec_detectnet_v2.html">TRTEXEC with DetectNet-v2</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../trtexec_integration/trtexec_dino.html">TRTEXEC with DINO</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../trtexec_integration/trtexec_dssd.html">TRTEXEC with DSSD</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../trtexec_integration/trtexec_efficientdet.html">TRTEXEC with EfficientDet TF1/TF2</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../trtexec_integration/trtexec_fpenet.html">TRTEXEC with Facial Landmarks Estimation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../trtexec_integration/trtexec_frcnn.html">TRTEXEC with Faster RCNN</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../trtexec_integration/trtexec_grounding_dino.html">TRTEXEC with Grounding DINO</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../trtexec_integration/trtexec_lprnet.html">TRTEXEC with LPRNet</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../trtexec_integration/trtexec_mae.html">TRTEXEC with MAE</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../trtexec_integration/trtexec_mlrecognet.html">TRTEXEC with Metric Learning Recognition</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../trtexec_integration/trtexec_mrcnn.html">TRTEXEC with Mask RCNN</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../trtexec_integration/trtexec_multitask_classification.html">TRTEXEC with Multitask Classification</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../trtexec_integration/trtexec_ocdnet.html">TRTEXEC with OCDNet</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../trtexec_integration/trtexec_ocrnet.html">TRTEXEC with OCRNet</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../trtexec_integration/trtexec_pointpillars.html">TRTEXEC with PointPillars</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../trtexec_integration/trtexec_pose_classification.html">TRTEXEC with PoseClassificationNet</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../trtexec_integration/trtexec_re_identification.html">TRTEXEC with ReIdentificationNet</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../trtexec_integration/trtexec_re_identification_transformer.html">TRTEXEC with ReIdentificationNet Transformer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../trtexec_integration/trtexec_retinanet.html">TRTEXEC with RetinaNet</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../trtexec_integration/trtexec_rtdetr.html">TRTEXEC with RT-DETR</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../trtexec_integration/trtexec_segformer.html">TRTEXEC with Segformer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../trtexec_integration/trtexec_siamese_oi.html">TRTEXEC with SiameseOI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../trtexec_integration/trtexec_ssd.html">TRTEXEC with SSD</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../trtexec_integration/trtexec_unet.html">TRTEXEC with UNet</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../trtexec_integration/trtexec_yolo_v3.html">TRTEXEC with YOLO_v3</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../trtexec_integration/trtexec_yolo_v4.html">TRTEXEC with YOLO_v4</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../trtexec_integration/trtexec_yolo_v4_tiny.html">TRTEXEC with YOLO_v4_tiny</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../trtexec_integration/trtexec_visual_changenet.html">TRTEXEC with VisualChangeNet</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../trtexec_integration/trtexec_mask2former.html">TRTEXEC with Mask2former</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../trtexec_integration/trtexec_mask_grounding_dino.html">TRTEXEC with Mask Grounding DINO</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../ds_tao/deepstream_tao_integration.html">Integrating TAO Models into DeepStream</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../ds_tao/classification_ds.html">Deploying to DeepStream for Classification TF1/TF2/PyTorch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../ds_tao/multitask_classification_ds.html">Deploying to DeepStream for Multitask Classification</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../ds_tao/detectnet_v2_ds.html">Deploying to DeepStream for DetectNet_v2</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../ds_tao/deformable_detr_ds.html">Deploying to DeepStream for Deformable DETR</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../ds_tao/dino_ds.html">Deploying to DeepStream for DINO</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../ds_tao/dssd_ds.html">Deploying to DeepStream for DSSD</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../ds_tao/efficientdet_ds.html">Deploying to DeepStream for EfficientDet</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../ds_tao/frcnn_ds.html">Deploying to DeepStream for FasterRCNN</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../ds_tao/retinanet_ds.html">Deploying to DeepStream for RetinaNet</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../ds_tao/ssd_ds.html">Deploying to DeepStream for SSD</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../ds_tao/yolo_v3_ds.html">Deploying to DeepStream for YOLOv3</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../ds_tao/yolo_v4_ds.html">Deploying to DeepStream for YOLOv4</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../ds_tao/yolo_v4_tiny_ds.html">Deploying to DeepStream for YOLOv4-tiny</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../ds_tao/mrcnn_ds.html">Deploying to DeepStream for MaskRCNN</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../ds_tao/unet_ds.html">Deploying to Deepstream for UNet</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../ds_tao/segformer_ds.html">Deploying to Deepstream for Segformer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../ds_tao/nvocdr_ds.html">Deploying nvOCDR to DeepStream</a></li>
+</ul>
+</details></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">More Information</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../release_notes.html">Release Notes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../faqs.html">Frequently Asked Questions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../troubleshooting_guide.html">Troubleshooting Guide</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../tutorial_videos/index.html">Tutorial Videos</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../tutorial_videos/getting_started_w_tao.html">Getting started with NVIDIA TAO</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tutorial_videos/create_multi-modal_fusion.html">Create Custom Multi-Modal Fusion Models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tutorial_videos/use_visual_prompt_for_in-context_seg.html">Use Visual Prompt for In-Context Segmentation with NVIDIA TAO</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tutorial_videos/estimate_and_track_object_poses_w_foundationpose.html">Estimate and Track Object Poses with the NVIDIA TAO FoundationPose Model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tutorial_videos/open_vocabulary_object_detection_w_grounding-dino.html">Open Vocabulary Object Detection with NVIDIA Grounding-DINO</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tutorial_videos/use_text_prompts_for_auto-labeling.html">Use Text Prompts for Auto-Labeling with NVIDIA TAO</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../tutorial_videos/visualize_model_training_w_tensorboard.html">Visualize Model Training with TensorBoard</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1"><a class="reference internal" href="../../support.html">Support Information</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../acknowledgements.html">Acknowledgements</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Deprecations</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../deprecations/index.html">Deprecations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../deprecations/tensorflow_2/index.html">TensorFlow 2.x [Deprecated]</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../deprecations/tensorflow_2/image_classification_tf2.html">Image Classification (TF2)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../deprecations/tensorflow_2/efficientdet_tf2.html">EfficientDet (TF2)</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../deprecations/tensorflow_1/index.html">TensorFlow 1.x [Deprecated]</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../../deprecations/tensorflow_1/bodypose_estimation/index.html">Body Pose Estimation</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../deprecations/tensorflow_1/bodypose_estimation/bodyposenet.html">Body Pose Estimation</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../../deprecations/tensorflow_1/character_recognition/index.html">Character Recognition</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../deprecations/tensorflow_1/character_recognition/lprnet.html">LPRNet</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3"><a class="reference internal" href="../../deprecations/tensorflow_1/emotion_classification/index.html">Emotion Classification</a></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../../deprecations/tensorflow_1/facial_landmarks_estimation/index.html">Facial Landmarks Estimation</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../deprecations/tensorflow_1/facial_landmarks_estimation/facial_landmarks_estimation.html">Facial Landmarks Estimation</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3"><a class="reference internal" href="../../deprecations/tensorflow_1/gaze_estimation/index.html">Gaze Estimation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../deprecations/tensorflow_1/gesture_recognition/index.html">Gesture Recognition</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../deprecations/tensorflow_1/heartrate_estimation/index.html">HeartRate Estimation</a></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../../deprecations/tensorflow_1/instance_segmentation/index.html">Instance Segmentation</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../deprecations/tensorflow_1/instance_segmentation/dataset_format.html">Data Input for Instance Segmentation</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../deprecations/tensorflow_1/instance_segmentation/mask_rcnn.html">MaskRCNN</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3"><a class="reference internal" href="../../deprecations/tensorflow_1/image_classification.html">Image Classification (TF1)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../deprecations/tensorflow_1/multitask_image_classification.html">Multitask Image Classification</a></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../../deprecations/tensorflow_1/object_detection/index.html">Object Detection</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../deprecations/tensorflow_1/object_detection/detectnet_v2.html">DetectNet_v2</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../deprecations/tensorflow_1/object_detection/fasterrcnn.html">FasterRCNN</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../deprecations/tensorflow_1/object_detection/yolo_v3.html">YOLOv3</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../deprecations/tensorflow_1/object_detection/yolo_v4.html">YOLOv4</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../deprecations/tensorflow_1/object_detection/yolo_v4_tiny.html">YOLOv4-tiny</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../deprecations/tensorflow_1/object_detection/ssd.html">SSD</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../deprecations/tensorflow_1/object_detection/dssd.html">DSSD</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../deprecations/tensorflow_1/object_detection/retinanet.html">RetinaNet</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../deprecations/tensorflow_1/object_detection/efficientdet_tf1.html">EfficientDet (TF1)</a></li>
+</ul>
+</details></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../../deprecations/tensorflow_1/semantic_segmentation/index.html">Semantic Segmentation</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../deprecations/tensorflow_1/semantic_segmentation/unet.html">UNET</a></li>
+</ul>
+</details></li>
+</ul>
+</details></li>
+<li class="toctree-l2"><a class="reference internal" href="../../deprecations/byom/index.html">Bring Your Own Model (BYOM)[DEPRECATED]</a></li>
+</ul>
+</details></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+  </div>
+
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../../../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-home"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="index.html" class="nav-link">InternVideo2-CLIP</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Using InternVideo2-CLIP Embeddings</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="using-internvideo2-clip-embeddings">
+<h1>Using InternVideo2-CLIP Embeddings<a class="headerlink" href="#using-internvideo2-clip-embeddings" title="Link to this heading">#</a></h1>
+<p id="video-clip-applications">A trained or pretrained InternVideo2-CLIP model produces video embeddings, text
+embeddings, a <code class="docutils literal notranslate"><span class="pre">logit_scale</span></code> value, and a <code class="docutils literal notranslate"><span class="pre">logit_bias</span></code> value. The video and text
+embeddings share a single 512-dimensional space, so you can compare any clip against
+any caption with a dot product.</p>
+<p>The examples below load a combined Open Neural Network Exchange (ONNX) model with
+ONNX Runtime and run the graph directly. The same tensor names and shapes apply to an
+NVIDIA® TensorRT™ engine that TAO Deploy builds from that ONNX file, so you can swap the
+runtime without changing the surrounding code. Refer to
+<a class="reference internal" href="../../tao_deploy/video_clip.html#video-clip-deploy"><span class="std std-ref">Deploying the Model</span></a> for the engine build. If you prefer not to
+run the graph yourself, the <code class="docutils literal notranslate"><span class="pre">video_clip</span> <span class="pre">inference</span></code> subtask writes the same embeddings
+to Hierarchical Data Format version 5 (HDF5) files. Refer to
+<a class="reference internal" href="training.html#video-clip-training"><span class="std std-ref">Training and Inference</span></a> for that path.</p>
+<section id="preprocessing-video-clips">
+<h2>Preprocessing Video Clips<a class="headerlink" href="#preprocessing-video-clips" title="Link to this heading">#</a></h2>
+<div class="admonition important" id="video-clip-applications-preprocessing">
+<p class="admonition-title">Important</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">export</span></code> subtask defaults to <code class="docutils literal notranslate"><span class="pre">export.opset_version:</span> <span class="pre">23</span></code>, which current ONNX
+Runtime releases cannot load. To run the ONNX Runtime examples on this page, re-export
+with <code class="docutils literal notranslate"><span class="pre">export.opset_version=20</span></code>, or build a TensorRT engine and use the engine path
+instead. Refer to
+<a class="reference internal" href="../../tao_deploy/video_clip.html#video-clip-deploy"><span class="std std-ref">InternVideo2-CLIP with TAO Deploy</span></a> for the engine route.</p>
+</div>
+<p>Every snippet on this page starts from the same video tensor. The model consumes a
+float32 array of shape <code class="docutils literal notranslate"><span class="pre">(B,</span> <span class="pre">T,</span> <span class="pre">3,</span> <span class="pre">224,</span> <span class="pre">224)</span></code>, where <code class="docutils literal notranslate"><span class="pre">T</span></code> is <code class="docutils literal notranslate"><span class="pre">model.num_frames</span></code> and
+defaults to eight. To build it, sample <code class="docutils literal notranslate"><span class="pre">num_frames</span></code> frame indices uniformly across the
+clip, resize each frame to 224 by 224 with bicubic interpolation, scale the pixels into
+the range 0 to 1, and normalize with the ImageNet per-channel mean and standard
+deviation. Clips that hold fewer frames than <code class="docutils literal notranslate"><span class="pre">num_frames</span></code> repeat their last frame until
+the tensor is full.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">PIL</span><span class="w"> </span><span class="kn">import</span> <span class="n">Image</span>
+
+<span class="n">IMAGENET_MEAN</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">0.485</span><span class="p">,</span> <span class="mf">0.456</span><span class="p">,</span> <span class="mf">0.406</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>
+<span class="n">IMAGENET_STD</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">0.229</span><span class="p">,</span> <span class="mf">0.224</span><span class="p">,</span> <span class="mf">0.225</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">preprocess_clip</span><span class="p">(</span><span class="n">video_path</span><span class="p">,</span> <span class="n">num_frames</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="mi">224</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Return one clip as a float32 array of shape (1, T, 3, 224, 224).&quot;&quot;&quot;</span>
+    <span class="c1"># Decode with your preferred reader (PyAV, OpenCV, or decord).</span>
+    <span class="n">frames</span> <span class="o">=</span> <span class="n">decode_rgb_frames</span><span class="p">(</span><span class="n">video_path</span><span class="p">)</span>  <span class="c1"># list of RGB PIL images</span>
+    <span class="n">total</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">frames</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">total</span> <span class="o">&gt;=</span> <span class="n">num_frames</span><span class="p">:</span>
+        <span class="n">indices</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">total</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="n">num_frames</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="c1"># Short clips pad by repeating the last frame.</span>
+        <span class="n">indices</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="n">num_frames</span><span class="p">,</span> <span class="n">total</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span>
+        <span class="n">indices</span><span class="p">[:</span><span class="n">total</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">total</span><span class="p">)</span>
+
+    <span class="n">sampled</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">index</span> <span class="ow">in</span> <span class="n">indices</span><span class="p">:</span>
+        <span class="n">frame</span> <span class="o">=</span> <span class="n">frames</span><span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">index</span><span class="p">)]</span><span class="o">.</span><span class="n">resize</span><span class="p">((</span><span class="n">size</span><span class="p">,</span> <span class="n">size</span><span class="p">),</span> <span class="n">Image</span><span class="o">.</span><span class="n">BICUBIC</span><span class="p">)</span>
+        <span class="n">array</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span> <span class="o">/</span> <span class="mf">255.0</span>   <span class="c1"># (224, 224, 3) in [0, 1]</span>
+        <span class="n">array</span> <span class="o">=</span> <span class="p">(</span><span class="n">array</span> <span class="o">-</span> <span class="n">IMAGENET_MEAN</span><span class="p">)</span> <span class="o">/</span> <span class="n">IMAGENET_STD</span>
+        <span class="n">sampled</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">array</span><span class="o">.</span><span class="n">transpose</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>              <span class="c1"># (3, 224, 224)</span>
+
+    <span class="n">clip</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">stack</span><span class="p">(</span><span class="n">sampled</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>               <span class="c1"># (T, 3, 224, 224)</span>
+    <span class="k">return</span> <span class="n">clip</span><span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span>                                    <span class="c1"># (1, T, 3, 224, 224)</span>
+</pre></div>
+</div>
+<div class="admonition important">
+<p class="admonition-title">Important</p>
+<p>The bicubic interpolation and the ImageNet normalization statistics form a silent
+accuracy contract with training. InternVideo2-CLIP uses ImageNet statistics, not CLIP
+statistics, and applies the same deterministic transform during training and
+validation. Substituting a different resize filter or a different mean and standard
+deviation degrades retrieval quality without raising any error.</p>
+</div>
+</section>
+<section id="text-to-video-retrieval">
+<h2>Text-to-Video Retrieval<a class="headerlink" href="#text-to-video-retrieval" title="Link to this heading">#</a></h2>
+<p id="video-clip-applications-retrieval">To search a video corpus with natural language, precompute an embedding for every clip
+in the gallery, embed the text query, and rank the gallery by cosine similarity against
+the query. The
+graph already L2-normalizes both embeddings, so the explicit <code class="docutils literal notranslate"><span class="pre">l2_normalize</span></code> calls below
+are defensive no-ops.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">onnxruntime</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">ort</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">transformers</span><span class="w"> </span><span class="kn">import</span> <span class="n">AutoTokenizer</span>
+
+<span class="n">session</span> <span class="o">=</span> <span class="n">ort</span><span class="o">.</span><span class="n">InferenceSession</span><span class="p">(</span><span class="s2">&quot;video_clip_model.onnx&quot;</span><span class="p">)</span>
+<span class="n">tokenizer</span> <span class="o">=</span> <span class="n">AutoTokenizer</span><span class="o">.</span><span class="n">from_pretrained</span><span class="p">(</span><span class="s2">&quot;video_clip_model_tokenizer/&quot;</span><span class="p">)</span>
+
+<span class="n">NUM_FRAMES</span> <span class="o">=</span> <span class="mi">8</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">l2_normalize</span><span class="p">(</span><span class="n">embeddings</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">embeddings</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">embeddings</span><span class="p">,</span> <span class="n">axis</span><span class="o">=-</span><span class="mi">1</span><span class="p">,</span> <span class="n">keepdims</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+<span class="c1"># The combined graph shares one dynamic batch axis across the video and the text</span>
+<span class="c1"># inputs, so feed a matching placeholder for the tower you do not need.</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">text_placeholder</span><span class="p">(</span><span class="n">batch</span><span class="p">):</span>
+    <span class="n">ids</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="n">batch</span><span class="p">,</span> <span class="mi">77</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">{</span><span class="s2">&quot;input_ids&quot;</span><span class="p">:</span> <span class="n">ids</span><span class="p">,</span> <span class="s2">&quot;attention_mask&quot;</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ones_like</span><span class="p">(</span><span class="n">ids</span><span class="p">)}</span>
+
+<span class="c1"># Embed the gallery clip by clip.</span>
+<span class="n">gallery_embeddings</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">path</span> <span class="ow">in</span> <span class="n">video_paths</span><span class="p">:</span>
+    <span class="n">inputs</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;image&quot;</span><span class="p">:</span> <span class="n">preprocess_clip</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">num_frames</span><span class="o">=</span><span class="n">NUM_FRAMES</span><span class="p">)}</span>
+    <span class="n">inputs</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">text_placeholder</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span>
+    <span class="n">gallery_embeddings</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">session</span><span class="o">.</span><span class="n">run</span><span class="p">([</span><span class="s2">&quot;image_embedding&quot;</span><span class="p">],</span> <span class="n">inputs</span><span class="p">)[</span><span class="mi">0</span><span class="p">])</span>  <span class="c1"># (1, 512)</span>
+<span class="n">gallery_embeddings</span> <span class="o">=</span> <span class="n">l2_normalize</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">(</span><span class="n">gallery_embeddings</span><span class="p">))</span>       <span class="c1"># (N, 512)</span>
+
+<span class="c1"># Embed the text query.</span>
+<span class="n">query</span> <span class="o">=</span> <span class="s2">&quot;a delivery van blocking the loading bay&quot;</span>
+<span class="n">tokens</span> <span class="o">=</span> <span class="n">tokenizer</span><span class="p">(</span>
+    <span class="p">[</span><span class="n">query</span><span class="p">],</span> <span class="n">padding</span><span class="o">=</span><span class="s2">&quot;max_length&quot;</span><span class="p">,</span> <span class="n">truncation</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="n">max_length</span><span class="o">=</span><span class="mi">77</span><span class="p">,</span> <span class="n">return_tensors</span><span class="o">=</span><span class="s2">&quot;np&quot;</span>
+<span class="p">)</span>
+<span class="n">text_emb</span> <span class="o">=</span> <span class="n">session</span><span class="o">.</span><span class="n">run</span><span class="p">([</span><span class="s2">&quot;text_embedding&quot;</span><span class="p">],</span> <span class="p">{</span>
+    <span class="s2">&quot;image&quot;</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="mi">1</span><span class="p">,</span> <span class="n">NUM_FRAMES</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">224</span><span class="p">,</span> <span class="mi">224</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">),</span>
+    <span class="s2">&quot;input_ids&quot;</span><span class="p">:</span> <span class="n">tokens</span><span class="p">[</span><span class="s2">&quot;input_ids&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">),</span>
+    <span class="c1"># attention_mask is a required graph input, but the model ignores its values</span>
+    <span class="c1"># and always substitutes an all-ones mask internally.</span>
+    <span class="s2">&quot;attention_mask&quot;</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ones_like</span><span class="p">(</span><span class="n">tokens</span><span class="p">[</span><span class="s2">&quot;input_ids&quot;</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">),</span>
+<span class="p">})[</span><span class="mi">0</span><span class="p">]</span>                                          <span class="c1"># (1, 512)</span>
+<span class="n">text_emb</span> <span class="o">=</span> <span class="n">l2_normalize</span><span class="p">(</span><span class="n">text_emb</span><span class="p">)</span>
+
+<span class="n">scores</span> <span class="o">=</span> <span class="p">(</span><span class="n">text_emb</span> <span class="o">@</span> <span class="n">gallery_embeddings</span><span class="o">.</span><span class="n">T</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>  <span class="c1"># (N,)</span>
+<span class="n">top_k</span> <span class="o">=</span> <span class="n">scores</span><span class="o">.</span><span class="n">argsort</span><span class="p">()[::</span><span class="o">-</span><span class="mi">1</span><span class="p">][:</span><span class="mi">5</span><span class="p">]</span>
+<span class="k">for</span> <span class="n">rank</span><span class="p">,</span> <span class="n">index</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">top_k</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">rank</span><span class="si">}</span><span class="s2">. </span><span class="si">{</span><span class="n">video_paths</span><span class="p">[</span><span class="n">index</span><span class="p">]</span><span class="si">}</span><span class="s2">  </span><span class="si">{</span><span class="n">scores</span><span class="p">[</span><span class="n">index</span><span class="p">]</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>TAO runs the same protocol for you when you set <code class="docutils literal notranslate"><span class="pre">inference.mode</span></code> to <code class="docutils literal notranslate"><span class="pre">retrieval</span></code>.
+The <code class="docutils literal notranslate"><span class="pre">inference.search.search_metric</span></code> field selects <code class="docutils literal notranslate"><span class="pre">cosine</span></code> similarity or <code class="docutils literal notranslate"><span class="pre">knn</span></code>
+Euclidean distance, <code class="docutils literal notranslate"><span class="pre">inference.search.normalize</span></code> controls the L2 normalization step,
+and <code class="docutils literal notranslate"><span class="pre">inference.search.top_k</span></code> sets the number of clips returned per query. The subtask
+writes the ranked matches to <code class="docutils literal notranslate"><span class="pre">retrieval_results.json</span></code> under the results directory.
+Refer to <a class="reference internal" href="training.html#video-clip-training"><span class="std std-ref">Training and Inference</span></a> for the full configuration.</p>
+</section>
+<section id="zero-shot-video-classification">
+<h2>Zero-Shot Video Classification<a class="headerlink" href="#zero-shot-video-classification" title="Link to this heading">#</a></h2>
+<p id="video-clip-applications-classification">To classify a clip without any task-specific training data, turn each class name into a
+text prompt, embed the clip and the prompts into the shared space, and take the
+highest-scoring prompt. Score each prompt as
+<code class="docutils literal notranslate"><span class="pre">logit_scale</span> <span class="pre">*</span> <span class="pre">similarity</span> <span class="pre">+</span> <span class="pre">logit_bias</span></code>. Because <code class="docutils literal notranslate"><span class="pre">logit_bias</span></code> is a single scalar, it
+shifts every class score equally and cancels under the softmax, so it cannot change the
+ranking or the predicted class. It matters only for sigmoid-style pairwise scoring, where
+you score each video-text pair on its own. Subtract the maximum before exponentiating:
+<code class="docutils literal notranslate"><span class="pre">logit_scale</span></code> is approximately 100, and the graph returns float32, so the unshifted
+exponential overflows.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">onnxruntime</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">ort</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">transformers</span><span class="w"> </span><span class="kn">import</span> <span class="n">AutoTokenizer</span>
+
+<span class="n">session</span> <span class="o">=</span> <span class="n">ort</span><span class="o">.</span><span class="n">InferenceSession</span><span class="p">(</span><span class="s2">&quot;video_clip_model.onnx&quot;</span><span class="p">)</span>
+<span class="n">tokenizer</span> <span class="o">=</span> <span class="n">AutoTokenizer</span><span class="o">.</span><span class="n">from_pretrained</span><span class="p">(</span><span class="s2">&quot;video_clip_model_tokenizer/&quot;</span><span class="p">)</span>
+
+<span class="n">class_names</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;a person falling down&quot;</span><span class="p">,</span> <span class="s2">&quot;a road accident&quot;</span><span class="p">,</span> <span class="s2">&quot;normal traffic flow&quot;</span><span class="p">]</span>
+<span class="n">prompts</span> <span class="o">=</span> <span class="p">[</span><span class="sa">f</span><span class="s2">&quot;a video of </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">&quot;</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">class_names</span><span class="p">]</span>
+<span class="n">tokens</span> <span class="o">=</span> <span class="n">tokenizer</span><span class="p">(</span>
+    <span class="n">prompts</span><span class="p">,</span> <span class="n">padding</span><span class="o">=</span><span class="s2">&quot;max_length&quot;</span><span class="p">,</span> <span class="n">truncation</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="n">max_length</span><span class="o">=</span><span class="mi">77</span><span class="p">,</span> <span class="n">return_tensors</span><span class="o">=</span><span class="s2">&quot;np&quot;</span>
+<span class="p">)</span>
+
+<span class="n">clip</span> <span class="o">=</span> <span class="n">preprocess_clip</span><span class="p">(</span><span class="s2">&quot;street_camera.mp4&quot;</span><span class="p">,</span> <span class="n">num_frames</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>  <span class="c1"># (1, 8, 3, 224, 224)</span>
+<span class="c1"># One dynamic batch axis is shared, so repeat the clip to match the prompt count.</span>
+<span class="n">video</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">repeat</span><span class="p">(</span><span class="n">clip</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">prompts</span><span class="p">),</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>              <span class="c1"># (C, 8, 3, 224, 224)</span>
+
+<span class="c1"># attention_mask is a required graph input, but the model ignores its values.</span>
+<span class="n">outputs</span> <span class="o">=</span> <span class="n">session</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="p">{</span>
+    <span class="s2">&quot;image&quot;</span><span class="p">:</span> <span class="n">video</span><span class="p">,</span>
+    <span class="s2">&quot;input_ids&quot;</span><span class="p">:</span> <span class="n">tokens</span><span class="p">[</span><span class="s2">&quot;input_ids&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">),</span>
+    <span class="s2">&quot;attention_mask&quot;</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ones_like</span><span class="p">(</span><span class="n">tokens</span><span class="p">[</span><span class="s2">&quot;input_ids&quot;</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">),</span>
+<span class="p">})</span>
+<span class="n">image_emb</span><span class="p">,</span> <span class="n">text_emb</span><span class="p">,</span> <span class="n">logit_scale</span><span class="p">,</span> <span class="n">logit_bias</span> <span class="o">=</span> <span class="n">outputs</span>
+
+<span class="c1"># The graph already L2-normalizes its outputs; this is a defensive no-op.</span>
+<span class="n">video_emb</span> <span class="o">=</span> <span class="n">image_emb</span><span class="p">[:</span><span class="mi">1</span><span class="p">]</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">image_emb</span><span class="p">[:</span><span class="mi">1</span><span class="p">],</span> <span class="n">axis</span><span class="o">=-</span><span class="mi">1</span><span class="p">,</span> <span class="n">keepdims</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">text_emb</span> <span class="o">=</span> <span class="n">text_emb</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">text_emb</span><span class="p">,</span> <span class="n">axis</span><span class="o">=-</span><span class="mi">1</span><span class="p">,</span> <span class="n">keepdims</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+<span class="c1"># logit_bias is a scalar, so it cancels under the softmax and cannot change the</span>
+<span class="c1"># prediction. Keep it for the general form and for sigmoid-style scoring.</span>
+<span class="n">logits</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">logit_scale</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">video_emb</span> <span class="o">@</span> <span class="n">text_emb</span><span class="o">.</span><span class="n">T</span><span class="p">)</span> <span class="o">+</span> <span class="nb">float</span><span class="p">(</span><span class="n">logit_bias</span><span class="p">)</span>  <span class="c1"># (1, C)</span>
+
+<span class="c1"># Shift by the maximum before exponentiating. logit_scale is around 100 and these</span>
+<span class="c1"># are float32, so np.exp on the raw logits overflows to inf and yields nan.</span>
+<span class="n">shifted</span> <span class="o">=</span> <span class="n">logits</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="n">logits</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">max</span><span class="p">()</span>
+<span class="n">probabilities</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">shifted</span><span class="p">)</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">shifted</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Predicted: </span><span class="si">{</span><span class="n">class_names</span><span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">probabilities</span><span class="o">.</span><span class="n">argmax</span><span class="p">())]</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>The <code class="docutils literal notranslate"><span class="pre">evaluate</span></code> subtask automates this protocol when <code class="docutils literal notranslate"><span class="pre">dataset.metrics.mode</span></code> and
+<code class="docutils literal notranslate"><span class="pre">dataset.val.video_text.task_type</span></code> are both <code class="docutils literal notranslate"><span class="pre">classification</span></code>. Each category name
+becomes a query, every clip becomes a document,
+and TAO reports mean average precision (mAP), mean reciprocal rank (MRR), macro
+precision, macro recall, macro F1, and the top-1, top-5, and top-10 hit rates. Refer to
+<a class="reference internal" href="training.html#video-clip-training"><span class="std std-ref">Training and Inference</span></a> for the metric configuration.</p>
+</section>
+<section id="video-anomaly-detection">
+<h2>Video Anomaly Detection<a class="headerlink" href="#video-anomaly-detection" title="Link to this heading">#</a></h2>
+<p id="video-clip-applications-anomaly">Video anomaly detection is the use case the canonical metadata schema is built around.
+That schema splits each video into fixed temporal chunks. Every chunk carries an
+<code class="docutils literal notranslate"><span class="pre">is_anomaly</span></code> flag and an <code class="docutils literal notranslate"><span class="pre">anomaly_type</span></code> label, and each chunk becomes one sample with
+its own start and end bounds. Because the bounds travel with the sample, the dataloader
+decodes only the frames that belong to the chunk.</p>
+<p>The chunk category is the <code class="docutils literal notranslate"><span class="pre">anomaly_type</span></code> value when the chunk is flagged as anomalous
+and <code class="docutils literal notranslate"><span class="pre">Normal</span></code> otherwise. Two configuration fields shape how you use these labels:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">dataset.&lt;split&gt;.video_text.anomaly_only</span></code> keeps only the anomaly chunks. Set it when
+you fine-tune on anomaly captions alone.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">dataset.metrics.exclude_categories</span></code> defaults to <code class="docutils literal notranslate"><span class="pre">[Normal,</span> <span class="pre">Abnormal]</span></code>. Classification
+evaluation drops those two umbrella labels from the mean average precision, the mean
+reciprocal rank, and the macro averages so that they do not distort the per-class
+numbers.</p></li>
+</ul>
+<p>The following excerpt sets both fields:</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">dataset</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">train</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">video_text</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">anomaly_only</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">  </span><span class="nt">metrics</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">mode</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">classification</span>
+<span class="w">    </span><span class="nt">exclude_categories</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">&quot;Normal&quot;</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">&quot;Abnormal&quot;</span><span class="p p-Indicator">]</span>
+</pre></div>
+</div>
+<p>Operationally, build a prompt set that describes the anomalies you care about, embed
+every chunk of an incoming stream, and score each chunk against that prompt set with the
+zero-shot classification snippet above. A chunk whose top prompt score crosses the
+threshold you choose becomes a candidate detection for review. Calibrate that threshold
+on your own labeled chunks, because the right value depends on the camera, the scene, and
+the cost of a false alarm.</p>
+</section>
+<section id="direct-onnx-runtime-and-tensorrt-inference">
+<h2>Direct ONNX Runtime and TensorRT Inference<a class="headerlink" href="#direct-onnx-runtime-and-tensorrt-inference" title="Link to this heading">#</a></h2>
+<p id="video-clip-applications-direct">The following snippet shows the complete input and output structure of the combined graph
+in a single call. Use it as the reference when you integrate the model into a custom
+pipeline.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">onnxruntime</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">ort</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">transformers</span><span class="w"> </span><span class="kn">import</span> <span class="n">AutoTokenizer</span>
+
+<span class="n">session</span> <span class="o">=</span> <span class="n">ort</span><span class="o">.</span><span class="n">InferenceSession</span><span class="p">(</span><span class="s2">&quot;video_clip_model.onnx&quot;</span><span class="p">)</span>
+<span class="n">tokenizer</span> <span class="o">=</span> <span class="n">AutoTokenizer</span><span class="o">.</span><span class="n">from_pretrained</span><span class="p">(</span><span class="s2">&quot;video_clip_model_tokenizer/&quot;</span><span class="p">)</span>
+
+<span class="n">tokens</span> <span class="o">=</span> <span class="n">tokenizer</span><span class="p">(</span>
+    <span class="p">[</span><span class="s2">&quot;a forklift entering the aisle&quot;</span><span class="p">],</span>
+    <span class="n">padding</span><span class="o">=</span><span class="s2">&quot;max_length&quot;</span><span class="p">,</span> <span class="n">truncation</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="n">max_length</span><span class="o">=</span><span class="mi">77</span><span class="p">,</span> <span class="n">return_tensors</span><span class="o">=</span><span class="s2">&quot;np&quot;</span>
+<span class="p">)</span>
+<span class="n">video</span> <span class="o">=</span> <span class="n">preprocess_clip</span><span class="p">(</span><span class="s2">&quot;clip.mp4&quot;</span><span class="p">,</span> <span class="n">num_frames</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>   <span class="c1"># (1, 8, 3, 224, 224), float32</span>
+
+<span class="c1"># attention_mask is a required graph input, but the model ignores its values and</span>
+<span class="c1"># always substitutes an all-ones mask internally, so an all-ones array is equivalent.</span>
+<span class="n">outputs</span> <span class="o">=</span> <span class="n">session</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="p">{</span>
+    <span class="s2">&quot;image&quot;</span><span class="p">:</span> <span class="n">video</span><span class="p">,</span>
+    <span class="s2">&quot;input_ids&quot;</span><span class="p">:</span> <span class="n">tokens</span><span class="p">[</span><span class="s2">&quot;input_ids&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">),</span>        <span class="c1"># (1, 77)</span>
+    <span class="s2">&quot;attention_mask&quot;</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">((</span><span class="mi">1</span><span class="p">,</span> <span class="mi">77</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">),</span>       <span class="c1"># (1, 77)</span>
+<span class="p">})</span>
+<span class="n">image_emb</span><span class="p">,</span> <span class="n">text_emb</span><span class="p">,</span> <span class="n">logit_scale</span><span class="p">,</span> <span class="n">logit_bias</span> <span class="o">=</span> <span class="n">outputs</span>
+<span class="c1"># image_emb: (1, 512), text_emb: (1, 512), logit_scale and logit_bias: scalars.</span>
+</pre></div>
+</div>
+<p>A TensorRT engine that the TAO Deploy <code class="docutils literal notranslate"><span class="pre">gen_trt_engine</span></code> action builds from
+this ONNX file exposes the same three inputs and the same four output names in the same
+order. Only the batch axis is dynamic, and 32-bit floating point (FP32) is the validated
+precision. Refer to
+<a class="reference internal" href="../../tao_deploy/video_clip.html#video-clip-deploy"><span class="std std-ref">Deploying the Model</span></a> for the engine build and the batch-size
+settings.</p>
+</section>
+<section id="choosing-between-internvideo2-clip-and-cosmos-embed1">
+<h2>Choosing Between InternVideo2-CLIP and Cosmos-Embed1<a class="headerlink" href="#choosing-between-internvideo2-clip-and-cosmos-embed1" title="Link to this heading">#</a></h2>
+<p id="video-clip-applications-model-choice">InternVideo2-CLIP and <a class="reference internal" href="../cosmos_embed1.html#cosmos-embed1"><span class="std std-ref">Cosmos-Embed1</span></a> are both dual-encoder
+video-text embedding models in the TAO embedding section, and both produce video and text
+embeddings in a shared space for retrieval and zero-shot classification. InternVideo2-CLIP
+pairs an InternVideo2 L14 vision tower with a MobileCLIP text tower. It can export both
+encoders as a single combined ONNX graph with <code class="docutils literal notranslate"><span class="pre">export.encoder_type:</span> <span class="pre">combined</span></code>. It also
+supports Low-Rank Adaptation (LoRA)
+and frozen-teacher preservation regularization for parameter-efficient domain adaptation.
+Choose between the two models by running your own evaluation on your own footage, because
+the right fit depends on your domain, your label set, and your deployment constraints.</p>
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="training.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">InternVideo2-CLIP Training, Evaluation, Inference, and Export</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="../cosmos_embed1.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Cosmos-Embed1</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+
+
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav class="bd-toc-nav page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#preprocessing-video-clips">Preprocessing Video Clips</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#text-to-video-retrieval">Text-to-Video Retrieval</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#zero-shot-video-classification">Zero-Shot Video Classification</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#video-anomaly-detection">Video Anomaly Detection</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#direct-onnx-runtime-and-tensorrt-inference">Direct ONNX Runtime and TensorRT Inference</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#choosing-between-internvideo2-clip-and-cosmos-embed1">Choosing Between InternVideo2-CLIP and Cosmos-Embed1</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf"></script>
+<script defer src="../../../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+<a class="footer-brand logo" href="https://www.nvidia.com">
+  <img src="../../../_static/nvidia-logo-horiz-rgb-1c-blk-for-screen.svg" class="logo__image only-light" alt="NVIDIA"/>
+  <img src="../../../_static/nvidia-logo-horiz-rgb-1c-wht-for-screen.svg" class="logo__image only-dark" alt="NVIDIA"/>
+</a></div>
+      
+        <div class="footer-item">
+
+<div class="footer-links">
+  
+  
+  <a class="external" href="https://www.nvidia.com/en-us/about-nvidia/privacy-policy/">Privacy Policy</a>
+   | 
+  
+  
+  
+  <a class="external" href="https://www.nvidia.com/en-us/about-nvidia/privacy-center/">Manage My Privacy</a>
+   | 
+  
+  
+  
+  <a class="external" href="https://www.nvidia.com/en-us/preferences/start/">Do Not Sell or Share My Data</a>
+   | 
+  
+  
+  
+  <a class="external" href="https://www.nvidia.com/en-us/about-nvidia/terms-of-service/">Terms of Service</a>
+   | 
+  
+  
+  
+  <a class="external" href="https://www.nvidia.com/en-us/about-nvidia/accessibility/">Accessibility</a>
+   | 
+  
+  
+  
+  <a class="external" href="https://www.nvidia.com/en-us/about-nvidia/company-policies/">Corporate Policies</a>
+   | 
+  
+  
+  
+  <a class="external" href="https://www.nvidia.com/en-us/product-security/">Product Security</a>
+   | 
+  
+  
+  
+  <a class="external" href="https://www.nvidia.com/en-us/contact/">Contact</a>
+  
+  
+  
+</div>
+</div>
+      
+        <div class="footer-item">
+
+
+
+
+  <p class="copyright">
+    
+      Copyright © 2026, NVIDIA Corporation.
+      <br/>
+    
+  </p>
+</div>
+      
+        <div class="footer-item"><p class="last-updated">
+  Last updated on Oct 19, 2026.
+  <br/>
+</p></div>
+      
+        <div class="footer-item">
+<div class="extra_footer">
+  
+      <script type="text/javascript">if (typeof _satellite !== "undefined") {_satellite.pageBottom();}</script>
+    
+  
+</div></div>
+      
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+  </body>
+</html>
