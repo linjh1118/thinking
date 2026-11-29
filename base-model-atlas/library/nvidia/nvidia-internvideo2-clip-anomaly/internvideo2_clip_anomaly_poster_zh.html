@@ -139,7 +139,7 @@ mjx-container svg, mjx-container svg * {
 }
 
 </style>
-<style id="poster-tabs-adapter">.main-grid{display:block}.main-grid>.col[hidden]{display:none!important}.poster-tabs{display:flex;gap:10px;padding:16px 20px;flex-wrap:wrap}.poster-tabs button{font:inherit;padding:10px 18px;border:1px solid #8b5c2e;border-radius:10px;background:#29211b;color:#f4dfc1;cursor:pointer}.poster-tabs button[aria-selected=true]{background:#744411;color:#fff2cb}</style><style>html[data-theme=light] .poster .header .score-box .sub{color:#fff4d8!important}</style><style id="atlas-theme-style">
+<style id="poster-tabs-adapter">.main-grid{display:block}.main-grid>.col[hidden]{display:none!important}.poster-tabs{display:flex;gap:10px;padding:16px 20px;flex-wrap:wrap}.poster-tabs button{font:inherit;padding:10px 18px;border:1px solid #8b5c2e;border-radius:10px;background:#29211b;color:#f4dfc1;cursor:pointer}.poster-tabs button[aria-selected=true]{background:#744411;color:#fff2cb}</style><style>html[data-theme=light] .poster .header .score-box .sub{color:#fff4d8!important} html[data-theme=light] .poster .header h1{color:#fff!important} html[data-theme=light] .poster .header .zh-title{color:#ffe390!important} html[data-theme=light] .poster .header .authors{color:#f2e8dd!important}</style><style id="atlas-theme-style">
 html{color-scheme:dark}
 #atlas-theme-toggle{position:fixed;top:14px;right:18px;z-index:10000;display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:9px 14px;border:1px solid #53617b;border-radius:999px;background:#182234;color:#f1f5ff;box-shadow:0 4px 18px #0003;font:600 13px/1.2 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;cursor:pointer}
 #atlas-theme-toggle:hover{border-color:#a2b8ee}
@@ -242,16 +242,16 @@ html[data-theme="light"] mjx-container svg,html[data-theme="light"] mjx-containe
 
   <div class="stage-list">
     <div class="stage-item">
-      <div class="stitle">开放与接口</div>
-      <p>视频8帧224px，文本77 token；24层视觉塔后12层加rank8 LoRA，冻结MobileCLIP-B-LT文本塔。</p>
+      <div class="stitle">离线视频索引</div>
+      <p>均匀采样8帧、RGB归一化后编码512维向量；预先建库，避免每次查询重编码所有视频。</p>
     </div>
     <div class="stage-item">
-      <div class="stitle">训练与条件</div>
-      <p>视频可离线建索引，文本在线查询后做余弦排序；阈值必须在自己的场景校准并回看原片。</p>
+      <div class="stitle">在线英文查询</div>
+      <p>77-token序列经冻结文本塔编码，L2归一化后与视频向量做余弦排序。</p>
     </div>
     <div class="stage-item">
-      <div class="stitle">核验边界</div>
-      <p>卡声明11/3在旧快照中曾是计划日；当前权重HEAD200，但首公开时刻/时区未核，仅按11月归档，不造精确发布行。</p>
+      <div class="stitle">回看片段与校准</div>
+      <p>排序结果不包含字幕、检测框或校准事件概率；应用指南的阈值与复核需另行验证。</p>
     </div>
   </div>
 
@@ -279,8 +279,8 @@ html[data-theme="light"] mjx-container svg,html[data-theme="light"] mjx-containe
   </div>
 
   <div class="trick-box">
-    <div class="trick-title">读数不能越过证据</div>
-    <p>merged配置关闭PEFT；unmerged需开启vision LoRA。卡称checkpoint含teacher，最新指南称排除teacher，实际文件未检验。</p>
+    <div class="trick-title">保留正则约束嵌入几何</div>
+    <p>TAO用冻结teacher的嵌入MSE、余弦与相似度矩阵MSE约束漂移；指南示例权重不等于本版真实训练配方。</p>
   </div>
 
   <div class="formula-box"><div class="flabel">归一化后余弦排序；不是概率</div><div>\(s(v,t)=\frac{v^{\mathsf T}t}{\lVert v\rVert_2\lVert t\rVert_2}\)</div></div>
@@ -315,20 +315,20 @@ html[data-theme="light"] mjx-container svg,html[data-theme="light"] mjx-containe
   <table class="ood-table"><tbody><tr><th>量尺</th><th>数值</th><th>边界</th></tr><tr><td>Base mAP</td><td>54.34%</td><td>同图库存档</td></tr><tr><td>TAO mAP</td><td>63.12%</td><td>非独立选点</td></tr><tr><td>Precise Hit@1</td><td>39.02%</td><td>1343queries</td></tr><tr><td>K400 Top-1</td><td>69.19%</td><td>Base70.11%</td></tr></tbody></table>
 
   <div class="trick-box">
-    <div class="trick-title">读数不能越过证据</div>
-    <p>NVIDIA研究许可＋Apple文本塔研究许可，非商业部署；完整专项报告、独立图库、数据manifest与导出等价尚缺。</p>
+    <div class="trick-title">吞吐计时范围</div>
+    <p>H100 batch1为152.9 clips/s，双塔合图GPU compute 6.54ms；未包括解码、建索引、检索与网络，也未测分塔时延。</p>
   </div>
 
   <div class="abl-grid">
     <div class="abl-card">
-      <div class="aname">局限</div>
-      <div class="adelta">未独立复测</div>
-      <div class="adesc">TRT10.16强类型FP16图/RMSNorm FP32：H100 batch1 152.9clips/s；测双塔合图GPU compute，未测TRT精度或分塔时延。</div>
+      <div class="aname">导出精度仍需验证</div>
+      <div class="adelta">TRT无精度表</div>
+      <div class="adesc">TRT10.16强类型FP16、RMSNorm保持FP32；当前只公开速度，不能把速度当精度等价。</div>
     </div>
     <div class="abl-card">
-      <div class="aname">下一步验证</div>
-      <div class="adelta">固定预算</div>
-      <div class="adesc">NVIDIA研究许可＋Apple文本塔研究许可，非商业部署；完整专项报告、独立图库、数据manifest与导出等价尚缺。</div>
+      <div class="aname">跨图库与版本复核</div>
+      <div class="adelta">冻结独立测试</div>
+      <div class="adesc">固定数据manifest、无图库选点、无源视频重叠，再比较Base与TAO；只复现原表无法解除选点偏差。</div>
     </div>
   </div>
 </div>
@@ -339,19 +339,19 @@ html[data-theme="light"] mjx-container svg,html[data-theme="light"] mjx-containe
 <div class="bottom-strip">
   <div class="bstrip">
     <div class="bhead">检索命中不等于事件事实</div>
-    <p>视频8帧224px，文本77 token；24层视觉塔后12层加rank8 LoRA，冻结MobileCLIP-B-LT文本塔。</p>
+    <p>余弦分数只用于排序；部署阈值须在自身场景验证，命中后仍需人工回看片段。</p>
   </div>
   <div class="bstrip">
     <div class="bhead">选点与独立测试分开</div>
-    <p>模型卡train 2743源视频/6059chunks/85621pairs；公开v1卡却是1612parents/3796chunks且train-only，版本映射未核。</p>
+    <p>图库较早标注已用于选择checkpoint；跨图库冻结测试才可进一步检验迁移能力。</p>
   </div>
   <div class="bstrip">
     <div class="bhead">保留通用退化反例</div>
-    <p>NVIDIA研究许可＋Apple文本塔研究许可，非商业部署；完整专项报告、独立图库、数据manifest与导出等价尚缺。</p>
+    <p>领域mAP增8.78pp同时，Kinetics Top-1降0.92pp；小参数适配并不等于无遗忘。</p>
   </div>
   <div class="bstrip">
     <div class="bhead">许可与版本映射待核</div>
-    <p>视频8帧224px，文本77 token；24层视觉塔后12层加rank8 LoRA，冻结MobileCLIP-B-LT文本塔。</p>
+    <p>受NVIDIA和Apple研究许可约束；实际首发日、训练/公开数据映射及TRT精度尚待核。</p>
   </div>
 </div>
 
