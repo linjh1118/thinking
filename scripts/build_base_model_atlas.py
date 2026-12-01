@@ -2515,7 +2515,9 @@ class SourceTextReader(HTMLParser):
             self.parts.append(data.strip() + " ")
 
 
-def resolve_archived_card_links(source: Path, published: Path, source_url: str) -> None:
+def resolve_archived_card_links(
+    source: Path, published: Path, source_url: str, unavailable_assets: list[str] | None = None
+) -> None:
     """Keep byte-exact HF/GitHub cards while making rendered links usable.
 
     A saved README loses its repository-relative base. Prefer archived local
@@ -2575,6 +2577,20 @@ def resolve_archived_card_links(source: Path, published: Path, source_url: str) 
     text = re.sub(r'(href|src)=(["\'])([^"\']*)\2', rewrite, published.read_text(), flags=re.I)
     published.write_text(text, encoding="utf-8")
     localize_archived_display_assets(source, published)
+    # A documented failed official image must remain an explicit source gap.
+    # Preserve the raw README; do not leave a broken image in its reading copy.
+    unavailable_names = set(unavailable_assets or [])
+    if unavailable_names:
+        def explain_missing_image(match):
+            image_tag = match.group(0)
+            image_source = re.search(r"""src=(["'])(.*?)\1""", image_tag, flags=re.I | re.S)
+            if image_source is None:
+                return image_tag
+            name = Path(urlsplit(html.unescape(image_source[2])).path).name
+            if name not in unavailable_names:
+                return image_tag
+            return '<p class="source-gap">官方原图暂未取得：' + html.escape(name) + '。原始模型卡保留原路径，不以替代图冒充原图。</p>'
+        published.write_text(re.sub(r'<img\b[^>]*>', explain_missing_image, published.read_text(), flags=re.I))
 
 
 def sync_source_archive(
@@ -2652,7 +2668,7 @@ def sync_source_archive(
                 entry = next((item for item in manifest_data if item.get("file") == str(rel)), {})
             else:
                 entry = manifest_data.get("documents", {}).get(str(rel), {})
-            resolve_archived_card_links(source, published, entry.get("url", ""))
+            resolve_archived_card_links(source, published, entry.get("url", ""), entry.get("unavailableAssets", []))
             kind = "markdown · rendered"
         href = quote(os.path.relpath(published, dest_root).replace(os.sep, "/"), safe="/#?=&")
         rows.append(
