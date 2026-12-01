@@ -1,0 +1,177 @@
+\section{Evaluation Framework}
+\label{sec:eval}
+
+\begingroup\emergencystretch=1em
+Document parsing is commonly evaluated on established benchmarks such as
+DocLayNet~\cite{pfitzmann2022doclaynet}, OmniDocBench~\cite{ouyang2025omnidocbench}
+and ParseBench~\cite{parsebench}.
+The scores they yield are bounded not only by the capability of the evaluated
+models but also by the quality of the ground truth and by the policies of the
+scorer: which outputs are treated as equivalent, which differences are normalized,
+and how missing or additional content is penalized.
+These choices are not fixed by the metric definitions, and in our experience they
+change the scores of different systems by amounts comparable to the differences
+between strong models: averaging the same per-page scores over pages instead of
+weighting them by characters raises Chandra OCR 2 by 5.9 points and LightOnOCR~3~0.8B
+by 8.7 points, more than the 2.3 points that separate \gdl{} from the next system.
+We therefore evaluate all systems under a common protocol: benchmarks re-annotated
+under one policy in \dl, a single conversion path to \dl{} for every system, and a
+single scorer.
+Scores, and for public benchmarks the underlying pages and predictions, are
+available in the \dee{} (\cref{fig:explorer})\footnote{\url{https://docling.ai/benchmarks/}}.
+\par\endgroup
+
+\begin{figure}[t]
+\centering
+\input{figures/explorer}
+\caption{The evaluation framework. Benchmarks are re-annotated in \dl{} under one policy, all
+system outputs are mapped to \dl{} and scored by the same code, which also
+provides the RL content reward, and per-page score distributions and predictions
+can be inspected for the public benchmarks in the \dee.}
+\label{fig:explorer}
+\end{figure}
+
+\paragraph{Sources of error in benchmark ground truth.}
+We observed three recurring issues.
+First, ground truth produced by a model: when an OCR or parsing model is used to
+create the ground truth, its errors become part of the ground truth and systems that
+make the same errors are favored.
+Second, layout annotation involves choices that are not uniquely determined by the
+page, for example whether content is a table or a list, the reading order of
+parallel regions, or whether a caption precedes or follows its element; a system
+that makes a different but valid choice is penalized.
+Third, the same content admits several serializations, most notably in formulas,
+where distinct LaTeX sources render identically.
+Beyond these systematic issues, the ground truth we started from contained plain
+defects, among them lost decimal points and diacritics (\emph{4x57} for a printed
+\emph{4x5.7}), bibliography entries prefixed with the first line of the next entry,
+text that is misspelled in the source document but was corrected in the ground truth, rotated
+tables with their column order reversed, tables without marked header cells, and pages missing most of their text.
+The scorer, finally, has to treat equivalent variants as equal for all systems
+without removing genuine differences: insufficient normalization penalizes
+equivalent output, while excessive normalization (for example dropping sub- and
+superscripts, or excluding captions and unmatched text) hides errors and inflates
+scores.
+
+\paragraph{Ground truth.}
+Every benchmark is converted to native \dl, which represents each page with its
+element types, reading order, layout boxes, table structure including header
+cells, and formulas in LaTeX.
+All benchmarks are re-annotated under a single policy for structure, reading order
+and caption placement.
+This annotation is largely manual: all 1{,}649 pages of OmniDocBench were
+re-annotated by hand, and DocLayNet~v1 and our two internal benchmarks were
+annotated by human annotators.
+To verify the text content, we additionally collected elements on which several
+strong VLMs agree with each other but disagree with the ground truth.
+Each disagreement was adjudicated by a frontier VLM, and cases with low judge
+confidence were resolved by human annotators.
+This procedure was repeated over several rounds, with the ground truth corrected after
+each round.
+The resulting annotations differ from the official ground truth of the public
+benchmarks (\cref{tab:benchmarks}).
+Creative Layouts and DocLayNet~v2 are internal and will not be released: we report only
+their aggregate scores and publish neither their pages, ground truth nor model outputs,
+so that they cannot leak into training data of future models.
+
+\begin{table}[t]
+\centering
+\small
+\zebra\begin{tabularx}{\linewidth}{>{\bfseries}l>{\raggedright\arraybackslash}Xrll}
+\toprule
+Benchmark & \textbf{Scope} & \textbf{Pages} & \textbf{Access} & \textbf{Reference} \\
+\midrule
+OmniDocBench 1.6~\cite{ouyang2025omnidocbench} & 10 document types, Chinese and English & 1{,}649 & public & gold \\
+DocLayNet v1~\cite{pfitzmann2022doclaynet} & 6 categories of English documents & 4{,}999 & public & gold \\
+MDPBench~\cite{mdpbench} & 17 languages (subset of 3{,}400 pages) & 673 & public & silver \\
+ParseBench~\cite{parsebench} & charts, layouts, tables, text & 2{,}023 & public & silver \\
+ParseBench v2~\cite{parsebench} & charts, forms, tables, layouts, text & 4{,}297 & public & bronze \\
+olmOCR-Bench~\cite{poznanski2025olmocr} & math, old scans, tables, tiny text & 1{,}403 & public & silver \\
+RealDocBench~\cite{joshi2026realdocbench} & finance, medical, mortgage and supply-chain documents & 580 & public & silver \\
+VAREX~\cite{barzelay2026varex} & complex forms & 1{,}777 & public & bronze \\
+DocLayNet v2 (internal) & text, tables, pictures, formulas, code & 2{,}067 & held out & gold \\
+Creative Layouts (internal) & 22 categories of heavily styled creative designs & 1{,}034 & held out & gold \\
+\bottomrule
+\end{tabularx}
+\caption{Evaluation benchmarks. All ground truth is annotated natively in \dl{} and
+verified as described in \cref{sec:eval}. All benchmarks are reviewed and annotated by humans, but to different degrees; the Benchmark Explorer rates the reference quality of each benchmark as gold (human annotations, rigorously reviewed and cross-checked), silver (semi-automated annotations with detailed human review) or bronze (semi-automated annotations with partial human review), and we recommend checking this rating before comparing scores across benchmarks.}
+\label{tab:benchmarks}
+\end{table}
+
+\paragraph{Baseline outputs.}
+All systems that do not produce \dl{} natively are converted with mapping code included
+in Docling, i.e.\ the same code that runs when the respective VLM is used in Docling's VLM pipeline.
+Each mapper translates the model's native output (Markdown, HTML, JSON with
+coordinates, or model-specific tokens) into \dl{} as completely as that output
+permits.
+Information a model does not emit cannot be recovered; a model without coordinate
+output, for instance, yields no layout boxes.
+Since the mappers are public code, the scored \dl{} can be reproduced from each model's
+raw output independently.
+The predictions of every system, with its run metadata, are available in the \href{https://docling.ai/benchmarks/}{Benchmark Explorer} (\cref{app:benchmark-explorer}); each baseline is run with the checkpoint, server settings and request parameters given in its model card or official client.
+
+\paragraph{Matching and normalization.}
+Matched text, formulas, code, tables and layout are scored separately.
+For text, ground truth and prediction are split into spans in reading order (one per
+paragraph, heading, list item, caption, footnote, formula, code block, or table as its cell
+text), including page headers and footers.
+Spans are matched on content alone, independent of their labels and positions.
+A multi-pass matcher first pairs the most similar spans one-to-one, then extends
+matches with adjacent spans where this reduces their distance, and finally pairs
+contained fragments, so that content segmented differently by the two sides, such
+as one paragraph against two, is compared as a whole.
+Pairs above a fixed distance threshold, identical for all systems, are rejected.
+Ground-truth text left unmatched is \emph{missed}, predicted text left unmatched is
+\emph{extra}.
+Before scoring, both sides are normalized identically: Unicode variants are folded
+(full-width characters, dashes, quotes, CJK and Arabic punctuation and digits),
+text styling is ignored, and in formulas, commands that only affect appearance
+(fonts, spacing, sizing) are removed and alternative spellings of a symbol
+(\texttt{\textbackslash leq}, \texttt{\textbackslash le}, $\leq$) are unified.
+Sub- and superscripts, accents, symbol identity, numbered list markers and equation
+numbers are preserved.
+
+\paragraph{Metrics.}
+Our primary text metric is $1-\mathrm{NED}$, the character-level edit distance~\cite{levenshtein1966}
+normalized by the longer string, computed with whitespace removed.
+Each match contributes in proportion to its number of characters, so that pages
+are weighted by their amount of text.
+We report it in two views.
+\emph{All content} scores the whole page, with missed and extra text at the worst
+score.
+\emph{Matched content} restricts the score to matched text and thus measures the
+quality of the content that prediction and ground truth share.
+It is reported with the share of ground-truth text that is matched and the share of
+predicted text that is extra, which describe how much content only one side
+defines.
+Separating the two views distinguishes, for example, a model that transcribes
+accurately but omits regions from one that covers the page with more transcription
+errors.
+We additionally compute word-level edit distance, F1, METEOR~\cite{banerjee2005meteor} and BLEU~\cite{papineni2002bleu}, and report
+formulas and code separately.
+Tables are matched one-to-one by box overlap (IoU $\geq 0.8$) and scored with
+TEDS~\cite{zhong2020pubtabnet} on structure and normalized cell text, with and
+without header cells, alongside the fraction of ground-truth tables matched.
+Layout is scored with the ``Taxonomy-invariant Object Recognition Evaluation'' (TORE)\footnote{\url{https://docling.ai/blog/20260505_10_taxonomy-invariant-object-recognition-evaluation-TORE/}} metric.
+TORE is a pixel-level, multi-label evaluation metric for layout analysis that works whether the ground truth and predictions share a label taxonomy or not. Here, both use the same taxonomy, and we report the F1 score from TORE's reduced 2×2 confusion matrix, where all non-background classes are collapsed into a single foreground class.
+
+All metrics in this report, for text, tables, formulas, code and layout, are open
+source and efficiently implemented in the docling-metrics
+library\footnote{\url{https://github.com/docling-project/docling-metrics}}.
+Because the whole page is scored, extra text is penalized, and semantically
+meaningful differences are preserved, our scorer is stricter than those of the
+original benchmarks.
+
+\paragraph{Reporting and inspection.}
+Means alone do not show how far two systems overlap, so we report the distribution
+of per-page scores (median, interquartile range, and whiskers at $1.5\times$ the
+interquartile range) together with the shares of matched, missed and extra text.
+For the public benchmarks, each prediction can be inspected alongside the page image
+and the ground truth, both as rendered \dl{} and as a diff of the scored text, and
+pages can be filtered by document type and language.
+
+\paragraph{Relation to training.}
+The text scorer also provides the content reward used in RL (\cref{sec:rl}).
+The reward is computed on training pages only, and no benchmark page is used for
+training (\cref{sec:data}); the held-out benchmarks additionally guard against
+overfitting to the public ones.

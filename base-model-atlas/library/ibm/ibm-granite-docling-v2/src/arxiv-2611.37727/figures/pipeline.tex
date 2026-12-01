@@ -1,0 +1,126 @@
+\def\pxStep{3.7}%
+\def\pxW{2.8}%
+\def\pxC{1.4}%
+\tikzset{
+  pxblock/.style={rounded corners=2.5pt, line width=0.6pt, minimum height=0.62cm, inner sep=0pt,
+    font=\sffamily\fontsize{7.4}{9}\selectfont, text=dlInk},
+  pxenc/.style={pxblock, minimum width=2.8cm, fill=dlCyan!11, draw=dlCyan!75},
+  pxcon/.style={pxblock, minimum width=1.8cm, minimum height=0.5cm, fill=dlCyan!4, draw=dlCyan!55},
+  pxlm/.style={pxblock, minimum width=2.8cm, minimum height=0.74cm, fill=dlOrange!13, draw=dlOrange!85},
+  pxplain/.style={pxblock, minimum width=2.8cm, minimum height=0.74cm, fill=white, draw=dlInk!55},
+  pxflow/.style={-{Stealth[length=1.5mm,width=1.4mm]}, draw=dlInk!70, line width=0.55pt},
+  pxcarry/.style={-{Stealth[length=1.5mm,width=1.4mm]}, draw=dlGrayLight, line width=0.6pt, densely dashed},
+  pxdata/.style={anchor=north, inner sep=0pt, font=\sffamily\fontsize{6.6}{8}\selectfont, text=dlGray},
+  pxstage/.style={anchor=north, inner sep=0pt, font=\sffamily\bfseries\fontsize{8.6}{10}\selectfont, text=dlInk},
+  pxname/.style={anchor=north, inner sep=0pt, font=\sffamily\fontsize{7.4}{9}\selectfont, text=dlInk},
+  pxsub/.style={anchor=north, inner sep=0pt, align=center, font=\sffamily\itshape\fontsize{6.4}{7.8}\selectfont, text=dlGray},
+  pxedge/.style={inner sep=0pt, font=\sffamily\itshape\fontsize{6.4}{7.8}\selectfont, text=dlGray},
+  pxtiny/.style={inner sep=0pt, font=\sffamily\fontsize{5.6}{6.6}\selectfont, text=dlGray},
+  pxmono/.style={inner sep=0pt, font=\ttfamily\fontsize{5.8}{7.4}\selectfont, text=dlInk}}
+\providecommand{\pxflame}{%
+  \fill[dlOrange] (0,0.125) .. controls (0.1,0.05) and (0.105,-0.03) .. (0.075,-0.08) .. controls (0.045,-0.125) and (-0.045,-0.125) .. (-0.075,-0.08)
+    .. controls (-0.105,-0.03) and (-0.07,0.01) .. (-0.045,0.05) .. controls (-0.03,0.03) and (-0.015,0.06) .. (0,0.125) -- cycle;
+  \fill[white, opacity=0.75] (0.005,0.0) .. controls (0.045,-0.03) and (0.04,-0.085) .. (0,-0.09) .. controls (-0.04,-0.085) and (-0.04,-0.04) .. (0.005,0.0) -- cycle;}
+\providecommand{\pxsnow}{%
+  \foreach \a in {0,60,120} {
+    \draw[dlCyan, line width=0.55pt, line cap=round] (\a:0.115) -- (\a+180:0.115);
+    \foreach \s in {0,180} \draw[dlCyan, line width=0.45pt, line cap=round] (\a+\s:0.075) -- ++(\a+\s+30:0.045) (\a+\s:0.075) -- ++(\a+\s-30:0.045);}}
+\providecommand{\pxpage}{%
+  \draw[draw=dlInk!60, line width=0.4pt, fill=white] (0,0) rectangle (0.6,-0.8);
+  \draw[dlInk!85, line width=0.9pt] (0.08,-0.12) -- (0.34,-0.12);
+  \foreach \y in {-0.23,-0.3,-0.65,-0.72} \draw[dlGrayLight, line width=0.4pt] (0.08,\y) -- (0.52,\y);
+  \draw[dlInk!45, line width=0.3pt] (0.08,-0.38) rectangle (0.52,-0.58) (0.08,-0.48) -- (0.52,-0.48) (0.3,-0.38) -- (0.3,-0.58);}
+\providecommand{\pxphoto}{%
+  \draw[draw=dlInk!60, line width=0.4pt, fill=white] (0,0) rectangle (0.84,-0.62);
+  \begin{scope}
+    \clip (0.02,-0.02) rectangle (0.82,-0.6);
+    \fill[dlCyan!10] (0,0) rectangle (0.84,-0.62);
+    \fill[dlInk!22] (0.0,-0.62) -- (0.3,-0.27) -- (0.5,-0.5) -- (0.62,-0.38) -- (0.84,-0.62) -- cycle;
+    \fill[dlOrange!75] (0.62,-0.17) circle (0.07);
+  \end{scope}}
+\providecommand{\pxstack}[2]{%
+  \begin{scope}[shift={({#1*\pxStep},0)}]
+    \node[pxenc] (enc#1) at (\pxC,-2.02) {SigLIP2 encoder};
+    \node[pxcon] (con#1) at (\pxC,-3.02) {Connector};
+    \node[pxlm] (lm#1) at (\pxC,-4.1) {Granite LM};
+    \draw[pxflow] (enc#1.south) -- (con#1.north);
+    \draw[pxflow] (con#1.south) -- (lm#1.north);
+    \foreach \bx/\by in {0.06/-1.7, 0.56/-2.76, 0.06/-3.72} \fill[white] (\bx,\by) circle (0.15);
+    \begin{scope}[shift={(0.06,-1.7)}]\pxflame\end{scope}
+    \begin{scope}[shift={(0.56,-2.76)}]\pxflame\end{scope}
+    \begin{scope}[shift={(0.06,-3.72)}]#2\end{scope}
+  \end{scope}}
+\providecommand{\pxmodel}{%
+  \draw[rounded corners=2.5pt, line width=0.6pt, draw=dlInk!55, fill=white] (0,0) rectangle (2.8,-1.0);
+  \draw[rounded corners=1pt, line width=0.45pt, fill=dlCyan!11, draw=dlCyan!75] (0.3,-0.17) rectangle (0.9,-0.36);
+  \draw[rounded corners=1pt, line width=0.45pt, fill=dlCyan!4, draw=dlCyan!55] (0.42,-0.42) rectangle (0.78,-0.58);
+  \draw[rounded corners=1pt, line width=0.45pt, fill=dlOrange!13, draw=dlOrange!85] (0.3,-0.64) rectangle (0.9,-0.84);
+  \node[inner sep=0pt, align=center, font=\sffamily\fontsize{6.8}{8.4}\selectfont, text=dlInk] at (1.88,-0.5) {Granite Docling\\V2};
+  \fill[white] (0.06,0.01) circle (0.15);
+  \begin{scope}[shift={(0.06,0.01)}]\pxflame\end{scope}}
+\begin{prebuilt}{pipeline}\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[x=1cm,y=1cm, font=\sffamily]
+  \pxstack{0}{\pxsnow}
+  \pxstack{1}{\pxflame}
+  \foreach \i in {2,3} {\begin{scope}[shift={({\i*\pxStep},-1.72)}]\pxmodel\end{scope}
+    \coordinate (mN\i) at ({\i*\pxStep+\pxC},-1.72); \coordinate (mS\i) at ({\i*\pxStep+\pxC},-2.72);
+    \coordinate (mW\i) at ({\i*\pxStep},-2.22); \coordinate (mE\i) at ({\i*\pxStep+\pxW},-2.22);}
+
+  \draw[pxcarry] ([xshift=3pt]con0.east -| lm0.east) -- ([xshift=-3pt]con1.west -| lm1.west);
+  \draw[pxcarry, rounded corners=2pt] ([xshift=3pt]con1.east -| lm1.east) -- ++(0.34,0) |- ([xshift=-2pt]mW2);
+  \draw[pxcarry] ([xshift=3pt]mE2) -- ([xshift=-2pt]mW3);
+
+  \begin{scope}[shift={(0.42,-0.2)}]
+    \begin{scope}[shift={(0.1,0.08)}]\pxphoto\end{scope}
+    \pxphoto
+    \draw[dlInk!55, line width=0.4pt, rounded corners=1.5pt, fill=white] (1.12,-0.1) rectangle (1.88,-0.52);
+    \foreach \y in {-0.22,-0.31,-0.4} \draw[dlGrayLight, line width=0.4pt] (1.2,\y) -- (1.8,\y);
+  \end{scope}
+  \node[pxdata] at (\pxC,-1.02) {natural images with captions};
+  \draw[pxflow] (\pxC,-1.34) -- (enc0.north);
+  \begin{scope}[shift={({\pxStep+0.6},-0.1)}]
+    \foreach \d in {0.3,0.2,0.1} {\begin{scope}[shift={(\d,\d*0.7)}]\pxpage\end{scope}}
+    \pxpage
+    \draw[dlInk!60, line width=0.4pt, fill=white] (1.12,-0.34) rectangle (1.62,-0.7) (1.12,-0.46) -- (1.62,-0.46) (1.12,-0.58) -- (1.62,-0.58) (1.37,-0.34) -- (1.37,-0.7);
+  \end{scope}
+  \node[pxdata] at ({\pxStep+\pxC},-1.02) {76M pages and elements};
+  \draw[pxflow] ({\pxStep+\pxC},-1.34) -- (enc1.north);
+  \begin{scope}[shift={({2*\pxStep+0.42},-0.1)}]
+    \begin{scope}[shift={(0.1,0.07)}]\pxpage\end{scope}
+    \pxpage
+    \node[inner sep=0pt, font=\sffamily\fontsize{7}{8}\selectfont, text=dlGray] at (0.98,-0.4) {+};
+    \node[pxmono, rounded corners=1.5pt, draw=dlInk!55, line width=0.4pt, fill=white, inner xsep=3pt, inner ysep=3pt, anchor=west] at (1.2,-0.4) {[<table>]};
+  \end{scope}
+  \node[pxdata] at ({2*\pxStep+\pxC},-1.02) {1.5M pages with task prompts};
+  \draw[pxflow] ({2*\pxStep+\pxC},-1.34) -- (mN2);
+  \begin{scope}[shift={({3*\pxStep+1.1},-0.1)}]\pxpage\end{scope}
+  \node[pxdata] at ({3*\pxStep+\pxC},-1.02) {32k mined pages};
+  \draw[pxflow] ({3*\pxStep+\pxC},-1.34) -- (mN3);
+
+  \node[pxmono, rounded corners=1.5pt, draw=dlInk!55, line width=0.4pt, fill=white, inner xsep=5pt, inner ysep=4.5pt, align=left,
+    anchor=south] (out) at ({2*\pxStep+\pxC},-4.47) {<doclang>\\\ \ <table>\,\ldots\,</table>\\</doclang>};
+  \draw[pxflow] (mS2) -- (out.north);
+
+  \node[pxplain] (rew) at ({3*\pxStep+\pxC},-4.1) {Verifiable rewards};
+  \draw[pxflow] ({3*\pxStep+\pxC-0.55},-2.72) -- ({3*\pxStep+\pxC-0.55},-3.73);
+  \draw[pxflow] ({3*\pxStep+\pxC+0.55},-3.73) -- ({3*\pxStep+\pxC+0.55},-2.72);
+  \node[pxedge, anchor=east] at ({3*\pxStep+\pxC-0.65},-3.22) {rollouts};
+  \node[pxedge, anchor=west] at ({3*\pxStep+\pxC+0.65},-3.22) {rewards};
+
+  \foreach \i in {0,1,2,3} \draw[dlGrayLight, line width=0.5pt] ({\i*\pxStep},-4.74) -- ++(0,-0.08) -- ({\i*\pxStep+\pxW},-4.82) -- ++(0,0.08);
+  \foreach \i/\n/\t/\s in {
+      0/1/{Vision--language alignment}/{captioning objective,\\language model frozen},
+      1/2/{Document pre-training}/{resolution and context\\curriculum},
+      2/3/{Supervised fine-tuning}/{task prompts,\\unlikelihood loss},
+      3/4/{Reinforcement learning}/{GRPO, rollouts scored\\per element}} {
+    \node[pxstage] at ({\i*\pxStep+\pxC},-4.98) {Stage \n};
+    \node[pxname] at ({\i*\pxStep+\pxC},-5.34) {\t};
+    \node[pxsub] at ({\i*\pxStep+\pxC},-5.69) {\s};
+  }
+
+  \begin{scope}[shift={({3*\pxStep+\pxW-4.02},0.42)}]
+    \pxflame\node[pxtiny, anchor=west] at (0.17,0) {trained};
+    \begin{scope}[shift={(1.17,0)}]\pxsnow\end{scope}\node[pxtiny, anchor=west] at (1.35,0) {frozen};
+    \draw[pxcarry] (2.28,0) -- (2.6,0);\node[pxtiny, anchor=west] at (2.66,0) {weights carried over};
+  \end{scope}
+\end{tikzpicture}}\end{prebuilt}

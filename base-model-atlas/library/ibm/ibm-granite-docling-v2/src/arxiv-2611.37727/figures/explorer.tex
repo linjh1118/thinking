@@ -1,0 +1,34 @@
+\begin{prebuilt}{explorer}\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[x=1cm,y=1cm, font=\sffamily\scriptsize, >={Stealth[length=2mm]},
+  card/.style={draw=dlBorder, fill=dlLight, rounded corners=4pt, line width=0.7pt, align=left, inner sep=6pt, nohyph},
+  bm/.style={fill=white, draw=dlBorder, rounded corners=2pt, font=\sffamily\tiny, text width=3.1cm, align=left, inner sep=2.5pt}]
+  \node[font=\sffamily\scriptsize\bfseries, text=dlInk] at (1.75,3.6) {Benchmarks};
+  \foreach \n/\t [count=\i] in {OmniDocBench 1.6/gold, DocLayNet v1/gold, DocLayNet v2/gold, Creative Layouts/gold, MDPBench/silver, ParseBench/silver, olmOCR-Bench/silver, RealDocBench/silver, ParseBench v2/bronze, VAREX/bronze}
+    \node[bm] at (1.75,3.55-\i*0.35) {\textbf{\n}\hfill{\color{dlGrayLight}\t}};
+  \node[card, text width=3.6cm] (gt) at (6.1,1.8) {\textbf{Native \dl{} ground truth}\\[3pt]
+    $\cdot$ one representation for all systems\\
+    $\cdot$ original ground truth reviewed by humans\\
+    $\cdot$ errors fixed, conventions unified};
+  \node[card, text width=3.6cm] (sc) at (10.6,1.8) {\textbf{One audited scorer}\\[3pt]
+    $\cdot$ same parsing and normalization\\
+    $\cdot$ content F1 and $1-$NED\\
+    $\cdot$ matched content, TEDS, layout};
+  \draw[->, line width=1pt, dlGrayLight] (3.5,1.8) -- (gt.west);
+  \draw[->, line width=1pt, dlGrayLight] (gt.east) -- (sc.west);
+  \begin{scope}[shift={(13.35,0.3)}]
+    \fill[white, drop shadow={opacity=0.15, shadow xshift=0.5mm, shadow yshift=-0.5mm}, rounded corners=3pt] (0,0) rectangle (3.6,3.0);
+    \draw[dlBorder, rounded corners=3pt] (0,0) rectangle (3.6,3.0);
+    \fill[dlLight, rounded corners=3pt] (0.02,2.65) rectangle (3.58,2.98); \fill[dlLight] (0.02,2.65) rectangle (3.58,2.8);
+    \foreach \x/\c in {0.17/dlGrayLight,0.34/dlGrayLight,0.51/dlGrayLight} \fill[\c] (\x,2.82) circle (0.05);
+    \node[font=\sffamily\tiny, text=dlGray] at (2.1,2.82) {page inspector};
+    \draw[dlBorder] (0.15,0.4) rectangle (1.25,2.45);
+    \foreach \y in {0.6,0.8,...,2.3} \draw[dlGrayLight!50, line width=0.6pt] (0.25,\y) -- (1.15,\y);
+    \foreach \y/\c in {2.25/dlGreen,2.0/dlGreen,1.75/dlRed,1.5/dlGreen,1.25/dlYellow,1.0/dlGreen,0.75/dlGreen} {
+      \fill[\c!25] (1.45,\y-0.07) rectangle (2.4,\y+0.07); \fill[\c!25] (2.5,\y-0.07) rectangle (3.45,\y+0.07);}
+    \node[font=\sffamily\tiny, text=dlGray] at (1.92,0.32) {prediction};
+    \node[font=\sffamily\tiny, text=dlGray] at (2.97,0.32) {ground truth};
+  \end{scope}
+  \draw[->, line width=1pt, dlGrayLight] (sc.east) -- (13.3,1.8);
+  \node[draw=dlOrange, fill=dlOrange!8, rounded corners=3pt, font=\sffamily\tiny\bfseries, text=dlAccent] (rl) at (15.15,-0.55) {content reward in RL (Stage 4)};
+  \draw[->, dlOrange, line width=0.9pt, densely dashed] (sc.south) |- node[pos=0.75, above, font=\sffamily\tiny, text=dlAccent] {same scorer} (rl.west);
+\end{tikzpicture}}\end{prebuilt}

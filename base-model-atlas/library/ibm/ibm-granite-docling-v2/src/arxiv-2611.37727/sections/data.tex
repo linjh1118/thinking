@@ -1,0 +1,71 @@
+\section{Data Engine}
+\label{sec:data}
+
+The data engine operates on a pool of about 76 million pages from 50 datasets.
+Its largest real sources are FinePDFs~\cite{finepdfs} and arXiv; scanned pages and layout-annotated sets derived from DocLayNet are added to them, and synthetic pages, handwriting and single-element images complete the pool.
+For datasets that also serve as evaluation benchmarks, such as DocLayNet, only the training split is used for training; the test splits are used only for evaluation (\cref{sec:eval}).
+
+\paragraph{Corpus statistics.}
+Clustering full pages on visual embeddings gives 4{,}974 clusters, which a language model names; grouped into genres (\cref{fig:corpus}a), science papers are the largest block (29\%), followed by forms (13\%), government and legal documents (11\%), patents (11\%) and technical documents and manuals (7\%), with business, education, news, tables, books, slides and unusual formats such as menus, music and maps accounting for the remainder.
+The pool holds about 58 billion tokens.
+A page has a median of 15 elements and 596 tokens, and \dl{} markup accounts for only 21\% of all tokens, the rest being text.
+Text blocks are half of the 2.0 billion annotated elements; forms with their fields and checkboxes make up about a tenth, more than tables (27 million), formulas (30 million) and code blocks (10 million) together (\cref{fig:corpus}b).
+
+\input{figures/corpus}
+
+\paragraph{Languages.}
+English is the largest language of the full pre-training pool at about a third of the pages with text, and Chinese and Japanese together make up another third, mostly through the FinePDFs Asian-language subsets; a long tail of European languages, Cyrillic and Arabic-script text follows (\cref{tab:languages}).
+We estimate the split from page samples of each dataset: Chinese, Japanese, Korean, Arabic-script, Cyrillic and other non-Latin pages are identified by the script of the extracted text, and the language of Latin-script pages by the Lingua language detector~\cite{stahl2025lingua}.
+The estimate covers nearly all of the 76 million pages of the pool; 10\% of the covered pages contain too little text to classify (formulas, pictures, blank pages) and are excluded from the shares.
+
+\begin{table}[t]
+\centering
+\small
+\zebra\begin{tabular}{>{\bfseries}lr>{\bfseries}lr}
+\toprule
+\textbf{Language or script} & \textbf{Share} & \textbf{Language or script} & \textbf{Share} \\
+\midrule
+English & 33.8\% & French & 2.4\% \\
+Chinese & 16.6\% & Arabic & 2.0\% \\
+Japanese & 14.7\% & Portuguese & 1.9\% \\
+Other Latin script & 10.5\% & Dutch & 1.8\% \\
+German & 4.2\% & Polish & 1.1\% \\
+Cyrillic & 3.6\% & Korean & 0.9\% \\
+Spanish & 3.1\% & Other non-Latin scripts & 0.6\% \\
+Italian & 2.8\% & & \\
+\bottomrule
+\end{tabular}
+\caption{Languages of the pages with text in the full pre-training pool (approximate estimate from page samples, covering nearly all of the 76 million pages). ``Other Latin script'' groups the Latin-script languages that each account for less than 1\% (for example Indonesian, Hungarian, Czech, Romanian, Danish, Swedish, Catalan and Turkish) together with pages whose language the detector could not decide with confidence. ``Other non-Latin scripts'' are Greek, Thai, Devanagari and Hebrew.}
+\label{tab:languages}
+\end{table}
+
+\paragraph{Real pages.}
+Real pages are labeled automatically. We first run the Docling pipeline,
+whose \texttt{docling-\allowbreak parse} backend renders PDFs to images quickly and
+faithfully across a wide range of fonts; text is extracted directly from
+born-digital PDFs and recovered with OCR for scanned pages. Key elements are
+then recognized again by independent models available in Docling: elements on which
+these models agree are accepted, while disagreements are resolved by
+model-based adjudication or set aside for further refinement or manual
+inspection.
+
+\paragraph{Synthetic pages.}
+Synthetic pages are our main source of
+accurate, \dl{}-compatible ground truth, because their labels are exact by
+construction, and they can target precisely the cases that real data
+under-represents.
+They cover, among others:
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item dense multi-column newspapers and broadsheets, including small-print listings;
+  \item exam papers, textbooks and mathematical papers with inline and display formulas;
+  \item challenging tables: merged cells, multi-level headers, rotated tables, several tables side by side or on one page;
+  \item handwriting and notes, slides, code, charts and heavily styled designs;
+  \item many languages and scripts, special characters, and sub- and superscripts in text and tables.
+\end{itemize}
+Rendering varies fonts, sizes, colors, spacing and page geometry, and image augmentation adds scan noise, blur, compression and photographic distortion.
+
+\paragraph{Curated post-training set.}
+For supervised fine-tuning and reinforcement learning we build a curated post-training set of about 1.5 million pages chosen for quality and coverage rather than volume.
+Supervised fine-tuning trains on this set, and reinforcement learning on a subset mined from it (\cref{sec:rl}).
+Every page passes automatic checks against the \dl{} grammar and the label conventions; systematic label errors found by error analysis (for example lost sub- and superscripts, broken inline formulas, encoding artifacts and inconsistent table headers) are corrected across the whole set.
+Pages are enriched with the markup the document pre-training data lacks, such as text styles and handwriting, and the set is balanced by difficulty, document type and language, with hard cases mined from the errors of earlier models.

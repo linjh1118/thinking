@@ -1,0 +1,112 @@
+\section{\dee}
+\label{app:benchmark-explorer}
+
+The \dee{} accompanies the evaluation in \cref{sec:eval}. It compares \gd{}
+with parsers such as MinerU2.5-Pro, dots.mocr and Chandra OCR 2 using saved results from the
+common scoring pipeline in \cref{fig:explorer}. Readers can trace those results
+to the pages and tables scored against revised \dl{} references.
+
+\paragraph{Benchmark comparisons.}
+Readers can select a benchmark or pool the evaluated pages in the \emph{All}
+view, where larger benchmarks contribute more pages. The Explorer shows
+per-model score distributions and summaries by category
+(\cref{fig:explorer-distribution,fig:explorer-category}). Its head-to-head plot
+groups pages or tables scored for both the selected Docling model and baseline
+(\cref{fig:explorer-comparison}).
+When page artifacts are available, readers can open examples from a plot bin or
+from the tally of wins, near ties and losses. A coverage matrix reports how many
+pages have usable predictions for each model and benchmark.
+
+\paragraph{Page filters.}
+The \emph{Contains} filter selects pages whose reference contains tables, formulas or pictures. Benchmark-specific labels on OmniDocBench include subset, source,
+language, column layout and page issues such as watermarks or fuzzy scans.
+DocLayNet~v1 has document categories and collections, MDPBench has languages and
+document types, and ParseBench has categories and text types. Benchmarks
+added in the future will likewise provide their own filters.
+The \emph{All} view adds a benchmark filter
+(\cref{fig:explorer-distribution}). Pages must match at least one selected value
+in each active filter group. The Explorer updates page counts, score
+distributions, category summaries and paired comparisons for the resulting
+subset.
+
+\paragraph{Text.}
+Readers can choose normalized edit similarity ($1-\mathrm{NED}$) at character
+or word level, word F1, METEOR or BLEU. \emph{All content} penalizes missed
+reference text and extra output. \emph{Matched content} measures transcription
+quality on aligned spans and reports the share of reference characters matched
+and the share of output characters that are extra. The text-based modes weight
+pages by scored characters by default and offer an equal-page option.
+
+\paragraph{Formulas and code.}
+Where the benchmark supports them, dedicated score views apply the same measures
+to matched formulas or code blocks, with coverage reported for each content
+type. Word-level measures use symbol tokens for marked math regions. Character
+edit similarity preserves line breaks and indentation when scoring reference
+code. Coverage helps distinguish a missed formula or code block from a
+transcription error within a match.
+
+\paragraph{Tables.}
+The scorer pairs tables one-to-one by bounding-box overlap (IoU $\geq 0.8$).
+TEDS compares row and cell structure, including merged cells, and normalized
+cell text. A header-aware variant accounts for header labels where available.
+The Explorer summarizes TEDS over matched tables and counts missed and extra
+tables. The head-to-head plot uses tables both models matched.
+
+\paragraph{Layout.}
+TORE F1 is the harmonic mean of pixel-level precision and recall, computed per
+page with all region types pooled. Precision is the fraction of predicted area
+covered by the reference, and recall is the fraction of reference area covered
+by the prediction. Page overlays show where predictions miss regions or cover
+extra area.
+
+\paragraph{Inspecting individual predictions.}
+The inspector shows the source image, reference and selected predictions, with
+scores, region overlays, \dl{} markup and a rendered reading view
+(\cref{fig:explorer-inspector}). When saved evidence is available,
+\emph{Scored text} aligns normalized reference spans in reading order with
+each model's output. It displays match costs and scores for
+the selected measure and highlights substitutions, missed spans and extra text.
+Readers can compare verbatim output, where available, with the mapped \dl{} to
+trace errors through conversion and scoring. A shareable link identifies the
+example, selected outputs and metric. The scores-only mode for held-out
+benchmarks omits page images, references and predictions from the viewer.
+
+\paragraph{Example analysis.}
+On OmniDocBench, a reader can select English or Simplified Chinese pages with
+two columns and tables, then rank examples by the all-content character edit
+similarity gap between \gd{} and a baseline. Scored text may reveal a missed
+caption or changed digit. Table scores and rendered outputs can show whether the
+same prediction merged adjacent tables with accurately transcribed cells.
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=\linewidth,height=0.43\textheight,keepaspectratio]{figures/explorer-distribution-filters.png}
+\caption{\textbf{Score distribution and page filters.} The open \emph{Pages} menu shows reference-content and benchmark filters
+above the per-model box plots and histograms.}
+\label{fig:explorer-distribution}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=\linewidth,height=0.43\textheight,keepaspectratio]{figures/explorer-scores-by-category.png}
+\caption{\textbf{Scores by benchmark.} Each spoke shows mean character edit
+similarity on one benchmark, with pages weighted by character count. The radial
+scale is fitted to the data and starts at 0.5 in this view.}
+\label{fig:explorer-category}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=0.94\linewidth]{figures/explorer-head-to-head.png}
+\caption{\textbf{Paired model comparison.} Each tile counts pages in a pair of
+character edit similarity score intervals for the selected models. The tally groups pages by
+the score gap. Clicking a tile opens the \emph{page inspector} for the selected score gap.}
+\label{fig:explorer-comparison}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=\linewidth]{figures/explorer-page-inspector.png}
+\caption{\textbf{Page inspector.} The reader can inspect any page of the chosen benchmark and compare model predictions with the reference annotations in several views.}
+\label{fig:explorer-inspector}
+\end{figure}

@@ -1,0 +1,64 @@
+\begin{prebuilt}{architecture}\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[x=1cm,y=1cm, font=\sffamily\scriptsize, >={Stealth[length=1.8mm]},
+  flow/.style={->, line width=0.8pt, dlInk!70},
+  lbl/.style={font=\sffamily\scriptsize\bfseries, text=dlInk},
+  sub/.style={font=\sffamily\tiny, text=dlGray, align=center},
+  tok/.style={minimum width=0.17cm, minimum height=0.32cm, inner sep=0pt, draw=white, line width=0.3pt}]
+  \fill[white, drop shadow={opacity=0.2, shadow xshift=0.5mm, shadow yshift=-0.5mm}] (0,0) rectangle (2.2,3.0);
+  \foreach \y in {0.25,0.45,...,2.8} \draw[dlGray!35, line width=1pt, line cap=round] (0.2,\y) -- (2.0,\y);
+  \foreach \x in {0,1.1} \foreach \y in {0,1,2} \draw[dlCyan, line width=0.7pt, fill=dlCyan, fill opacity=0.06] (\x,\y) rectangle ++(1.1,1.0);
+  \node[lbl, below] at (1.1,-0.05) {page tiles};
+  \node[sub, below] at (1.1,-0.35) {$512{\times}512$, up to 32\\(54 for spreads)};
+  \fill[white, drop shadow={opacity=0.2, shadow xshift=0.4mm, shadow yshift=-0.4mm}] (0.65,3.45) rectangle (1.55,4.65);
+  \draw[dlCyan, line width=0.7pt] (0.65,3.45) rectangle (1.55,4.65);
+  \foreach \y in {3.65,3.85,...,4.5} \draw[dlGray!35, line width=0.6pt] (0.75,\y) -- (1.45,\y);
+  \node[lbl, above] at (1.1,4.65) {thumbnail};
+  \foreach \d in {0.16,0.08,0} \draw[rounded corners=3pt, fill=dlCyan!14, draw=dlCyan, line width=0.6pt] (3.0+\d,0.2+\d) rectangle (4.7+\d,2.8+\d);
+  \node[lbl, align=center] at (3.85,1.6) {SigLIP2\\[1pt]vision encoder};
+  \node[sub] at (3.85,0.85) {shared over tiles\\so400m / base};
+  \draw[flow] (2.25,1.5) -- (2.95,1.5);
+  \draw[flow] (1.55,4.05) -| (3.85,3.0);
+  \foreach \x/\n in {3.4/1,3.85/2,4.3/3} \fill[dlPurple] (\x,0.2) circle (0.07);
+  \foreach \i/\j in {0/0,1/0,0/1,1/1} \fill[dlCyan!45, draw=white] (5.35+\i*0.28,1.25+\j*0.28) rectangle ++(0.28,0.28);
+  \draw[flow] (5.95,1.53) -- (6.3,1.53);
+  \fill[dlCyan!75, draw=white] (6.35,1.32) rectangle ++(0.42,0.42);
+  \node[lbl, above, align=center] at (6.05,1.95) {pixel shuffle};
+  \node[sub, below] at (6.05,1.15) {$2{\times}$ (2B) / $4{\times}$ (500M)};
+  \draw[flow] (4.95,1.5) -- (5.3,1.5);
+  \draw[rounded corners=3pt, fill=dlCyan!14, draw=dlCyan, line width=0.6pt] (7.1,1.05) rectangle (7.9,2.0);
+  \node[lbl] at (7.5,1.52) {MLP};
+  \draw[flow] (6.8,1.53) -- (7.05,1.53);
+  \foreach \i in {0,...,5} \node[tok, fill=dlCyan!35] at (8.45+\i*0.18,1.53) {};
+  \node[tok, fill=white, draw=none] at (9.55,1.53) {\tiny$\cdots$};
+  \foreach \i in {0,...,3} \node[tok, fill=dlCyan!65] at (9.75+\i*0.18,1.53) {};
+  \foreach \i in {0,...,2} \node[tok, fill=dlGray!40] at (10.5+\i*0.18,1.53) {};
+  \draw[decorate, decoration={brace, amplitude=3pt}] (8.35,1.75) -- (10.25,1.75) node[midway, above=3pt, sub] {vision tokens\\256 / tile (2B) $\cdot$ 64 / tile (500M)};
+  \node[sub, below] at (10.7,1.3) {prompt};
+  \draw[flow] (7.95,1.53) -- (8.33,1.53);
+  \foreach \k in {0,...,8} {
+    \pgfmathsetmacro{\yy}{0.25+\k*0.31}
+    \ifnum\k<3 \fill[rounded corners=1.5pt, dlPurple!22, draw=dlPurple, line width=0.5pt] (11.5,\yy) rectangle (13.6,\yy+0.23);
+    \else \fill[rounded corners=1.5pt, dlOrange!16, draw=dlOrange, line width=0.5pt] (11.5,\yy) rectangle (13.6,\yy+0.23); \fi }
+  \node[lbl, above] at (12.55,3.3) {Granite decoder};
+  \node[sub, above] at (12.55,2.98) {24 layers, FFN 8192 (2B) $\cdot$ 28 layers (500M)};
+  \node[sub, right] at (13.65,0.6) {layers 0--2};
+  \draw[flow] (11.05,1.53) -- (11.45,1.53);
+  \draw[->, dlPurple, line width=0.8pt, densely dashed, rounded corners=4pt] (3.4,0.13) -- (3.4,-1.55) -- (11.2,-1.55) -- (11.2,0.36) -- (11.45,0.36);
+  \draw[dlPurple, line width=0.8pt, densely dashed] (3.85,0.13) -- (3.85,-1.55);
+  \draw[dlPurple, line width=0.8pt, densely dashed] (4.3,0.13) -- (4.3,-1.55);
+  \draw[->, dlPurple, line width=0.8pt, densely dashed] (11.2,0.67) -- (11.45,0.67);
+  \draw[->, dlPurple, line width=0.8pt, densely dashed] (11.2,0.36) |- (11.45,0.98);
+  \node[font=\sffamily\scriptsize\bfseries, text=dlPurple, fill=white, inner sep=1.5pt] at (7.5,-1.55) {DeepStack: 3 intermediate encoder layers added to decoder layers 0--2};
+  \draw[flow] (13.6,1.75) -- (14.15,1.75);
+  \node[anchor=west, font=\ttfamily\tiny, align=left, fill=dlLight, rounded corners=2pt, inner sep=3pt] at (14.2,1.75)
+    {{\color{tgRoot}<doclang>}\\ {\color{tgHead}<heading level="1">}\\ {\color{tgText}<text>}\\ {\color{dlGray}<location value="34"/>\ldots}\\ {\color{tgTab}<table><ched/>}\\ {\color{tgMath}<formula>}\\ {\color{tgRoot}</doclang>}};
+  \draw[dlGreen, densely dashed, rounded corners=4pt, line width=0.6pt, fill=dlGreen!4] (5.2,0.45) rectangle (10.95,-1.15);
+  \node[anchor=north west, font=\sffamily\scriptsize\bfseries, text=dlGreen] at (5.25,0.43) {500M only: density router};
+  \node[draw=dlGreen, fill=white, rounded corners=2pt, align=center, font=\sffamily\tiny] (rt) at (6.05,-0.45) {pooled tile\\features $\rightarrow$\\router MLP};
+  \node[draw=dlGreen, fill=white, rounded corners=2pt, align=center, font=\sffamily\tiny] (dec) at (7.85,-0.45) {density\\score $\geq 0.4$};
+  \node[draw=dlGreen, fill=dlGreen!12, rounded corners=2pt, align=center, font=\sffamily\tiny] (fine) at (9.85,-0.45) {fine route:\\2nd connector,\\256 tokens / tile};
+  \draw[->, dlGreen, line width=0.6pt, rounded corners=3pt] (4.87,0.6) -- (5.0,0.6) |- (rt.west);
+  \draw[->, dlGreen, line width=0.6pt] (rt) -- (dec);
+  \draw[->, dlGreen, line width=0.6pt] (dec) -- node[above, font=\sffamily\tiny] {dense} (fine);
+  \draw[->, dlGreen, line width=0.6pt] (10.02,0 |- fine.north) -- (10.02,1.36);
+\end{tikzpicture}}\end{prebuilt}

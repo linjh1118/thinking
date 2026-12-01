@@ -1,0 +1,55 @@
+\newcommand{\tmblock}[8]{%
+  \pgfmathsetmacro{\tmw}{#3-0.11}%
+  \fill[#5, draw=white, line width=0.9pt] (#1,-#2) rectangle ++(#3,-#4);
+  \node[anchor=north west, text width=\tmw cm, align=left, inner sep=0pt, font=\sffamily\fontsize{6.3}{7.1}\selectfont\bfseries, text=dlInk] at (#1+0.09,-#2-0.12) {\hyphenpenalty=10000\exhyphenpenalty=10000 #6\ifx\relax#7\relax\else\ #7\fi\ifx\relax#8\relax\else\\[1.5pt]{\fontsize{5.3}{6.3}\selectfont\mdseries\color{dlInk!75}#8}\fi};}
+\newcommand{\barB}[4]{%
+  \pgfmathsetmacro{\Ll}{2.4*(log10(#2)+1.5)}%
+  \node[anchor=east, font=\sffamily\fontsize{6.3}{7.3}\selectfont, text=dlInk] at (3.45,-6.55-#1*0.3) {#3};
+  \fill[dlInk!72] (3.5,-6.55-#1*0.3-0.095) rectangle ++(\Ll,0.19);
+  \node[anchor=west, font=\sffamily\fontsize{6}{7}\selectfont, text=dlGray, inner sep=1.5pt] at (3.5+\Ll,-6.55-#1*0.3) {#4};}
+\newcommand{\stat}[3]{%
+  \node[anchor=base west, inner sep=0pt, font=\sffamily\fontsize{9.5}{11}\selectfont\bfseries, text=dlInk] (sn) at (#1,-5.06) {#2};
+  \node[anchor=base west, inner sep=0pt, font=\sffamily\fontsize{6.3}{7.3}\selectfont, text=dlGray] at ([xshift=4pt]sn.base east) {#3};}
+\begin{figure}[t]
+\centering
+\begin{prebuilt}{corpus}\begin{tikzpicture}
+  \node[anchor=west, font=\sffamily\scriptsize\bfseries, text=dlGray] at (0,0.4) {(a) Document types: 4{,}974 clusters grouped into genres, area = pages};
+  \tmblock{0.000}{0.000}{4.301}{4.100}{dlOrange!72}{Science}{29\%}{Mathematical Research Papers\\ Physics Research Papers}
+  \tmblock{4.301}{0.000}{3.661}{2.246}{dlGreen!52}{Forms}{13\%}{IRS Tax Forms\\ System Configuration Forms}
+  \tmblock{4.301}{2.246}{3.661}{1.854}{dlPurple!45}{Government and legal}{11\%}{French Administrative Documents\\ Spanish Administrative Documents}
+  \tmblock{7.962}{0.000}{2.619}{2.475}{dlCyan!50}{Patents}{11\%}{Japanese Patent Documents\\ Korean Patent Documents}
+  \tmblock{7.962}{2.475}{2.619}{1.625}{dlYellow!55}{Technical, manuals}{7\%}{Safety Data Sheets\\ Technical Data Sheets}
+  \tmblock{10.581}{0.000}{1.369}{2.305}{dlMagenta!42}{Business, finance}{5\%}{}
+  \tmblock{10.581}{2.305}{1.369}{1.795}{dlGray!42}{Education}{4\%}{}
+  \tmblock{11.950}{0.000}{1.572}{1.243}{dlGray!34}{News, events}{3\%}{}
+  \tmblock{13.522}{0.000}{1.478}{1.243}{dlGray!28}{Tables}{3\%}{}
+  \tmblock{11.950}{1.243}{0.897}{1.218}{dlGray!22}{Books}{2\%}{}
+  \tmblock{11.950}{2.461}{0.897}{0.851}{dlGray!17}{Menus, music, maps}{}{}
+  \tmblock{11.950}{3.312}{0.897}{0.788}{dlGray!13}{Slides}{1\%}{}
+  \tmblock{12.847}{1.243}{2.153}{2.857}{dlLight}{Other}{10\%}{}
+  \draw[dlBorder, line width=0.5pt] (0,-4.62) -- (15,-4.62) (0,-5.38) -- (15,-5.38);
+  \stat{0.07}{76\,M}{pages in 50 datasets}
+  \stat{4.25}{58\,B}{tokens}
+  \stat{7.05}{2.0\,B}{annotated elements}
+  \stat{11.0}{21\%}{of tokens are \dl{} markup}
+  \node[anchor=west, font=\sffamily\scriptsize\bfseries, text=dlGray] at (0,-5.95) {(b) Annotated elements by class, millions (log scale)};
+  \foreach \k/\lab in {-1/0.1, 0/1, 1/10, 2/100, 3/1{,}000} {
+    \draw[dlBorder, line width=0.4pt] ({3.5+2.4*(\k+1.5)},-6.35) -- ({3.5+2.4*(\k+1.5)},-10.35);
+    \node[anchor=north, font=\sffamily\fontsize{5.6}{6.5}\selectfont, text=dlGrayLight, inner sep=1.5pt] at ({3.5+2.4*(\k+1.5)},-10.35) {\lab};}
+  \barB{0}{996.2}{Text}{996}
+  \barB{1}{149.4}{Form fields}{149}
+  \barB{2}{136.3}{List items}{136}
+  \barB{3}{91.0}{Section headers}{91}
+  \barB{4}{60.1}{Page headers \& footers}{60}
+  \barB{5}{55.3}{Checkboxes}{55}
+  \barB{6}{50.9}{Pictures}{51}
+  \barB{7}{29.6}{Formulas}{30}
+  \barB{8}{26.8}{Tables}{27}
+  \barB{9}{12.4}{Captions}{12}
+  \barB{10}{10.0}{Code}{10}
+  \barB{11}{4.8}{Footnotes}{4.8}
+  \barB{12}{0.058}{Handwritten text}{0.06}
+\end{tikzpicture}\end{prebuilt}
+\caption{The pool behind the data engine, from the Docling data board. (a)~Document types: 47 million full pages were clustered on visual embeddings into 4{,}974 clusters named by a language model (2{,}855 distinct names); the names are grouped into genres by keyword rules, each block is sized by its pages and shows its largest types. Page-element images and scans are not clustered. (b)~Annotated elements by class over the 76 million pages of the pool, 2.0 billion in total.}
+\label{fig:corpus}
+\end{figure}

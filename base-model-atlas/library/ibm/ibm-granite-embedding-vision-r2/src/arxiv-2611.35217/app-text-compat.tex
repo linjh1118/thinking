@@ -1,0 +1,64 @@
+\section{Text Compatibility with granite-embedding-311m-multilingual-r2}
+\label{app:text-compat}
+
+\modelname{} is built on the text encoder of \textmodelname{}, and several parts of its training keep the two models close. During modality alignment, a text-view distillation term penalizes any drift of the text \texttt{[CLS]} embedding away from that of the frozen \textmodelname{}, and from the second alignment step an image-view term pulls a page's \texttt{[CLS]} toward the \textmodelname{} embedding of its text (Section~\ref{sec:alignment}, Equation~\ref{eq:align-loss}). During distillation, the base text-encoder weights stay frozen and only rank-32 LoRA adapters are trained (Section~\ref{sec:kd}), and text data is distilled from the text teacher of Granite Embedding Multilingual R2. Finally, the released text encoder is merged back with the \textmodelname{} weights (Section~\ref{sec:merge}).
+%\verify[W17]{(Yahan) Confirm where the text-view and image-view \texttt{[CLS]} losses are applied. Section~\ref{sec:alignment} and \texttt{README\_NAFLEX\_QFORMER\_STAGES.md} put both in modality alignment (text-view in all three steps, image-view from step 2); fix Section~\ref{sec:alignment} and this paragraph if they were applied during distillation instead. YH: verified, current 4.2 is correct. those losses applied in modality alignment}
+
+This raises a practical question: \textbf{are the single-vector embeddings of the two models interchangeable on text?} If they are, a deployment that already holds a \textmodelname{} text index can add page images encoded by \modelname{} without re-encoding its text.
+
+\paragraph{Setup.} We compare the single-vector heads only (the 768-dimensional \texttt{[CLS]} vector, cosine similarity), since \textmodelname{} has no multi-vector head. We run two checks. Cross retrieval covers all 25 unique retrieval tasks of MTEB (eng, v2) and MTEB (Multilingual, v2); Table~\ref{tab:text-compat-cross} lists seven representative tasks from the full set: four English (ArguAna, SCIDOCS, FiQA2018, CQADupstack Unix), one multilingual (WikipediaRetrievalMultilingual), one mixing code and text (StackOverflowQA) and one Chinese (CovidRetrieval). The agreement check uses these seven tasks.
+\begin{itemize}
+    \item \textbf{Cross retrieval.} Each task is run four ways: each model on its own index (the two baselines), and both cross combinations, where queries encoded by one model search a corpus encoded by the other. If the cross runs score like \modelname{} on its own index, the vectors can share an index.
+    \item \textbf{Same-text agreement.} For up to 2{,}000 queries and 2{,}000 documents sampled per task, we compare the vectors the two models produce for the same text: the mean cosine between a text's two vectors (\emph{same cos}), the mean cosine between different texts across the two models (\emph{other cos}, the floor), and the share of texts whose nearest neighbor in the other model's space is their own twin (\emph{twin@1}). We also report twin@1 after an orthogonal (Procrustes) map fitted on one half of the sample and tested on the other (\emph{rot.\ twin@1}). A high rot.\ twin@1 with a low twin@1 would mean that the spaces have the same shape but are rotated, so a fixed linear map, but not the raw vectors, would make them compatible.
+\end{itemize}
+Both models run in bf16, with mteb 2.27.14 and sentence-transformers 6.3.0, and scores are the MTEB leaderboard's nDCG@10. For the pooled differences we give 95\% bootstrap confidence intervals over queries.
+
+\begin{table}[h]
+    \centering
+    \small
+    {\renewcommand{\arraystretch}{1.2}
+    \begin{adjustbox}{max width=\textwidth}
+    \begin{tabular}{ll|cc|cc}
+    \toprule
+        & & \multicolumn{2}{c|}{Own index (baselines)} & \multicolumn{2}{c}{Cross} \\
+        Task & Language & \textmodelname{} $\rightarrow$ \textmodelname{} & \modelname{} $\rightarrow$ \modelname{} & \modelname{} $\rightarrow$ \textmodelname{} & \textmodelname{} $\rightarrow$ \modelname{} \\
+        \midrule
+        ArguAna & English & 0.572 & 0.544 & 0.542 ($-$0.002) & 0.558 ($+$0.014) \\
+        SCIDOCS & English & 0.219 & 0.197 & 0.201 ($+$0.004) & 0.204 ($+$0.007) \\
+        FiQA2018 & English & 0.398 & 0.340 & 0.351 ($+$0.011) & 0.344 ($+$0.004) \\
+        CQADupstack Unix & English & 0.453 & 0.410 & 0.411 ($+$0.001) & 0.408 ($-$0.002) \\
+        WikipediaRetrievalMultilingual & Multilingual & 0.868 & 0.838 & 0.842 ($+$0.004) & 0.827 ($-$0.011) \\
+        StackOverflowQA & Code and text & 0.866 & 0.819 & 0.827 ($+$0.008) & 0.821 ($+$0.002) \\
+        CovidRetrieval & Chinese & 0.734 & 0.698 & 0.700 ($+$0.002) & 0.682 ($-$0.016) \\
+        \midrule
+        Mean (25 tasks) & & 0.621 & 0.592 & 0.598 ($+$0.006) & 0.580 ($-$0.012) \\
+    \bottomrule
+    \end{tabular}
+    \end{adjustbox}}
+    \caption{Cross retrieval between the single vectors of \textmodelname{} and \modelname{}, nDCG@10. Columns read queries $\rightarrow$ index. Differences in the cross columns are against \modelname{} on its own index, the setup that a mixed index replaces. The task rows are seven of the 25; the last row averages all 25 unique retrieval tasks of MTEB (eng, v2) and MTEB (Multilingual, v2).}
+    \label{tab:text-compat-cross}
+\end{table}
+
+\begin{table}[h]
+    \centering
+    \small
+    {\renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{l|cc|cc}
+    \toprule
+        Texts & same cos & other cos & twin@1 & rot.\ twin@1 \\
+        \midrule
+        Queries & 0.922 & 0.691 & 0.997--1.000$^\ast$ & 0.998--1.000$^\ast$ \\
+        Documents & 0.932 & 0.712 & 0.999--1.000 & 0.998--1.000 \\
+    \bottomrule
+    \end{tabular}}
+    \caption{Same-text agreement between the vectors of \textmodelname{} and \modelname{}, means over the seven tasks (up to 2{,}000 texts of each kind per task); twin@1 columns give the range over tasks. Rot.\ twin@1 uses an orthogonal map fitted on one half of the sample and is measured on the other. $^\ast$Except ArguAna (0.92, and 0.95 after the map), whose queries include near-duplicate arguments; the same holds between any two of the models we compared.}
+    \label{tab:text-compat-agreement}
+\end{table}
+
+\paragraph{Results.} Table~\ref{tab:text-compat-cross} shows that queries encoded by \modelname{} retrieve from a \textmodelname{} index at least as well as from their own. Over the 25 tasks the mean rises from 0.592 to 0.598 ($+0.006$, 95\% CI of the difference $[+0.002, +0.009]$), and 19 of the 25 tasks improve or stay level. The one large loss is on TempReasonL1 ($-0.267$), a reasoning task on which \textmodelname{} is a much weaker encoder than \modelname{} (0.113 against 0.391 on their own indexes), so its index is the weak side; even there the cross run stays above \textmodelname{} on its own index. The reverse direction, \textmodelname{} queries against an index built by \modelname{}, loses 0.012 on average ($[-0.016, -0.008]$), but almost all of that comes from TempReasonL1 ($-0.316$); without it, the mean difference is $+0.001$. Compared task by task with the weaker of the two models on its own index, \textmodelname{} queries on a \modelname{} index lose nothing on average ($+0.001$, $[-0.003, +0.005]$). The largest remaining losses are on StatcanDialogueDatasetRetrieval ($-0.050$), WinoGrande ($-0.049$) and the Chinese and multilingual tasks ($-0.016$ on CovidRetrieval, $-0.011$ on WikipediaRetrievalMultilingual). The gap to \textmodelname{} on its own index (0.621 over the 25 tasks) is the multimodal model's lower text quality, not a cost of mixing.
+
+The agreement check (Table~\ref{tab:text-compat-agreement}) shows where the two models differ. A text's two vectors sit at cosine 0.93 for documents but 0.92 for queries: the query path of \modelname{} has moved slightly further from \textmodelname{} than its document path, and the lowest query agreement is on the two tasks where \textmodelname{} queries lose (0.904 on WikipediaRetrievalMultilingual and 0.915 on CovidRetrieval). In every task, however, almost every text's nearest neighbor in the other space is its own twin, and an orthogonal map does not improve this, so the spaces are not rotated copies of each other.
+
+\paragraph{Consequence for deployment.} The direction that works is the one a deployment needs. An existing \textmodelname{} index can stay as it is when page images are added with \modelname{}, and queries encoded by \modelname{} then search the \textmodelname{} text vectors (the \modelname{} $\rightarrow$ \textmodelname{} column) and its own page vectors in one index. Searching an index built by \modelname{} with \textmodelname{} queries also works on most tasks, but loses up to 0.05 on a few, so we recommend encoding queries with \modelname{}.
+
+\paragraph{Limitations.} Only text was compared: whether queries encoded by \textmodelname{} retrieve page images from a \modelname{} index was not tested. The result covers \textmodelname{} only, not granite-embedding-97m-multilingual-r2, and the single-vector head only. The agreement check uses the seven tasks of Table~\ref{tab:text-compat-cross} only. We did not ablate which of the training choices above is responsible for the alignment.

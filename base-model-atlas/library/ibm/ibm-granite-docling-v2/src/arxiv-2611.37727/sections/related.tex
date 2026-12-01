@@ -1,0 +1,20 @@
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{Pipelines and general VLMs.}
+Pipeline toolkits combine a layout detector with specialized models for text, tables and formulas~\cite{livathinos2025docling,li2025monkeyocr}, while large general-purpose VLMs~\cite{bai2025qwen25vl,qwen2025qwen3vl} treat document understanding as one of many capabilities; \cref{sec:intro} discusses their trade-offs.
+
+\paragraph{Document-specific VLMs.}
+Compact models trained for document parsing either convert the full page end to end~\cite{nassar2025smoldocling,poznanski2025olmocr,poznanski2025olmocr2,wei2025deepseekocr,wei2026deepseekocr2,lighton2026lightonocr,dotsmocr2026,hunyuan2025hunyuanocr} or split the task into layout analysis followed by element-level recognition~\cite{niu2025mineru25,mineru25pro2026,cui2025paddleocrvl,feng2025dolphin,li2025monkeyocr}.
+Output formats range from Markdown and HTML to custom markups; structure-preserving table encodings such as OTSL~\cite{lysak2023otsl} have been adopted widely.
+
+\paragraph{Reinforcement learning for OCR.}
+Recent models refine a supervised model with GRPO~\cite{shao2024deepseekmath} and verifiable rewards such as edit distance, unit tests or layout agreement~\cite{poznanski2025olmocr2,lighton2026lightonocr,hunyuan2025hunyuanocr,logics2025parsing,wang2025infinityparser,wu2026fireredocr,li2026hunyuanocr15,huang2026infinityparser2,wang2026docpo,barongarcia2026jinaocr,li2026venusocr2}.
+Like the concurrent P2TPO~\cite{zu2026p2tpo}, we assign credit at the level of document elements, and we add prefix-conditioned rollouts, related to the solution prefixes of Off-Context GRPO~\cite{agrawal2026offcontext}, that concentrate learning on the late parts of long pages.
+
+\paragraph{Benchmarks.}
+Document parsing is evaluated on a growing set of public benchmarks: OmniDocBench~\cite{ouyang2025omnidocbench} for Chinese and English pages of ten document types, DocLayNet~\cite{pfitzmann2022doclaynet} for layout, MDPBench~\cite{mdpbench} for 17 languages, ParseBench~\cite{parsebench} for charts, layouts, tables and text, olmOCR-Bench~\cite{poznanski2025olmocr} for math, old scans and tiny text, and RealDocBench~\cite{joshi2026realdocbench} and VAREX~\cite{barzelay2026varex} for finance, medical and form-like business documents.
+Each defines its own annotation conventions and metrics, so scores from different benchmarks and papers are rarely comparable.
+OmniDocBench has gone through several revisions that correct annotations and matching~\cite{niu2025mineru25,mineru25pro2026}, and others report that ground-truth errors and format-sensitive metrics can exceed the differences between models~\cite{dotsmocr2026,lighton2026lightonocr,li2026puredocbench}.
+Our evaluation framework is a step toward more comparable scores.
+We re-annotate the benchmarks above natively in the output language being scored, under one policy for structure, reading order and caption placement, and we add two held-out internal benchmarks, DocLayNet~v2 and Creative Layouts (\cref{sec:eval}).

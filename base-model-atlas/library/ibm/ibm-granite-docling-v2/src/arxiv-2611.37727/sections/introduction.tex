@@ -1,0 +1,16 @@
+\section{Introduction}
+\label{sec:intro}
+
+Document conversion turns a rendered page into a faithful, machine-readable representation: the text in reading order, the structure of tables, the content of formulas and code, and the place of every element on the page.
+Classical systems solve this with pipelines of specialized models for layout analysis, OCR, table structure and formula recognition~\cite{livathinos2025docling}.
+Pipelines are accurate on the cases they were designed for, but errors propagate between stages, and each additional page type requires another model.
+General-purpose vision-language models (VLMs)~\cite{bai2025qwen25vl,qwen2025qwen3vl} avoid this error propagation but are large and slow, and tend to paraphrase or skip content on dense pages.
+
+A recent line of work trains compact, document-specific VLMs end to end~\cite{nassar2025smoldocling,niu2025mineru25,cui2025paddleocrvl,poznanski2025olmocr}.
+Most of them emit Markdown or HTML, formats designed for display rather than for representing a document.
+Our earlier work took a different approach: OTSL~\cite{lysak2023otsl} gave tables a compact, structure-first token vocabulary, and SmolDocling~\cite{nassar2025smoldocling} introduced DocTags, a markup that keeps layout, element types and content together in one sequence.
+\gd{} builds on this line of work by adopting \dl, a revised and extended markup language (\cref{sec:doclang}).
+
+This report describes the \gd{} models and their development, from data construction to evaluation. \cref{sec:doclang} introduces \dl, the markup language the models output; \cref{sec:model} describes the two models;
+\cref{sec:data,sec:training} cover the data engine and the four-stage training recipe, including reinforcement learning for structured output; and \cref{sec:eval} presents our evaluation framework, which scores every system in this report against ground truth we converted to \dl{} and reviewed. The reported scores are therefore not comparable with those reported on the original benchmarks.
+\cref{sec:results} reports results. \gdl{} reaches 95.8 content $1-$NED over the ten benchmarks, ahead of every other system we evaluated (best other: dots.mocr at 93.5), while \gds{} reaches 94.0 at 18.5 pages/s, 5.7 times the speed of dots.mocr (\cref{fig:teaser}). Both models are released under the Apache~2.0 license and can be run with Hugging Face Transformers, vLLM~\cite{kwon2023vllm}, and through Docling. \gdlf{} and \gdsf{}, faster versions of the same models, are available in \href{\enterpriseurl}{Docling for IBM watsonx}, the managed service, and in \href{\enterpriseann}{Docling for IBM watsonx Software}, the customer-managed distribution.

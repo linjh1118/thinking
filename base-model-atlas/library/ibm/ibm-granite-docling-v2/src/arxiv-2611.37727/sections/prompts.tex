@@ -1,0 +1,92 @@
+\section{Controlling the Output with Prompts}
+\label{sec:prompts}
+
+A single model supports different use cases, which are selected through the prompt (\cref{tab:prompts}).
+The default prompt, \texttt{<doclang>}, converts the full page.
+A list of tasks in brackets, a \emph{task prompt}, selects which content appears in the output, so that a user who needs only the tables of a report, or only its text with boxes, does not incur the cost of decoding the rest.
+The supported tasks are \texttt{ocr} (text), \texttt{table}, \texttt{formula}, \texttt{code}, \texttt{picture}, \texttt{chemistry} and \texttt{layout} (location tokens).
+A task prompt may contain any non-empty subset of these tasks, in any order, separated by commas: \texttt{<doclang> [<formula>, <ocr>, <layout>]} is as valid as \texttt{<doclang> [<table>]} or \texttt{<doclang> [<ocr>, <formula>]}.
+Conversely, the \texttt{detailed} prompt adds content that is not printed on the page: a description of every picture.
+
+\begin{table}[t]
+\centering
+\zebra\begin{tabularx}{\linewidth}{>{\ttfamily}lX}
+\toprule
+\textbf{\sffamily Prompt} & \textbf{Output} \\
+\midrule
+<doclang> & The full page: every element with its type, location and content. \\
+<doclang> [<detailed>] & The full page, plus a description of each picture. \\
+<doclang> [<table>] & Only the tables. Any other single task works the same way. \\
+<doclang> [<table>, <formula>] & Only tables and formulas. Any combination of tasks, in any order. \\
+<doclang> [<ocr>, <layout>] & Adding \texttt{layout} adds the location tokens; without it the output carries content only. \\
+\bottomrule
+\end{tabularx}
+\caption{Example prompts accepted by \gd. The table is illustrative, not exhaustive: any combination of the supported tasks
+(\texttt{ocr}, \texttt{table}, \texttt{formula}, \texttt{code}, \texttt{picture}, \texttt{chemistry}, \texttt{layout}), in any order, is a valid prompt.
+A task that has no content on the page yields an empty document, which the model learns from negative examples during training.}
+\label{tab:prompts}
+\end{table}
+
+\providecommand{\locn}[1]{\tikz[baseline=(L.base)]\node[fill=white!22!dlCodeBg,text=dlCodeGray,inner xsep=1.3pt,inner ysep=0.9pt,rounded corners=1.2pt,font=\ttfamily\fontsize{5.2}{6}\selectfont](L){#1};\hspace{0.6pt}}
+\begin{figure}[t]
+\centering
+\begin{minipage}[t]{0.605\linewidth}\vspace{0pt}
+\begin{codebox}[title=\texttt{<doclang> [<table>]}, fontupper=\ttfamily\fontsize{6.3}{7.9}\selectfont\color{dlCodeText}]
+\dtag{tgRoot}{doclang}\\
+\ind\dtag{tgTab}{table}\\
+\ind\ind\dtag{tgCap}{caption}\cnt{Table 1: Firing rate \ldots}\dend{tgCap}{caption}\\
+\ind\ind\dempty{tgTab}{ched}\cnt{Cell type}\dempty{tgTab}{ched}\cnt{n}\dempty{tgTab}{ched}\cnt{Rate (Hz)}\dempty{tgTab}{lcel}\dempty{tgTab}{ched}\cnt{Index}\dempty{tgTab}{nl}\\
+\ind\ind\dempty{tgTab}{ucel}\dempty{tgTab}{ucel}\dempty{tgTab}{ched}\cnt{Control}\dempty{tgTab}{ched}\cnt{Treated}\dempty{tgTab}{ucel}\dempty{tgTab}{nl}\\
+\ind\ind\dempty{tgTab}{srow}\cnt{Layer 2/3}\dempty{tgTab}{lcel}\dempty{tgTab}{lcel}\dempty{tgTab}{lcel}\dempty{tgTab}{lcel}\dempty{tgTab}{nl}\\
+\ind\ind\dempty{tgTab}{rhed}\cnt{Pyramidal}\dempty{tgTab}{fcel}\cnt{12}\dempty{tgTab}{fcel}\cnt{4.2}\dempty{tgTab}{fcel}\cnt{6.9}\dempty{tgTab}{fcel}\cnt{0.31}\dempty{tgTab}{nl}\\
+\ind\ind\dempty{tgTab}{rhed}\cnt{Basket}\dempty{tgTab}{fcel}\cnt{8}\dempty{tgTab}{fcel}\cnt{11.8}\dempty{tgTab}{fcel}\cnt{12.1}\dempty{tgTab}{fcel}\cnt{0.05}\dempty{tgTab}{nl}\\
+\ind\ind\dempty{tgTab}{rhed}\cnt{Martinotti}\dempty{tgTab}{fcel}\cnt{6}\dempty{tgTab}{fcel}\cnt{8.7}\dempty{tgTab}{fcel}\cnt{10.2}\dempty{tgTab}{fcel}\cnt{0.09}\dempty{tgTab}{nl}\\
+\ind\ind\dempty{tgTab}{srow}\cnt{Layer 5}\dempty{tgTab}{lcel}\dempty{tgTab}{lcel}\dempty{tgTab}{lcel}\dempty{tgTab}{lcel}\dempty{tgTab}{nl}\\
+\ind\ind\dempty{tgTab}{rhed}\cnt{Pyramidal, thick-tufted}\dempty{tgTab}{fcel}\cnt{14}\dempty{tgTab}{fcel}\cnt{5.6}\dempty{tgTab}{fcel}\cnt{9.3}\dempty{tgTab}{fcel}\cnt{0.38}\dempty{tgTab}{nl}\\
+\ind\ind\dempty{tgTab}{rhed}\cnt{Pyramidal, thin-tufted}\dempty{tgTab}{fcel}\cnt{9}\dempty{tgTab}{fcel}\cnt{3.1}\dempty{tgTab}{fcel}\cnt{4.0}\dempty{tgTab}{fcel}\cnt{0.44}\dempty{tgTab}{nl}\\
+\ind\ind\dempty{tgTab}{rhed}\cnt{Basket}\dempty{tgTab}{fcel}\cnt{7}\dempty{tgTab}{fcel}\cnt{13.5}\dempty{tgTab}{fcel}\cnt{13.9}\dempty{tgTab}{fcel}\cnt{0.04}\dempty{tgTab}{nl}\\
+\ind\ind\dempty{tgTab}{rhed}\cnt{Martinotti}\dempty{tgTab}{fcel}\cnt{5}\dempty{tgTab}{fcel}\cnt{9.4}\dempty{tgTab}{ecel}\dempty{tgTab}{fcel}\cnt{0.07}\dempty{tgTab}{nl}\\
+\ind\dend{tgTab}{table}\\
+\dend{tgRoot}{doclang}
+\end{codebox}
+\vspace{4pt}
+\begin{codebox}[title=\texttt{<doclang> [<formula>]}, fontupper=\ttfamily\fontsize{6.3}{7.9}\selectfont\color{dlCodeText}]
+\dtag{tgRoot}{doclang}\\
+\ind\dtag{tgMath}{formula}\cnt{A = \textbackslash frac\{r\_1 - r\_n\}\{r\_1 + r\_n\}}\dend{tgMath}{formula}\\
+\dend{tgRoot}{doclang}
+\end{codebox}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.375\linewidth}\vspace{0pt}
+\begin{codebox}[title=\texttt{<doclang> [<ocr>, <layout>]}, fontupper=\ttfamily\fontsize{6.3}{7.9}\selectfont\color{dlCodeText}]
+\dtag{tgRoot}{doclang}\\
+\ind\dtag{tgCap}{page\_header}\locn{34}\locn{17}\locn{478}\locn{27}\\
+\ind\ind\cnt{Synaptic adaptation \ldots}\dend{tgCap}{page\_header}\\
+\ind\dtag{tgHead}{heading level="1"}\locn{34}\locn{40}\locn{209}\locn{54}\\
+\ind\ind\cnt{2 Experimental Setup}\dend{tgHead}{heading}\\
+\ind\dtag{tgText}{text}\locn{34}\locn{59}\locn{248}\locn{131}\cnt{Slices were \ldots}\dend{tgText}{text}\\
+\ind\cnt{\ldots}\\
+\dend{tgRoot}{doclang}
+\end{codebox}
+\vspace{4pt}
+\begin{codebox}[title=\texttt{<doclang> [<detailed>]}, fontupper=\ttfamily\fontsize{6.3}{7.9}\selectfont\color{dlCodeText}]
+\dtag{tgRoot}{doclang}\\
+\ind\cnt{\ldots}\\
+\ind\dtag{tgPic}{picture}\locn{267}\locn{42}\locn{475}\locn{121}\\
+\ind\ind\dtag{tgCap}{caption}\locn{264}\locn{126}\locn{478}\locn{136}\\
+\ind\ind\ind\cnt{Figure 3: Recording setup.}\dend{tgCap}{caption}\\
+\ind\ind\dtag{tgPicd}{description}\cnt{A brain slice in a bath}\\
+\ind\ind\ind\cnt{with a stimulating and a recording}\\
+\ind\ind\ind\cnt{electrode and an amplifier.}\dend{tgPicd}{description}\\
+\ind\dend{tgPic}{picture}\\
+\ind\cnt{\ldots}\\
+\dend{tgRoot}{doclang}
+\end{codebox}
+\end{minipage}
+\caption{Four prompts on the page of \cref{fig:doclang}, with location tokens shown by their values as there. Task lists select content: only the table or only the formula (left), or the text with its boxes (top right). \texttt{detailed} adds what is not printed on the page, here a picture description (bottom right).}
+\label{fig:prompts}
+\end{figure}
+
+Task prompts were trained alongside full pages: during supervised fine-tuning (\cref{sec:training}), a fraction of the pages is paired with a randomly sampled task list, and its target is the same page serialized with only the requested content types (\cref{fig:prompts}).
+Detailed targets are used only for pages whose pictures are fully annotated, so that the model is not trained to omit visible content.
+Task prompts also apply to single-element images, such as a table on its own.
+The prompt also lets us train on data that is not fully annotated. A dataset that labels only tables, only formulas or only text is paired with the prompt that asks exactly what it contains, so missing annotations are not learned as missing content. Any partially labeled dataset can therefore be used for training without first being completed or pseudo-labeled.

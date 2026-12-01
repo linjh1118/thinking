@@ -1,0 +1,85 @@
+\section{Model Architecture}
+\label{sec:model}
+
+Both models share one design (\cref{fig:arch}): a SigLIP2~\cite{tschannen2025siglip2} vision encoder reads the page as $512\times512$ tiles, a pixel-shuffle connector~\cite{laurencon2024idefics3} compresses each tile into a short sequence of vision tokens, and a Granite~4.0 language model~\cite{granite4} generates \dl.
+\Cref{tab:arch} summarizes the two configurations.
+
+\begin{table}[t]
+\centering
+\small
+\zebra\begin{tabular}{>{\bfseries}lll}
+\toprule
+ & \textbf{\gds} & \textbf{\gdl} \\
+\midrule
+Parameters & 0.54B & 2.2B \\
+Vision encoder & SigLIP2-base/16 (12 layers) & SigLIP2-so400m/16 (27 layers) \\
+Pixel shuffle ratio / tokens per tile & 4 / 64 (fine route: 2 / 256) & 2 / 256 \\
+DeepStack taps (ViT $\rightarrow$ LM) & 3, 7, 10 $\rightarrow$ 0--2 & 8, 16, 24 $\rightarrow$ 0--2 \\
+Language model & Granite 4.0 350M, 28 layers & Granite 4.0 1B, pruned to 24 layers \\
+Hidden / FFN width & 1024 / 2048 & 2048 / 8192 \\
+Density router & yes & no \\
+\midrule
+Attention & \multicolumn{2}{c}{GQA~\cite{ainslie2023gqa}, 16 query / 4 KV heads} \\
+Tiles per page & \multicolumn{2}{c}{up to 32 + thumbnail; 54 for spreads} \\
+Vocabulary & \multicolumn{2}{c}{133k (\dl{} tags, location tokens, Han, Hangul, Kana, Arabic)} \\
+Context / max.\ output & \multicolumn{2}{c}{32k / 16k tokens} \\
+\bottomrule
+\end{tabular}
+\caption{The two \gd{} configurations.}
+\label{tab:arch}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\input{figures/architecture}
+\caption{\gd{} architecture. The page is cut into $512\times512$-pixel image tiles plus a global thumbnail when it spans more than one tile; each tile is encoded by SigLIP2, compressed by pixel shuffle and an MLP, and placed in the decoder input. DeepStack adds intermediate encoder features to the first decoder layers. In \gds{} a density router on the pooled tile features decides whether the page is re-encoded on the fine route.}
+\label{fig:arch}
+\end{figure}
+
+\subsection{Vision encoder and tiling}
+A page is resized to keep its aspect ratio and cut into a grid of up to 32 tiles of $512\times512$ pixels, at most 16 per side; a page with more than one tile additionally receives a thumbnail of the whole page, which provides global context.
+The grid follows the resolution of the input, so small text is read at its native scale rather than downsampled.
+A 32-tile budget would downscale two-page spreads excessively; a page whose aspect ratio lies between 1.2 and 2.5 and that would be scaled below 0.75 therefore receives up to 54 tiles instead.
+The rule is part of the processor configuration and needs no change to the model.
+
+Each tile yields $32\times32$ patch features.
+A pixel-shuffle connector folds neighboring patches into the channel dimension and an MLP projects them to the language model width, giving 256 tokens per tile for \gdl{} and 64 for \gds.
+Following DeepStack~\cite{meng2024deepstack}, features from three intermediate encoder layers are projected separately and added to the hidden states of the first three decoder layers at the vision positions, which gives the decoder access to fine visual detail without lengthening the sequence.
+
+\subsection{Language model}
+For \gdl{}, we start from the Granite~4.0~1B language model~\cite{granite4_1b}, which has 40 layers, and change its architecture for faster decoding.
+At the small batch sizes typical for document conversion, decoding time grows with the number of sequential layers, while a wider layer adds little latency.
+We measure the importance of each layer by the angular distance between its input and output hidden states on document data~\cite{gromov2024unreasonable} and remove the 16 least important layers, keeping 24.
+To preserve the parameter count, we double the width of every feed-forward block from 4096 to 8192; the new rows are initialized as trainable parameters and were initially given a separate learning rate (\cref{sec:training}).
+We then recover quality by distilling the unpruned 40-layer model into the 24-layer student with a top-$k$ logit KL loss~\cite{hinton2015distilling}.
+The resulting decoder runs about $1.3\times$ faster per token than the original 40-layer model.
+
+
+\gds{} uses the Granite~4.0~350M language model~\cite{granite4_350m} (28 layers, width 1024) without architectural changes.
+
+\subsection{Multi-token prediction}
+Both models carry multi-token prediction (MTP) heads that draft the next tokens for speculative decoding.
+At inference the heads draft three tokens per step, which the model then verifies in one forward pass.
+
+\subsection{Tokenizer}
+\label{sec:tokenizer}
+We extend the Granite tokenizer~\cite{granite4} in two ways.
+First, every \dl{} tag, attribute value and location coordinate becomes a dedicated single token, so that a table cell or a bounding-box coordinate is encoded as one token.
+Tag sequences that commonly follow each other are additionally merged into a single token.
+Second, the base vocabulary encodes many Chinese, Japanese, Korean and Arabic characters as several byte-level tokens, which makes CJK pages long and their characters hard to predict.
+We add 32{,}000 tokens for Han characters, Hangul syllables, Arabic script and Kana, chosen by how often each character is split in document text, for a vocabulary of about 133k tokens.
+The vocabulary change is introduced as a separate step during document pre-training, so its effect can be isolated (\cref{sec:pretrain}).
+
+\subsection{Density router (\gds)}
+\label{sec:router}
+Dense pages, such as newspapers or Chinese text in small print, carry more characters per tile than 64 vision tokens can resolve, while most pages do not. \gds{} therefore has two routes: a coarse route with 64 tokens per tile and a fine route with a second connector that produces 256 tokens per tile.
+
+A small router reads the vision-encoder features of the page's tiles: it attention-pools the patches of each tile, averages the tiles, and passes the result through a two-layer MLP of hidden size 128 (about $10^5$ parameters) to a
+single score. When the score reaches 0.4, the page is encoded again on the fine route; the threshold is below one half because routing a dense page to the coarse route reduces accuracy, whereas an unnecessary use of the fine route only increases computation.
+The router is trained alongside the model on the page-level label ``dense'' (a page with a long target), with a loss weight of 0.1 and its input detached, so that it does not change the vision encoder; during training the route
+follows the label, so that each connector is trained at its own compression rate.
+
+In an offline evaluation on frozen encoder features, the router separates dense from sparse pages with an AUC above 0.93 on Chinese, Arabic and Latin-script sources, and on a stratified sample of 300 OmniDocBench~1.6 pages it sends 31\% of
+the pages to the fine route.
+In an experiment on OmniDocBench, encoding the densest pages on the fine route raised their recall by about 0.10, and by 0.07 on Chinese pages, while the other pages were unchanged.
+

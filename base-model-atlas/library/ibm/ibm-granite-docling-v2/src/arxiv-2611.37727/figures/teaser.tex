@@ -1,0 +1,52 @@
+\providecommand{\bub}[6]{%
+  \addplot[only marks, mark=*, mark size={3.2*sqrt(#3)}, draw=dlGray, line width=0.6pt, fill=#4]
+    coordinates {(#1,#2)} node[#6, font=\sffamily\fontsize{6}{7}\selectfont, text=dlGray, inner sep=1pt, fill=white, text opacity=1] {#5};}
+\begin{figure}[h]
+\centering
+\begin{prebuilt}{teaser}\begin{tikzpicture}
+\begin{axis}[
+  width=0.95\linewidth, height=8.6cm, xmode=log, log basis x=2,
+  xmin=1, xmax=32, ymin=75, ymax=97,
+  xtick={1,2,4,8,16,32}, xticklabels={1,2,4,8,16,32}, ytick={75,80,85,90,95}, yticklabels={75,80,85,90,95},
+  axis lines=left, axis line style={dlGray!60}, tick style={dlGray!60, major tick length=2pt},
+  ymajorgrids, major grid style={dlGray!10},
+  tick label style={font=\sffamily\scriptsize, text=dlGray}, label style={font=\sffamily\scriptsize, text=dlGray},
+  xlabel={speed, pages per second on one H100 (log scale) $\rightarrow$}, ylabel={page content, $1-$NED, all benchmarks (\%) $\rightarrow$},
+  clip=false]
+\fill[dlOrange!9] (axis cs:1,95.8) -- (axis cs:12.27,95.8) -- (axis cs:12.27,94.0) -- (axis cs:23.88,94.0) -- (axis cs:23.88,91.6) -- (axis cs:3.23,91.6) -- (axis cs:3.23,93.5) -- (axis cs:1,93.5) -- cycle;
+\addplot[dlGray!75, densely dashed, line width=0.6pt] coordinates {(1,93.5) (3.23,93.5) (3.23,91.6) (20.36,91.6)};
+\addplot[dlOrange, line width=1.1pt, line join=round] coordinates {(1,95.8) (12.27,95.8) (12.27,94.0) (23.88,94.0)};
+\coordinate (dotsP) at (axis cs:3.23,93.5);
+\coordinate (minerP) at (axis cs:3.13,93.0);
+\draw[dlGray, line width=0.3pt] (dotsP) -- ([shift={(14pt,0pt)}]dotsP) node[anchor=west, xshift=-3pt, font=\sffamily\fontsize{6}{7}\selectfont, text=dlGray, inner sep=1pt] {dots.mocr (3B)};
+\draw[dlGray, line width=0.3pt] (minerP) -- ([shift={(-15pt,-15pt)}]minerP) node[anchor=north east, xshift=3pt, font=\sffamily\fontsize{6}{7}\selectfont, text=dlGray, inner sep=1pt] {MinerU2.5-Pro (1.2B)};
+\addplot[only marks, mark=*, mark size={3.2*sqrt(3)}, draw=dlGray, line width=0.6pt, fill=dlGrayLight!35] coordinates {(3.23,93.5)};
+\addplot[only marks, mark=o, mark size={3.2*sqrt(1.2)+2.2}, draw=dlGray, line width=0.6pt] coordinates {(3.13,93.0)};
+\addplot[only marks, mark=*, mark size={3.2*sqrt(1.2)}, draw=dlGray, line width=0.6pt, fill=dlGrayLight!35] coordinates {(3.13,93.0)};
+\bub{20.36}{91.6}{0.6}{dlGrayLight!35}{Nemotron 3.5 Parse (0.6B)}{anchor=north, yshift=-4pt}
+\bub{1.80}{88.4}{5.3}{dlGrayLight!35}{Chandra OCR 2 (5.3B)}{anchor=north, yshift=-9pt}
+\bub{9.80}{84.4}{0.8}{dlGrayLight!35}{LightOnOCR 3 (0.8B)}{anchor=east, xshift=-4.5pt}
+\bub{4.33}{86.3}{4}{dlGrayLight!35}{LightOnOCR 3 (4B)}{anchor=west, xshift=8pt}
+\bub{6.06}{88.2}{3.34}{dlGrayLight!35}{Unlimited-OCR 2 (3.3B)}{anchor=west, xshift=7.5pt}
+\draw[-{Stealth[length=5pt,width=5pt]}, line width=2pt, dlOrange, opacity=0.3, shorten <=6pt] (axis cs:12.90,76.7) -- (axis cs:16.6,89.2);
+\addplot[only marks, mark=*, mark size={3.2*sqrt(0.258)}, draw=dlAccent, line width=0.8pt, fill=dlOrange]
+  coordinates {(12.90,76.7)} node[anchor=east, xshift=-5pt, font=\sffamily\fontsize{6}{7}\selectfont\bfseries, text=dlGray, inner sep=1pt, fill=white, text opacity=1] {Granite Docling 258M (0.26B)};
+\addplot[only marks, mark=*, mark size={3.2*sqrt(0.5)}, draw=dlAccent, line width=0.8pt, fill=dlOrange]
+  coordinates {(18.49,94.0)} node[anchor=north east, xshift=4pt, yshift=-3pt, align=right, font=\sffamily\fontsize{6}{7}\selectfont\bfseries, text=dlAccent, inner sep=1pt] {\gd\\500M (0.5B)};
+\addplot[only marks, mark=*, mark size={3.2*sqrt(2)}, draw=dlAccent, line width=0.8pt, fill=dlOrange]
+  coordinates {(10.07,95.8)} node[anchor=south east, xshift=3pt, yshift=5pt, font=\sffamily\scriptsize\bfseries, text=dlAccent, inner sep=1pt] {\gdl};
+\addplot[only marks, mark=*, mark size={3.2*sqrt(2)}, draw=dlAccent, line width=0.8pt, fill=dlOrange!30]
+  coordinates {(12.27,95.8)} node[anchor=south west, xshift=-3pt, yshift=5pt, font=\sffamily\scriptsize\bfseries, text=dlAccent, inner sep=1pt] {\gdl{} \textit{Flash}};
+\addplot[only marks, mark=*, mark size={3.2*sqrt(0.5)}, draw=dlAccent, line width=0.8pt, fill=dlOrange!30]
+  coordinates {(23.88,94.0)} node[anchor=south, yshift=3pt, align=center, font=\sffamily\fontsize{6}{7}\selectfont\bfseries, text=dlAccent, inner sep=1pt] {\gd\\500M \textit{Flash}};
+\end{axis}
+\node[anchor=south, align=center, font=\sffamily\fontsize{6.5}{8}\selectfont, text=dlGray, inner sep=0pt] at ([yshift=12pt]current axis.north) {%
+  \tikz[baseline=-0.6ex]{\draw[dlGray, line width=0.6pt, fill=dlGrayLight!35] (0,0) circle (2.6pt); \draw[dlGray, line width=0.6pt] (0,0) circle (4.4pt);}\hspace{3pt}two passes per page\hspace{1.2em}%
+  \tikz[baseline=-0.6ex]{\draw[dlGray, line width=0.5pt] (0,0) circle (1.6pt); \draw[dlGray, line width=0.5pt] (9pt,0) circle (3.6pt);}\hspace{3pt}area $\propto$ parameters\\[3pt]
+  \tikz[baseline=-0.6ex]\draw[dlOrange, line width=1.1pt] (0,0) -- (14pt,0);\hspace{4pt}Pareto frontier\hspace{1.2em}%
+  \tikz[baseline=-0.6ex]\draw[dlGray!75, densely dashed, line width=0.6pt] (0,0) -- (14pt,0);\hspace{4pt}Pareto frontier of the other systems\hspace{1.2em}%
+  \tikz[baseline=-0.6ex]\fill[dlOrange!18] (0,-2.6pt) rectangle (10pt,2.6pt);\hspace{4pt}reached only with \gd};
+\end{tikzpicture}\end{prebuilt}
+\caption{Accuracy against speed. Accuracy is page-content $1-$NED (all text on the page, including table cells, formulas and code), pooled over ten benchmarks (20{,}502 pages) whose ground truth we converted to \dl{} and reviewed (\cref{sec:eval}); scores are not comparable with the original benchmarks. Speed is pages per second on one H100, peak over 8, 64 and 256 concurrent pages (\cref{sec:efficiency}). Bubble area is the parameter count; a double ring marks two-pass systems. \gdl{} and \gds{} use speculative decoding; \gdlf{} and \gdsf{} have the accuracy of \gdl{} and \gds{} and are available in the \href{\enterpriseurl}{IBM watsonx editions of Docling}. Unlimited-OCR~2 runs on SGLang, the others on vLLM. The arrow marks the step from Granite Docling 258M to \gds{}. The stepped lines are Pareto frontiers, dashed for the other systems and solid with \gd{} included; the shaded area is reached only with \gd.}
+\label{fig:teaser}
+\end{figure}
