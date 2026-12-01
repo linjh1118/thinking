@@ -1,4 +1,5 @@
-<!doctype html><html lang="zh-CN" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>End-to-end evaluation · BrainHao</title><style>
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>End-to-end evaluation · BrainHao</title><style>
 :root{--bg:#0b0d12;--panel:#11151d;--line:#283244;--text:#e8edf6;--muted:#8d99ad;--accent:#a78bfa}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(circle at 70% -15%,#4338ca2b,transparent 34%),var(--bg);color:var(--text);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}.app{max-width:1320px;margin:auto;display:grid;grid-template-columns:290px minmax(0,820px);gap:56px;padding:42px 28px 100px}.rail{position:sticky;top:24px;align-self:start;max-height:calc(100vh - 48px);overflow:auto;padding:24px;border:1px solid var(--line);border-radius:20px;background:#11151dcc}.back,.rail nav a{display:block;color:#aeb9ca;text-decoration:none}.vault{font-size:10px;letter-spacing:.18em;color:#8ab4ff;margin:34px 0 12px}.rail h2{font-size:20px;line-height:1.3;margin:0 0 12px}.meta{font-size:11px;line-height:1.7;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:16px}.rail nav a{font-size:12px;padding:6px 0}.rail nav .toc-l3{padding-left:12px;color:#748096}.note{min-width:0;font-family:ui-serif,"Source Han Serif SC","Noto Serif CJK SC",Georgia,serif;font-size:17px;line-height:1.86}.note h1,.note h2,.note h3,.note h4{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:-.025em;scroll-margin-top:24px}.note h1{font-size:clamp(42px,7vw,72px);line-height:1.05;margin:16px 0 42px}.note h2{font-size:30px;margin:58px 0 18px;padding-bottom:10px;border-bottom:1px solid var(--line)}.note h3{font-size:22px;margin:38px 0 12px}.note p{margin:16px 0}.note a{color:#9db7ff;text-decoration:none;border-bottom:1px solid #9db7ff55}.wikilink{font-family:Inter,sans-serif;color:#b9a4ff!important}.unresolved{opacity:.72}.callout{margin:24px 0;padding:18px 20px;border-left:4px solid var(--accent);border-radius:0 14px 14px 0;background:#a78bfa12;font-family:Inter,sans-serif;font-size:15px}.callout-title{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#c4b5fd;margin-bottom:8px}.callout.insight{--accent:#2dd4bf;background:#2dd4bf12}.callout.tldr{--accent:#60a5fa;background:#60a5fa12}blockquote{margin:20px 0;padding:8px 20px;color:#b9c2d1;border-left:2px solid #475569}pre{position:relative;background:#0a0d13;border:1px solid #252e3e;border-radius:14px;padding:38px 18px 18px;overflow:auto;font-size:13px;line-height:1.65}.code-lang{position:absolute;top:10px;right:14px;color:#68758a;font-family:Inter,sans-serif;font-size:10px;text-transform:uppercase}.note code{font-family:"SFMono-Regular",Consolas,monospace}.note p code,.note li code{background:#202737;padding:2px 6px;border-radius:5px;font-size:.84em}.note img{max-width:100%;height:auto;border-radius:14px;border:1px solid var(--line)}.table-wrap{overflow:auto;margin:24px 0;border:1px solid var(--line);border-radius:14px}table{border-collapse:collapse;width:100%;font-family:Inter,sans-serif;font-size:13px}th,td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{background:#171d28;color:#cdd6e5}tr:last-child td{border-bottom:0}li{margin:7px 0}@media(max-width:900px){.app{grid-template-columns:1fr;padding:20px;gap:28px}.rail{position:relative;top:0;max-height:none}.rail nav{display:none}.note{font-size:16px}}
 </style><style id="atlas-theme-style">
 html{color-scheme:dark}
@@ -69,32 +70,32 @@ docker build --platform linux/amd64 \
 model_url=https://model.example.org/v1</code></pre><h2 id="run-skillbench-venus-e">Run SkillBench-Venus-E</h2><p>Extract the bundled benchmark once. If you downloaded and extracted it from Hugging Face, add <code>--dataset downloads/skill-venus-data/benchmarks/skillbench-venus-e</code> to the run commands below. <a href="https://huggingface.co/datasets/inclusionAI/skill-venus-data/blob/main/benchmarks/README.md#skillbench-venus-e" target="_blank" rel="noopener">SkillBench-Venus-E download</a></p><pre><div class="code-lang">bash</div><code>tar --no-same-owner -xzf benchmarks/skillbench-venus-e.tar.gz -C benchmarks</code></pre><p>Run one task with its reference skills.</p><pre><div class="code-lang">bash</div><code>python evaluation/end_to_end/run.py \
   --setting gold \
   --task-id 01fce2e98fba4d0c_q1 \
-  --model &quot;$model&quot; \
-  --model-url &quot;$model_url&quot; \
+  --model "$model" \
+  --model-url "$model_url" \
   --output runs/venus-gold</code></pre><p>Set <code>--setting none</code> to run with task inputs only. Omit <code>--task-id</code> to run all 250 tasks.</p><h2 id="run-meta">Run meta</h2><h3 id="download-the-corpus-files">Download the corpus files</h3><p>For local use, start with Python 3.12 and install the Hugging Face CLI with <code>python -m pip install huggingface_hub</code>.</p><p>Choose <code>50k</code>, <code>100k</code>, <code>500k</code>, or <code>full</code>. Download the BM25 index and complete skill packages for that size. The search server uses the BM25 database for skill metadata, including when you select Qwen3 or Skill-Venus-Embedding-0.6B for ranking. <a href="https://huggingface.co/datasets/inclusionAI/skill-venus-data/blob/main/skill_corpus/README.md" target="_blank" rel="noopener">Skill-Venus Corpus</a></p><pre><div class="code-lang">bash</div><code>size=50k
 data_root=downloads/skill-venus-data
-corpus_root=&quot;$data_root/skill_corpus&quot;
-db=&quot;$corpus_root/corpus-$size/indexes/bm25/index.sqlite3&quot;
-packages=&quot;$corpus_root/skill-files-$size&quot;
+corpus_root="$data_root/skill_corpus"
+db="$corpus_root/corpus-$size/indexes/bm25/index.sqlite3"
+packages="$corpus_root/skill-files-$size"
 
 hf download inclusionAI/skill-venus-data \
   --repo-type dataset \
-  --include &quot;skill_corpus/corpus-$size/indexes/bm25/*&quot; \
-  --include &quot;skill_corpus/skill-files-$size/*&quot; \
-  --local-dir &quot;$data_root&quot;</code></pre><h3 id="run-meta-with-bm25">Run meta with BM25</h3><p>Start the search and fetch server in the same shell. For an embedding model or your own retriever, use one of the alternatives below.</p><pre><div class="code-lang">bash</div><code>python evaluation/end_to_end/serve_corpus.py serve \
-  --index &quot;$db&quot; \
-  --skill-archives &quot;$packages&quot; \
+  --include "skill_corpus/corpus-$size/indexes/bm25/*" \
+  --include "skill_corpus/skill-files-$size/*" \
+  --local-dir "$data_root"</code></pre><h3 id="run-meta-with-bm25">Run meta with BM25</h3><p>Start the search and fetch server in the same shell. For an embedding model or your own retriever, use one of the alternatives below.</p><pre><div class="code-lang">bash</div><code>python evaluation/end_to_end/serve_corpus.py serve \
+  --index "$db" \
+  --skill-archives "$packages" \
   --host 0.0.0.0 \
   --port 8768</code></pre><h3 id="use-qwen3-embedding-0-6b">Use Qwen3-Embedding-0.6B</h3><p>Install the encoder dependencies in the same environment.</p><pre><div class="code-lang">bash</div><code>python -m pip install -r evaluation/end_to_end/requirements-qwen3.txt</code></pre><p>Download the index for your corpus size and the embedding model.</p><pre><div class="code-lang">bash</div><code>hf download inclusionAI/skill-venus-data \
   --repo-type dataset \
-  --include &quot;skill_corpus/corpus-$size/indexes/qwen3/*&quot; \
-  --local-dir &quot;$data_root&quot;
+  --include "skill_corpus/corpus-$size/indexes/qwen3/*" \
+  --local-dir "$data_root"
 
 hf download Qwen/Qwen3-Embedding-0.6B \
   --local-dir downloads/qwen3-embedding</code></pre><p>Start the server. Use <code>--device cpu</code> if you want to encode queries on CPU.</p><pre><div class="code-lang">bash</div><code>python evaluation/end_to_end/serve_corpus.py serve \
-  --index &quot;$db&quot; \
-  --skill-archives &quot;$packages&quot; \
-  --qwen3-index &quot;$corpus_root/corpus-$size/indexes/qwen3&quot; \
+  --index "$db" \
+  --skill-archives "$packages" \
+  --qwen3-index "$corpus_root/corpus-$size/indexes/qwen3" \
   --qwen3-model downloads/qwen3-embedding \
   --device cuda:0 \
   --host 0.0.0.0 \
@@ -102,28 +103,28 @@ hf download Qwen/Qwen3-Embedding-0.6B \
 
 hf download inclusionAI/skill-venus-data \
   --repo-type dataset \
-  --include &quot;skill_corpus/corpus-$size/indexes/skill-venus-0.6b/*&quot; \
-  --local-dir &quot;$data_root&quot;
+  --include "skill_corpus/corpus-$size/indexes/skill-venus-0.6b/*" \
+  --local-dir "$data_root"
 
 hf download inclusionAI/skill-venus-embedding-0.6b \
   --local-dir downloads/skill-venus-0.6b</code></pre><p>Start the service. The example uses CPU. For a CUDA GPU, use <code>--device cuda:0</code>.</p><pre><div class="code-lang">bash</div><code>python evaluation/end_to_end/serve_corpus.py serve \
-  --index &quot;$db&quot; \
-  --skill-archives &quot;$packages&quot; \
+  --index "$db" \
+  --skill-archives "$packages" \
   --skill-venus-model downloads/skill-venus-0.6b \
-  --skill-venus-index &quot;$corpus_root/corpus-$size/indexes/skill-venus-0.6b&quot; \
+  --skill-venus-index "$corpus_root/corpus-$size/indexes/skill-venus-0.6b" \
   --device cpu \
   --host 127.0.0.1 \
-  --port 8770</code></pre><h3 id="connect-a-local-agent">Connect a local agent</h3><p>Follow the <a href="#download-the-corpus-files">corpus download steps</a> and <a href="#use-skill-venus-embedding-06b">start the Skill-Venus server</a>. In another shell, <a href="../../skills/skill-search/README.md.html#install">install the Meta Skill and its CLI</a>. Point the CLI to the local service.</p><pre><div class="code-lang">bash</div><code>export SKILL_SEARCH_BACKEND=skill-venus
+  --port 8770</code></pre><h3 id="connect-a-local-agent">Connect a local agent</h3><p>Follow the <a href="#download-the-corpus-files">corpus download steps</a> and <a href="#use-skill-venus-embedding-06b">start the Skill-Venus server</a>. In another shell, <a href="https://github.com/inclusionAI/Skill-Venus/blob/main/skills/skill-search/README.md#install">install the Meta Skill and its CLI</a>. Point the CLI to the local service.</p><pre><div class="code-lang">bash</div><code>export SKILL_SEARCH_BACKEND=skill-venus
 export SKILL_SEARCH_URL=http://127.0.0.1:8770
-skill-search search &quot;inspect Redis instance backups&quot; --top-k 5</code></pre><p>Pass one ID from the results, including its <code>skill-venus:</code> prefix, to <code>skill-search fetch</code>. Launch your agent with the same environment variables so the Meta Skill can search and fetch through the local service.</p><h3 id="use-your-own-retriever">Use your own retriever</h3><p>Pass <code>--ranker module:function</code> to <code>serve_corpus.py</code>. Your <code>rank(query, top_k)</code> function must support concurrent calls and return unique corpus skill IDs in rank order. If you run your own HTTP server, implement the search and fetch API and pass its URL to <code>--search-url</code>. <a href="search-api.md.html">API contract</a></p><h3 id="run-the-agent">Run the agent</h3><p>Leave the search server running. In a second shell, activate the same environment and set <code>model</code> and <code>model_url</code> again. Set <code>search_url</code> to an address reachable from Docker. The examples above use port 8768 for BM25, 8769 for Qwen3, and 8770 for Skill-Venus-Embedding-0.6B. To use Skill-Venus-Embedding-0.6B from Harbor, restart the server with <code>--host 0.0.0.0</code> and set <code>search_url</code> to the Docker-reachable host address on port 8770.</p><pre><div class="code-lang">bash</div><code>source .venv/bin/activate
+skill-search search "inspect Redis instance backups" --top-k 5</code></pre><p>Pass one ID from the results, including its <code>skill-venus:</code> prefix, to <code>skill-search fetch</code>. Launch your agent with the same environment variables so the Meta Skill can search and fetch through the local service.</p><h3 id="use-your-own-retriever">Use your own retriever</h3><p>Pass <code>--ranker module:function</code> to <code>serve_corpus.py</code>. Your <code>rank(query, top_k)</code> function must support concurrent calls and return unique corpus skill IDs in rank order. If you run your own HTTP server, implement the search and fetch API and pass its URL to <code>--search-url</code>. <a href="https://github.com/inclusionAI/Skill-Venus/blob/main/evaluation/end_to_end/search-api.md">API contract</a></p><h3 id="run-the-agent">Run the agent</h3><p>Leave the search server running. In a second shell, activate the same environment and set <code>model</code> and <code>model_url</code> again. Set <code>search_url</code> to an address reachable from Docker. The examples above use port 8768 for BM25, 8769 for Qwen3, and 8770 for Skill-Venus-Embedding-0.6B. To use Skill-Venus-Embedding-0.6B from Harbor, restart the server with <code>--host 0.0.0.0</code> and set <code>search_url</code> to the Docker-reachable host address on port 8770.</p><pre><div class="code-lang">bash</div><code>source .venv/bin/activate
 search_url=http://your-docker-reachable-host:8768
 
 python evaluation/end_to_end/run.py \
   --setting meta \
   --task-id 01fce2e98fba4d0c_q1 \
-  --model &quot;$model&quot; \
-  --model-url &quot;$model_url&quot; \
-  --search-url &quot;$search_url&quot; \
+  --model "$model" \
+  --model-url "$model_url" \
+  --search-url "$search_url" \
   --output runs/venus-meta-50k</code></pre><h2 id="run-skilleval-v1">Run SkillEval v1</h2><p>Complete <a href="#setup">Setup</a> first. The preparation script downloads the benchmark from Hugging Face and puts its 100 tasks, inputs, reference skills, and graders in the layout the evaluator expects. Run it once with a new output directory. <a href="https://huggingface.co/datasets/Artemis0430/skilleval-v1" target="_blank" rel="noopener">SkillEval v1 dataset</a></p><pre><div class="code-lang">bash</div><code>python benchmarks/prepare_external.py skilleval \
   --output downloads/skilleval-v1</code></pre><p>For a local download, add <code>--source /path/to/skilleval-v1-snapshot</code>. Use the directory containing the upstream <code>tasks/</code>, <code>manifests/</code>, and <code>tools/</code>.</p><p>Try one task with its reference skills.</p><pre><div class="code-lang">bash</div><code>task_id=sb-skillssh-evalhard100-20260707-r00-k1-0001-github-actions-docs
 
@@ -131,17 +132,17 @@ python evaluation/end_to_end/run.py \
   --benchmark skilleval \
   --dataset downloads/skilleval-v1 \
   --setting gold \
-  --task-id &quot;$task_id&quot; \
-  --model &quot;$model&quot; \
-  --model-url &quot;$model_url&quot; \
-  --output runs/skilleval-gold</code></pre><p>Omit <code>--task-id</code> to run all 100 tasks. Set <code>--setting none</code> for a run with task inputs only. For <code>--setting meta</code>, also extract the SkillBench-Venus-E archive to load its search tool, start a <a href="#run-meta">search server</a>, and pass <code>--search-url &quot;$search_url&quot;</code>.</p><h2 id="read-results">Read results</h2><p>Each attempt gives the agent 1,800 seconds. The output directory contains the Harbor configuration, <code>jobs/</code> with per-task results and grader logs, and <code>summary.json</code>. The launcher exits with an error if any expected trial is missing or unscored. Only a complete set of scores gets a <code>mean_reward</code>. For an incomplete run, the summary reports counts and labels any mean over scored trials as <code>partial_mean_reward</code>.</p><p>If an unscored trial has a saved submission under <code>venus-grader/submission/</code>, run <code>regrade.py</code> with the trial directory and a new output path. This scores the saved submission without rerunning the agent.</p><pre><div class="code-lang">bash</div><code>trial=runs/venus-gold/jobs/JOB/TRIAL
+  --task-id "$task_id" \
+  --model "$model" \
+  --model-url "$model_url" \
+  --output runs/skilleval-gold</code></pre><p>Omit <code>--task-id</code> to run all 100 tasks. Set <code>--setting none</code> for a run with task inputs only. For <code>--setting meta</code>, also extract the SkillBench-Venus-E archive to load its search tool, start a <a href="#run-meta">search server</a>, and pass <code>--search-url "$search_url"</code>.</p><h2 id="read-results">Read results</h2><p>Each attempt gives the agent 1,800 seconds. The output directory contains the Harbor configuration, <code>jobs/</code> with per-task results and grader logs, and <code>summary.json</code>. The launcher exits with an error if any expected trial is missing or unscored. Only a complete set of scores gets a <code>mean_reward</code>. For an incomplete run, the summary reports counts and labels any mean over scored trials as <code>partial_mean_reward</code>.</p><p>If an unscored trial has a saved submission under <code>venus-grader/submission/</code>, run <code>regrade.py</code> with the trial directory and a new output path. This scores the saved submission without rerunning the agent.</p><pre><div class="code-lang">bash</div><code>trial=runs/venus-gold/jobs/JOB/TRIAL
 recovery=runs/venus-gold-recovery
-python evaluation/end_to_end/regrade.py --trial &quot;$trial&quot; --output &quot;$recovery&quot;
+python evaluation/end_to_end/regrade.py --trial "$trial" --output "$recovery"
 
 PYTHONPATH=evaluation/end_to_end python -m venus_harbor.results \
   --run runs/venus-gold \
-  --recovery &quot;$recovery/grading.json&quot; \
-  --output runs/venus-gold-recovered-summary.json</code></pre><p>Pass <code>--recovery</code> once per recovered trial when rebuilding the summary. Capture failures and missing trial records still appear as incomplete.</p><p>Docker recovery details</p><p>The host verifier reports scores to Harbor. It captures OpenCode's event stream, builds the ATIF trajectory in the host log directory, and seals the submission and any captured trajectory in <code>venus-grader/submission/</code> before grading. Manual regrading uses the original grader image and checks the hashes of the submission and task files.</p><p>For SkillBench-Venus-E, the launcher can retry transient grading failures up to twice within the original verifier time limit. Each retry uses the hash-checked submission, task files and grader image. The launcher retries only after confirming that container creation never started or that the container was removed and did not run out of memory. Retry logs are under <code>venus-grader/grading/attempt-02/</code> and <code>attempt-03/</code>. The launcher leaves time to remove the grading container before the deadline. The offline engine uses the Unix socket of the Docker CLI context.</p><p>If pausing fails transiently during capture, the launcher checks the container state. It continues if the container is paused and retries the pause once if it is still running. It also retries a transient copy failure once while the container is frozen. If capture fails, any files it copied stay in <code>venus-grader/capture-failed/</code> for inspection.</p><p>For the main paper results, use <code>size=full</code> for <code>meta</code> and set <code>--attempts 3</code> for each setting. <a href="../../README.md.html#end-to-end-task-performance">Paper results</a></p><p>Use a new <code>--output</code> directory for each run. Set <code>--concurrency</code> for parallel tasks and <code>--attempts</code> for repeated trials. Use <code>--prepare-only</code> to inspect task setup or <code>--nop</code> to check the grading environment without a model.</p></main></div><button id="atlas-theme-toggle" type="button" aria-label="切换为浅色主题" aria-pressed="false">☀️ 浅色</button>
+  --recovery "$recovery/grading.json" \
+  --output runs/venus-gold-recovered-summary.json</code></pre><p>Pass <code>--recovery</code> once per recovered trial when rebuilding the summary. Capture failures and missing trial records still appear as incomplete.</p><p>Docker recovery details</p><p>The host verifier reports scores to Harbor. It captures OpenCode's event stream, builds the ATIF trajectory in the host log directory, and seals the submission and any captured trajectory in <code>venus-grader/submission/</code> before grading. Manual regrading uses the original grader image and checks the hashes of the submission and task files.</p><p>For SkillBench-Venus-E, the launcher can retry transient grading failures up to twice within the original verifier time limit. Each retry uses the hash-checked submission, task files and grader image. The launcher retries only after confirming that container creation never started or that the container was removed and did not run out of memory. Retry logs are under <code>venus-grader/grading/attempt-02/</code> and <code>attempt-03/</code>. The launcher leaves time to remove the grading container before the deadline. The offline engine uses the Unix socket of the Docker CLI context.</p><p>If pausing fails transiently during capture, the launcher checks the container state. It continues if the container is paused and retries the pause once if it is still running. It also retries a transient copy failure once while the container is frozen. If capture fails, any files it copied stay in <code>venus-grader/capture-failed/</code> for inspection.</p><p>For the main paper results, use <code>size=full</code> for <code>meta</code> and set <code>--attempts 3</code> for each setting. <a href="https://github.com/inclusionAI/Skill-Venus/blob/main/README.md#end-to-end-task-performance">Paper results</a></p><p>Use a new <code>--output</code> directory for each run. Set <code>--concurrency</code> for parallel tasks and <code>--attempts</code> for repeated trials. Use <code>--prepare-only</code> to inspect task setup or <code>--nop</code> to check the grading environment without a model.</p></main></div><button id="atlas-theme-toggle" type="button" aria-label="切换为浅色主题" aria-pressed="false">☀️ 浅色</button>
 <script id="atlas-theme-script">
 (()=>{
   const root=document.documentElement;
