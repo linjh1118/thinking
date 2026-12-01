@@ -1,0 +1,445 @@
+<!doctype html><html lang="zh-CN" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>官方网页响应 · 静态阅读</title><style>body{max-width:1000px;margin:40px auto;padding:0 24px;background:#0c111c;color:#dfe9fa;font:16px/1.8 sans-serif}a{color:#93caff}pre{white-space:pre-wrap;word-break:break-word}</style><style id="atlas-theme-style">
+html{color-scheme:dark}
+#atlas-theme-toggle{position:fixed;top:14px;right:18px;z-index:10000;display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:9px 14px;border:1px solid #53617b;border-radius:999px;background:#182234;color:#f1f5ff;box-shadow:0 4px 18px #0003;font:600 13px/1.2 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;cursor:pointer}
+#atlas-theme-toggle:hover{border-color:#a2b8ee}
+#atlas-theme-toggle:focus-visible{outline:3px solid #79b7ff;outline-offset:3px}
+.topbar,.crumb{padding-right:136px}
+html[data-theme="light"]{color-scheme:light;--bg:#f5f7fb;--panel:#ffffff;--panel2:#edf1f8;--line:#cbd5e1;--text:#172338;--muted:#4b5d75;--accent:#6243b5}
+html[data-theme="light"] body{background:radial-gradient(circle at 55% -10%,#dce5ff88,transparent 34%),#f5f7fb;color:#172338}
+html[data-theme="light"] #atlas-theme-toggle{background:#fff;color:#172338;border-color:#8090aa}
+html[data-theme="light"] :is(.rail,.stat,.doc,.card2,.datecard,.box,.recent-releases,.branch,.repo,.next,.control,.panel,.panel-head,.toolbar){background:#fff;color:#172338;border-color:#cbd5e1}
+html[data-theme="light"] .controls{background:#f5f7fbf2}
+html[data-theme="light"] :is(.search,.chip,.button,.ghost,.variant,select){background:#edf1f8;color:#253b5a;border-color:#bdc9da}
+html[data-theme="light"] :is(.chip.active,.button.primary){background:#304b8b;color:#fff;border-color:#304b8b}
+html[data-theme="light"] :is(.brand,.hero p,.lead,.lead2,.footnote,.team p,.meta,.stat span,.leaf time,.leaf .status,.branch-pack>summary,.lane-title,.empty,.legend,.recent-note,.recent-head p,.recent-releases details,.recent-scroll small,.rail nav a,.back,.crumb a,blockquote){color:#4b5d75}
+html[data-theme="light"] :is(.kicker,.vault,.callout-title,.recent-head h2){color:#315aa3}
+html[data-theme="light"] :is(.note a,.recent-scroll a,.recent-links a,.box a,.open){color:#2455ad}
+html[data-theme="light"] .wikilink{color:#6741a5!important}
+html[data-theme="light"] .recent-links .recent-note{color:#136344}
+html[data-theme="light"] :is(th,.recent-scroll th){background:#e5ecf6;color:#2a4162}
+html[data-theme="light"] :is(th,td,.recent-scroll th,.recent-scroll td,.branch-pack,.branch-lane){border-color:#cbd5e1}
+html[data-theme="light"] pre{background:#e9eef6;color:#25334a;border-color:#bdc9da}
+html[data-theme="light"] :is(.note p code,.note li code,code){background:#e9eef6;color:#25334a}
+html[data-theme="light"] .code-lang{color:#53657e}
+html[data-theme="light"] .callout{background:#ede7fa}
+html[data-theme="light"] .callout.tldr{background:#e1edfc}
+html[data-theme="light"] .callout.insight{background:#dcf3ee}
+html[data-theme="light"] .badge{background:#e0e9f8;color:#304b76}
+html[data-theme="light"] .leaf:before{border-color:#fff}
+html[data-theme="light"] :is(.branch-name,.team h2,.leaf:hover b){color:color-mix(in srgb,var(--team),#172338 58%)}
+html[data-theme="light"] .branch-scroll .leaf b{color:#172338}
+/* Survey tree originally used a paper palette; use a true dark first view. */
+html[data-theme="dark"] body:has(.forest){background:#0f1117;color:#e8edf6;background-image:none}
+html[data-theme="dark"] .forest :is(.team-box,.trunk a,.twig a){background:#171d28;color:#e8edf6;border-color:#3c485e}
+html[data-theme="dark"] .forest :is(.trunk,.twig){border-color:#3c485e}
+html[data-theme="dark"] body:has(.forest) .nav a{background:#171d28;color:#aec8ff;border-color:#4a5870}
+html[data-theme="light"] :is(.team-box,.grid>article,.trunk a,.twig a,.audit-main a,.audit-branch a){background:#fff;color:#253b5a;border-color:#bdc9da}
+html[data-theme="light"] :is(.lead,.lead2,.sub,.recent-releases p,.recent-status,.recent-heading>span,.lane-title,.branch-label){color:#4b5d75!important}
+html[data-theme="light"] :is(.card,.doc-card){background:#fff;color:#172338;border-color:#cbd5e1}
+html[data-theme="light"] :is(.card p,.doc-card p,.card h2,.doc-card h2){color:#253b5a}
+/* Preserve the original AgentScaler dimensions/type; only alternate colors. */
+html[data-theme="light"] .poster{background:#faf8f4;color:#30251e}
+html[data-theme="light"] .poster :is(.bottom-strip,.fig-cap){background:#f0e9df}
+html[data-theme="light"] .poster :is(p.body,.gap-box p,.stage-item p,.trick-box p,.bstrip p,.rtable td,.ood-table td,.abl-card .adesc){color:#463c34}
+html[data-theme="light"] .poster :is(.sec-head h2,.gap-box .title,.stitle,.flabel,.trick-title,.hl,.rtable td.left,.ood-table td.left,.abl-card .aname){color:#785011}
+html[data-theme="light"] .poster :is(.rtable .ours td,.ood-table .ours td,.rtable .cat td){background:#fff0cb;color:#624209}
+html[data-theme="light"] .poster :is(.rtable th,.ood-table th){background:#eadac2;color:#543a17}
+html[data-theme="light"] .poster :is(.abl-card,.formula-box){background:#f4ede3;border-color:#d8c5aa}
+html[data-theme="light"] .poster :is(.fig-cap,.bhead){color:#65584c}
+html[data-theme="light"] .poster :is(.hl,.stitle,.trick-title,.flabel){color:#785011!important}
+html[data-theme="light"] .quality-warning .callout-title{color:#805000!important}
+html[data-theme="light"] .poster :is(.backlinks a,.adelta){color:#9b5108}
+html[data-theme="light"] .poster .score-box .sub{color:#e7d9c8}
+html[data-theme="light"] .poster .score-box .num{color:#fbbf24}
+html[data-theme="light"] mjx-container,html[data-theme="light"] mjx-container *{color:#3d3026!important}
+html[data-theme="light"] mjx-container svg,html[data-theme="light"] mjx-container svg *{fill:#3d3026!important}
+@media(max-width:700px){#atlas-theme-toggle{top:10px;right:10px}.topbar{padding-top:42px;padding-right:0}.crumb{padding-top:42px;padding-right:0}}
+</style></head><body><h1>官方网页响应 · 静态阅读</h1><p>若这里只显示站点导航，原始响应为动态壳；完整正文请打开官方网页，不能视为已离线归档。</p><p><a href="">打开官方原文 ↗</a> · <a href="mistral-blog.html.raw.txt">原始HTML响应源码（不运行脚本）</a></p><pre>Mistral Multimodal Embed, aka Clipstral | Mistral Skip to content 
+Get in touch 
+Menu 
+Research 
+Sovereign AI 
+Cloud 
+Customers 
+Company 
+Get in touch 
+Try Vibe 
+Why Sovereign AI 
+Products 
+Method 
+Sovereign AI in practice 
+Inference 
+Compute 
+Energy &amp; utilities 
+Manufacturing 
+Financial services 
+Public sector 
+Cybersecurity 
+All customers 
+Blog 
+Docs 
+About us 
+Careers Research Sovereign AI Cloud Customers Company 
+Why Sovereign AI 
+Products 
+Method 
+Sovereign AI in practice 
+Inference 
+Compute 
+Energy &amp; utilities 
+Manufacturing 
+Financial services 
+Public sector 
+Cybersecurity 
+All customers 
+Blog 
+Docs 
+About us 
+Careers 
+Get in touch Start building Studio Vibe Pricing 
+Research 
+Introducing Mistral Multimodal Embed 
+November 30, 2026 
+By Mistral 
+Back to Blog 
+6 min read Share this post Copy url to clipboard Copied 
+Thinking 
+Summary 
+Mistral Multimodal Embed, aka Clipstral, is a powerful 1.2B-parameter open-weight multimodal model that unifies images, videos, and multilingual text into a shared embedding space, outperforming larger models in zero-shot image and video retrieval and classification. It handles native-resolution inputs and arbitrarily long text in multiple languages, while optimizing for accuracy, latency, and efficiency, with weights and code available on Hugging Face. Ideal for search, classification, and dataset curation, it offers fast inference and flexible deployment for real-world applications. 
+Today, we&#x27;re releasing Mistral Multimodal Embed, aka Clipstral, an open-weight model that embeds images, videos and multilingual text into one shared embedding space. At 1.2B parameters, it delivers the strongest image and video retrieval performance among open-weight multimodal models with up to 4B parameters for image and video retrieval. 
+Clipstral processes images and video clips at their native resolution and aspect ratio, as well as multilingual text of any length. It pushes the Pareto frontier of accuracy versus model size and latency. The weights and the inference code are available on Hugging Face under the Apache 2.0 licence, together with the technical report . 
+Multimodal embeddings 
+Embedding images, videos and text in a shared space makes large media collections searchable. A search query can be an image or video similar to the desired items, or a sentence. Search, classification and deduplication all reduce to a fast nearest-neighbour lookup in the shared embedding space. 
+Real-world collections are messy, and Clipstral handles with high precision. Images and videos come in a wide range of resolutions, and their descriptions can be a single word or a paragraph, in any language. Existing open encoders have partial support for this: some lose accuracy at high resolution, most cap text at 32–77 tokens and support only English, and many do not handle video at all. Clipstral is built to handle it all in one compact model. 
+Multimodal embedding capabilities Download CSV Download PNG Download SVG Model Clipstral 1.24B PE-Core L 0.67B · G 2.42B MetaCLIP 2 H 1.86B · bigG 3.63B SigLIP2 So400m 1.14B · g 1.87B TIPSv2 L 0.49B · g 1.53B VideoPrism LvT-L 0.58B EmbeddingGemma 2 0.44B C-RADIOv4 So400m 1.15B · H 1.37B Qwen3-VL-Embedding 2.13B · 8.14B Images, low- to high-res. Videos, low- to high-res. Arbitrary-length text Native multilingual Small (≤1B params), scalable Low-res only Low-res only Low-res only Low-res only Retrieval only Retrieval only Retrieval only 1–5 / 5 
+Benchmark results 
+We compare Clipstral with 14 open-weight encoders under a unified protocol: 37 benchmarks covering image retrieval, image classification, video retrieval and video classification, each model evaluated at its best input resolution and transform. 
+Clipstral has 1.24B parameters: a 409M vision transformer, a 50M spatio-temporal encoder for video and a 783M text encoder. No smaller open model scores higher on both image and video retrieval and classification. Among larger models, only Qwen3-VL-Embedding (8B in retrieval, 2B and 8B in video classification) and PE-Core-G (image classification) score higher. The plot below compares Clipstral to the four other best-performing models with up to 4B parameters on image and video retrieval and classification. 
+
+Image Retrieval 
+
+Image classification 
+
+Video Retrieval 
+
+Video classification 
+Image retrieval 
+Best models with up to 4B parameters · mean R@1 (%) · higher is better ↑ Download PNG Download SVG 
+
+General-purpose instructions 
+
+Task-tuned instructions 80.2% 77.5% 74.4% 75.8% 73.8% 75.6% 75.5% Clipstral · 1.24B Qwen3-VL-Emb-2B · 2.13B EmbeddingGemma 2 · 0.44B C-RADIOv4-H · 1.37B MetaCLIP 2-bigG · 3.63B 70.0% 75.0% 80.0% 85.0% 
+Mean over the benchmarks of each task group, each model at its best tested resolution and transform. Retrieval: R@1, mean of both directions. Classification: top-1 accuracy. 
+Image classification 
+Best models up to 4B parameters · mean top-1 (%) · higher is better ↑ Download PNG Download SVG 79.2% 81.6% 79.1% 78.8% 78.4% Clipstral · 1.24B PE-Core-G · 2.42B MetaCLIP 2-bigG · 3.63B PE-Core-L · 0.67B SigLIP2-g · 1.87B 75.0% 80.0% 85.0% 
+Mean over the benchmarks of each task group, each model at its best tested resolution and transform. Retrieval: R@1, mean of both directions. Classification: top-1 accuracy. 
+Video retrieval 
+Best models up to 4B parameters · mean R@1 (%) · higher is better ↑ Download PNG Download SVG 
+
+General-purpose instructions 
+
+Task-tuned instructions 64.0% 61.9% 61.2% 61.0% 59.4% 60.9% 58.5% Clipstral · 1.24B Qwen3-VL-Emb-2B · 2.13B EmbeddingGemma 2 · 0.44B PE-Core-G · 2.42B VideoPrism-LvT-L · 0.58B 55.0% 60.0% 65.0% 70.0% 
+Mean over the benchmarks of each task group, each model at its best tested resolution and transform. Retrieval: R@1, mean of both directions. Classification: top-1 accuracy. 
+Video classification 
+Best models up to 4B parameters · mean top-1 (%) · higher is better ↑ Download PNG Download SVG 
+
+General-purpose instructions 
+
+Task-tuned instructions 57.0% 57.8% 54.7% 55.1% 52.5% 51.5% Clipstral · 1.24B Qwen3-VL-Emb-2B · 2.13B PE-Core-G · 2.42B PE-Core-L · 0.67B VideoPrism-LvT-L · 0.58B 45.0% 50.0% 55.0% 60.0% 
+Mean over the benchmarks of each task group, each model at its best tested resolution and transform. Retrieval: R@1, mean of both directions. Classification: top-1 accuracy. How to read the plots. 
+Retrieval scores are recall@1 (R@1): how often the first result is the right one, averaged over both search directions (text to image or video, and back). Classification scores are top-1 accuracy: the percentage of images or videos whose predicted class is correct,. Each score averages several benchmarks. 
+
+Below, we plot the performance of all 14 open-weight models versus their number of parameters. Clipstral pushes the Pareto frontier on both image and video retrieval and classification. 
+
+Image retrieval 
+
+Image classification 
+
+Video retrieval 
+
+Video classification 
+Image retrieval: score vs model size Download PNG Download SVG 
+
+Clipstral 
+
+Other models 60 70 80 0 2 4 6 8 Mean R@1 (%) Parameters (B) EmbeddingGemma 2 TIPSv2-L PE-Core-L SigLIP2-So400m C-RADIOv4-H TIPSv2-g MetaCLIP 2-H Qwen3-VL-Emb-2B PE-Core-G MetaCLIP 2-bigG Qwen3-VL-Emb-8B Clipstral 
+Mean retrieval R@1 or classification top-1 accuracy versus model size. Each point averages the benchmarks in its task group at their best tested resolution and transform. The dashed line traces the Pareto frontier. Higher is better. 
+Image classification: score vs model size Download PNG Download SVG 
+
+Clipstral 
+
+Other models 65 70 75 80 85 0 2 4 6 8 Mean top-1 (%) Parameters (B) EmbeddingGemma 2 TIPSv2-L PE-Core-L C-RADIOv4-So400m C-RADIOv4-H TIPSv2-g MetaCLIP 2-H SigLIP2-g Qwen3-VL-Emb-2B PE-Core-G MetaCLIP 2-bigG Qwen3-VL-Emb-8B Clipstral 
+Mean retrieval R@1 or classification top-1 accuracy versus model size. Each point averages the benchmarks in its task group at their best tested resolution and transform. The dashed line traces the Pareto frontier. Higher is better. 
+Video retrieval: score vs model size Download PNG Download SVG 
+
+Clipstral 
+
+Other models 40 50 60 70 0 2 4 6 8 Mean R@1 (%) Parameters (B) EmbeddingGemma 2 TIPSv2-L VideoPrism-LvT-L PE-Core-L C-RADIOv4-So400m C-RADIOv4-H MetaCLIP 2-H Qwen3-VL-Emb-2B PE-Core-G MetaCLIP 2-bigG Qwen3-VL-Emb-8B Clipstral 
+Mean retrieval R@1 or classification top-1 accuracy versus model size. Each point averages the benchmarks in its task group at their best tested resolution and transform. The dashed line traces the Pareto frontier. Higher is better. 
+Video classification: score vs model size Download PNG Download SVG 
+
+Clipstral 
+
+Other models 40 50 60 0 2 4 6 8 Mean top-1 (%) Parameters (B) TIPSv2-L PE-Core-L C-RADIOv4-So400m TIPSv2-g MetaCLIP 2-H SigLIP2-g Qwen3-VL-Emb-2B PE-Core-G MetaCLIP 2-bigG Qwen3-VL-Emb-8B Clipstral 
+Mean retrieval R@1 or classification top-1 accuracy versus model size. Each point averages the benchmarks in its task group at their best tested resolution and transform. The dashed line traces the Pareto frontier. Higher is better. 
+Built for real collections 
+Long context 
+Real descriptions are often long: product sheets, incident reports, paragraph-long scene descriptions. In most retrieval models, the text encoder truncates at 32–77 tokens. Clipstral has no fixed limit, and its training captions run longer than most embedding models. Across the long-context retrieval suite, it has the highest recall among models up to 4B parameters. 
+Long-context retrieval 
+Mean R@1 over DOCCI, ActivityNet, PVD and DiDeMo (%) · higher is better ↑ Download PNG Download SVG 71.2 69.8 69.7 64.5 54.8 54.7 52.8 52.2 51.6 51.2 50.7 49.9 48.4 Clipstral · 1.24B Qwen3-VL-Embedding-2B · 2.13B EmbeddingGemma 2 · 0.44B PE-Core-G · 2.42B PE-Core-L · 0.67B TIPSv2-g · 1.53B C-RADIOv4-H · 1.37B C-RADIOv4-So400m · 1.15B MetaCLIP 2-bigG · 3.63B MetaCLIP 2-H · 1.86B TIPSv2-L · 0.49B SigLIP2-g · 1.87B SigLIP2-So400m · 1.14B 0 20 40 60 80 
+Clipstral and selected models up to 4B parameters; R@1 averaged over both directions at each model&#x27;s best resolution and transform. 
+Multilingual retrieval 
+The text encoder is also multilingual. On the XM3600 benchmark, with captions in 36 languages, Clipstral reaches 59.7 R@1 over all languages, ahead of every model with up to 4B parameters. Its retrieval score in the 35 non-English languages is on par with English (59.7 vs 57.8). Several English-focused baselines drop below 15 R@1 in the other languages. 
+
+All 36 languages 
+
+Other 35 languages 
+
+English 
+All 36 languages 
+XM3600 image–text retrieval · R@1 (%), mean of both directions · higher is better ↑ Download PNG Download SVG 59.7 56.6 55.0 53.7 14.8 5.2 Clipstral · 1.24B MetaCLIP 2-bigG · 3.63B Qwen3-VL-Embedding-2B · 2.13B EmbeddingGemma 2 · 0.44B PE-Core-G · 2.42B TIPSv2-L · 0.49B 0 20 40 60 80 
+Captions in 36 languages. Several English-focused models drop below 15 R@1 outside English. Qwen3-VL-Emb-2B uses tuned instructions. 
+Other 35 languages 
+XM3600 image–text retrieval · R@1 (%), mean of both directions · higher is better ↑ Download PNG Download SVG 59.7 56.7 54.9 53.6 13.7 3.7 Clipstral · 1.24B MetaCLIP 2-bigG · 3.63B Qwen3-VL-Embedding-2B · 2.13B EmbeddingGemma 2 · 0.44B PE-Core-G · 2.42B TIPSv2-L · 0.49B 0 20 40 60 80 
+Captions in 36 languages. Several English-focused models drop below 15 R@1 outside English. Qwen3-VL-Emb-2B uses tuned instructions. 
+English 
+XM3600 image–text retrieval · R@1 (%), mean of both directions · higher is better ↑ Download PNG Download SVG 60.1 59.1 58.5 57.8 56.3 51.1 TIPSv2-L · 0.49B Qwen3-VL-Embedding-2B · 2.13B EmbeddingGemma 2 · 0.44B Clipstral · 1.24B PE-Core-G · 2.42B MetaCLIP 2-bigG · 3.63B 0 20 40 60 80 
+Captions in 36 languages. Several English-focused models drop below 15 R@1 outside English. Qwen3-VL-Emb-2B uses tuned instructions. 
+Any resolution 
+Clipstral&#x27;s vision transformer reads each image at its native size and aspect ratio. Its performance remains consistent across resolutions, from 224 to 1036 pixels. It leads image and video retrieval at every resolution we test, while several baselines lose accuracy at high or low resolutions. 
+
+Image retrieval 
+
+Image classification 
+
+Video retrieval 
+
+Video classification 
+Image retrieval 
+Mean R@1 (%) at each input resolution · higher is better ↑ Download PNG Download SVG 
+
+Clipstral 
+
+Qwen3-VL-Emb-2B 
+
+EmbeddingGemma 2 
+
+C-RADIOv4-H 
+
+MetaCLIP 2-bigG 
+
+SigLIP2-g 
+
+PE-Core-G 60% 70% 80% 224 px 336 px 672 px 1036 px 
+Mean retrieval R@1 or classification top-1 accuracy versus input resolution (224, 336, 672 and 1036 px), higher is better. The plot shows Clipstral and the best performing third-party models up to 4B parameters. 
+Image classification 
+Mean Top-1 (%) at each input resolution · higher is better ↑ Download PNG Download SVG 
+
+Clipstral 
+
+PE-Core-G 
+
+MetaCLIP 2-bigG 
+
+SigLIP2-g 
+
+C-RADIOv4-H 
+
+Qwen3-VL-Emb-2B 
+
+EmbeddingGemma 2 60% 70% 80% 224 px 336 px 672 px 1036 px 
+Mean retrieval R@1 or classification top-1 accuracy versus input resolution (224, 336, 672 and 1036 px), higher is better. The plot shows Clipstral and the best performing third-party models up to 4B parameters. 
+Video retrieval 
+Mean R@1 (%) at each input resolution · higher is better ↑ Download PNG Download SVG 
+
+Clipstral 
+
+EmbeddingGemma 2 
+
+PE-Core-G 
+
+Qwen3-VL-Emb-2B 
+
+VideoPrism-LvT-L 
+
+C-RADIOv4-H 
+
+SigLIP2-g 
+
+MetaCLIP 2-bigG 40% 45% 50% 55% 60% 65% 224 px 336 px 672 px 1036 px 
+Mean retrieval R@1 or classification top-1 accuracy versus input resolution (224, 336, 672 and 1036 px), higher is better. The plot shows Clipstral and the best performing third-party models up to 4B parameters. 
+Video classification 
+Mean Top-1 (%) at each input resolution · higher is better ↑ Download PNG Download SVG 
+
+Clipstral 
+
+Qwen3-VL-Emb-2B 
+
+PE-Core-G 
+
+VideoPrism-LvT-L 
+
+SigLIP2-g 
+
+EmbeddingGemma 2 
+
+MetaCLIP 2-bigG 
+
+C-RADIOv4-H 40% 45% 50% 55% 60% 224 px 336 px 672 px 1036 px 
+Mean retrieval R@1 or classification top-1 accuracy versus input resolution (224, 336, 672 and 1036 px), higher is better. The plot shows Clipstral and the best performing third-party models up to 4B parameters. 
+Fast inference 
+For a search system, embedding quality is only half the story: every item in a collection has to be encoded, and every query has to come back quickly. We time every model under one protocol, on a single NVIDIA H200 GPU in bfloat16 with torch.compile , at 448 px. In all four task groups, no model is both faster and higher-scoring. 
+
+Image retrieval 
+
+Image classification 
+
+Video retrieval 
+
+Video classification 
+Image retrieval: score vs encoding latency 
+Mean R@1 (%) at 448 px vs batch-1 encoding latency (ms) on one NVIDIA H200 · higher and further left is better ↑ Download PNG Download SVG 
+
+Clipstral 
+
+Other models 60 70 80 0 10 20 30 40 R@1 (%) at 448 px Batch-1 latency (ms) TIPSv2-L PE-Core-L C-RADIOv4-H MetaCLIP 2-H EmbeddingGemma 2 PE-Core-G MetaCLIP 2-bigG Qwen3-VL-Emb-2B Qwen3-VL-Emb-8B TIPSv2-g Clipstral 
+Mean retrieval R@1 or classification top-1 accuracy versus batch-1 encoding latency for all models, at 448 px on one H200. Videos use 16 frames. Latency is on a log scale; lower is better. The dashed line marks the Pareto frontier. 
+Image classification: score vs encoding latency 
+Mean R@1 (%) at 448 px vs batch-1 encoding latency (ms) on one NVIDIA H200 · higher and further left is better ↑ Download PNG Download SVG 
+
+Clipstral 
+
+Other models 60 65 70 75 80 85 0 10 20 30 40 Top-1 (%) at 448 px Batch-1 latency (ms) TIPSv2-L C-RADIOv4-So400m SigLIP2-So400m MetaCLIP 2-H SigLIP2-g EmbeddingGemma 2 PE-Core-G MetaCLIP 2-bigG Qwen3-VL-Emb-2B Qwen3-VL-Emb-8B TIPSv2-g Clipstral 
+Mean retrieval R@1 or classification top-1 accuracy versus batch-1 encoding latency for all models, at 448 px on one H200. Videos use 16 frames. Latency is on a log scale; lower is better. The dashed line marks the Pareto frontier. 
+Video retrieval: score vs encoding latency 
+Mean R@1 (%) at 448 px vs batch-1 encoding latency (ms) on one NVIDIA H200 · higher and further left is better ↑ Download PNG Download SVG 
+
+Clipstral 
+
+Other models 40 50 60 70 0 50 100 R@1 (%) at 448 px Batch-1 latency (ms) EmbeddingGemma 2 TIPSv2-L PE-Core-L VideoPrism-LvT-L C-RADIOv4-So400m SigLIP2-So400m Qwen3-VL-Emb-2B C-RADIOv4-H MetaCLIP 2-H SigLIP2-g Qwen3-VL-Emb-8B TIPSv2-g MetaCLIP 2-bigG PE-Core-G Clipstral 
+Mean retrieval R@1 or classification top-1 accuracy versus batch-1 encoding latency for all models, at 448 px on one H200. Videos use 16 frames. Latency is on a log scale; lower is better. The dashed line marks the Pareto frontier. 
+Video classification: score vs encoding latency 
+Mean R@1 (%) at 448 px vs batch-1 encoding latency (ms) on one NVIDIA H200 · higher and further left is better ↑ Download PNG Download SVG 
+
+Clipstral 
+
+Other models 40 50 60 0 50 100 Top-1 (%) at 448 px Batch-1 latency (ms) EmbeddingGemma 2 TIPSv2-L PE-Core-L VideoPrism-LvT-L C-RADIOv4-So400m SigLIP2-So400m Qwen3-VL-Emb-2B MetaCLIP 2-H SigLIP2-g Qwen3-VL-Emb-8B TIPSv2-g MetaCLIP 2-bigG PE-Core-G Clipstral 
+Mean retrieval R@1 or classification top-1 accuracy versus batch-1 encoding latency for all models, at 448 px on one H200. Videos use 16 frames. Latency is on a log scale; lower is better. The dashed line marks the Pareto frontier. 
+Mean retrieval R@1 or classification top-1 accuracy versus batch-1 encoding latency for all models, at 448 px on one H200. Videos use 16 frames. Latency is on a log scale; lower is better. The dashed line marks the Pareto frontier. 
+Technical contributions 
+Several design choices combine to produce these results. Each is described and tested in the technical report . 
+
+Native-resolution vision encoder. The vision encoder, or vision tower is a ViT with 2D rotary position embeddings that processes any image size and aspect ratio, and max-pools its patch tokens into one embedding. We train on images and videos from low to high resolutions, at their native aspect ratio. The model never specialises in one resolution, which is why performance is consistent from 224 to 1036 px. 
+
+A spatio-temporal encoder. For video, each frame goes through the same ViT independently, then a lightweight 4-layer transformer with 3D rotary embeddings attends jointly to all patches of all frames. Any location in one frame can interact with any location in another frame, at a fraction of the cost of running full space–time attention through the whole network. 
+
+A long-context, multilingual text tower. Text is embedded by a causal transformer with a 131k-entry multilingual tokenizer and no fixed context limit. The embedding is extracted from the final token. 
+
+Two-stage contrastive training. The vision and text towers are first trained contrastively on image–text pairs. A video stage then aligns the from-scratch spatio-temporal encoder before fine-tuning the whole model on a mix of image and video samples. Video training even improves image performance, rather than harming it. 
+Vision paths of Clipstral. Left: an image is encoded by the ViT and its patch tokens are max-pooled. Right: T video frames are encoded separately by the ViT, then processed jointly by the spatio-temporal encoder and max-pooled. A linear head maps the result to the shared 1024-d space, where the text tower (not shown) also embeds text. 
+What you can build with it 
+The same model and the same embeddings power several workflows: 
+
+Text-to-video and text-to-image search. Search hours of footage or millions of photos with a sentence, in the language of the person asking. 
+
+Visual search. Query the collection with a photo of an object and retrieve the clips in which the same object appears. 
+
+Zero-shot classification and monitoring. Classes are expressed as natural text: route incoming images to categories defined on the fly, describe a procedure and flag anomalous video segments, or pre-sort media for human review, without training a classifier. 
+
+Dataset curation. Find near-duplicates, filter image–text pairs whose caption does not match the image, and mine a large pool of samples for a rare concept. 
+Adapt it to your data, run it next to your data 
+The demos above work out of the box. Real collections have their own visual content, vocabulary and categories, and often cannot leave the company. Clipstral is built for both. 
+Fine-tune it on your collection with Mistral Forge. 
+We are already fine-tuning Clipstral through Mistral Forge for domain-specific retrieval and classification: your products, your defects, your sites, your terminology. 
+Deploy it on-premise, next to the data. 
+Clipstral runs on a single NVIDIA H100 or H200 GPU, so it can be deployed on-premise or in your VPC, where your images and videos already are. 
+
+To adapt Clipstral to your collection, contact us . 
+
+Clipstral 
+
+
+Type 
+Image–video–text dual encoder (contrastive embedding model) 
+
+Parameters 
+1.24B (vision 409M, video encoder 50M, text 783M) 
+
+Embedding size 
+1024 
+
+Inputs 
+Images at native resolution and aspect ratio; video clips (16 frames); text of any length in many languages 
+
+Tasks 
+Text-to-image/video retrieval and the reverse, zero-shot classification, deduplication and curation 
+
+Deployment 
+Open weights, on-premise or VPC 
+
+Licence 
+Apache 2.0 
+Mistral Multimodal Embed 
+Embedding 
+Multimodal 
+1.2B open-weight multimodal embedding model for images, videos and multilingual text. 
+Licence 
+Apache 2.0 
+See model 
+0% 
+Build with us 
+
+Customers 
+
+Partners 
+
+Brand 
+
+Pricing 
+Dive deeper 
+
+Coding 
+
+Document intelligence 
+
+Speech 
+
+Applied AI services 
+
+All use cases 
+Company 
+
+Terms of Service 
+
+Privacy Policy 
+Privacy choices 
+
+
+Data processing agreement 
+
+Trust Center 
+
+Legal notice 
+Get Mistral Vibe 
+Mistral AI © 2026 
+English 
+
+English 
+
+Français 
+
+Italiano</pre><button id="atlas-theme-toggle" type="button" aria-label="切换为浅色主题" aria-pressed="false">☀️ 浅色</button>
+<script id="atlas-theme-script">
+(()=>{
+  const root=document.documentElement;
+  const button=document.getElementById('atlas-theme-toggle');
+  button.addEventListener('click',()=>{
+    const light=root.dataset.theme!=='light';
+    root.dataset.theme=light?'light':'dark';
+    button.textContent=light?'🌙 深色':'☀️ 浅色';
+    button.setAttribute('aria-pressed',String(light));
+    button.setAttribute('aria-label',light?'切换为深色主题':'切换为浅色主题');
+    window.dispatchEvent(new Event('atlas-theme-change'));
+  });
+})();
+</script></body></html>

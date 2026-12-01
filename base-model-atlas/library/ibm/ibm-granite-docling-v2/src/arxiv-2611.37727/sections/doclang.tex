@@ -1,0 +1,28 @@
+\section{\dl: A Structured Language for Documents}
+\label{sec:doclang}
+
+The output format determines what a model can express and what an evaluator can check.
+Markdown loses layout, element types and most table structure; HTML is verbose and its tables are expensive in tokens.
+Previously we introduced OTSL~\cite{lysak2023otsl} which encodes a table as a grid of five tokens (a cell, a cell merged with its left or upper neighbor or both, and a row break); it is much shorter than HTML, every sequence decodes to a valid rectangular grid, and it has since been adopted by other parsing models~\cite{hou2025tablet,choi2026rethinking,niu2025mineru25,cui2025paddleocrvl}.
+DocTags, introduced with SmolDocling~\cite{nassar2025smoldocling}, is one sequence per page in which each element carries its type, its location as quantized box coordinates and its content, with OTSL inside tables.
+To our knowledge SmolDocling was the first compact end-to-end model to convert a full page into such a layout-aware structured markup.
+Both formats are exportable to Markdown, HTML and other formats.
+
+\paragraph{\dl.}
+\dl{}~\cite{doclang} (version 0.9) is the language \gd{} produces.
+\dl{} is an open specification developed by a working group founded by IBM, NVIDIA, Red Hat, ABBYY and HumanSignal, hosted as a Joint Development Foundation project under LF AI \& Data, and it is supported natively by Docling and ABBYY FineReader Engine.
+It keeps the principles of DocTags and makes them a complete, specified XML vocabulary (\cref{fig:doclang}):
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Semantic elements}: \texttt{heading} (with a level), \texttt{text}, \texttt{list} with list items, \texttt{table}, \texttt{picture}, \texttt{formula}, \texttt{code}, \texttt{footnote}, \texttt{page\_header} and \texttt{page\_footer}; captions are attached inside the table, picture, code or formula they describe.
+  \item \textbf{Locations}: an element head may give the element's box as four \texttt{location} tokens, $x_0, y_0, x_1, y_1$ from the top-left corner of the page, on a $512\times512$ grid by default.
+  \item \textbf{Tables} in OTSL, with column headers, row headers and section rows as their own cell types; a cell may hold any semantic element, including lists and nested tables.
+  \item \textbf{Math} as \LaTeX{} inside \texttt{formula}, both inline in running text and as display blocks.
+  \item \textbf{Formatting} inside running text: bold, italic, underline, strikethrough, handwriting, superscript and subscript.
+  \item \textbf{Captions and descriptions}: captions belong to the table, picture, code or formula they describe, and a picture may also carry a derived description and summary.
+  \item \textbf{Whitespace} follows fixed rules: runs of whitespace read as one space, and \texttt{content} keeps text literally where layout matters, as in code.
+\end{itemize}
+Every \dl{} tag and location is a single token in our tokenizer (\cref{sec:tokenizer}), and tag sequences that commonly follow each other are merged into one token, so each structural decision costs at most one token.
+\dl{} can easily be converted into Markdown, HTML or JSON, for example via Docling.
+Because the format is strict, its validity can be checked mechanically, which we use as a training signal in RL (\cref{sec:rl}).
+
+\input{figures/doclang}

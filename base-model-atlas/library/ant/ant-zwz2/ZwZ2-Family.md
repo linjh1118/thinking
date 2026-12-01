@@ -1,6 +1,7 @@
 ---
 title: "ZwZ2 — 用特权裁剪构造证据链，让完整图像策略学会关联多个区域"
 type: model-note
+html_tabs: true
 year: 2026
 arxiv: "2610.37037"
 url: "https://huggingface.co/inclusionAI/ZwZ2-27B"
@@ -114,3 +115,12 @@ MMLongBench带星号，是V-RAG、ImageMM-NIAH、VH-Multi等视觉核心的25个
 - [[Topics/13_base_model/Tencent_Hunyuan/Variants/2610_Youtu_Parsing_Omni/Youtu-Parsing-Omni|Youtu-Parsing-Omni]]：先保留可定位证据，再区分结构合法与内容正确。
 - [[Topics/13_base_model/Tencent_Hunyuan/Variants/2610_WeVisCut/WeVisCut|WeVisCut]]：特权监督如何转成真实受限状态中的策略训练。
 - [[zwz2_poster_zh.html|中文Poster]]；[[src/retrieval_manifest.json|原始来源清单]]。
+
+## 2026-12-01 核对：Qwen3.8-27B 同族底座变体
+
+> [!warning] 不计新正代或精确日期事件
+> 新卡片的基座为Qwen3.8-27B，原27B为Qwen3.6。HF创建/修改不是首发日；GGUF是量化镜像。家族2026-10-26日期和现有URL保持。
+
+新卡沿用EvidenceConnect约20k、3–7相关区域构造，privileged crops仅用于构造，推理给整图和区域轮廓，不需要zoom工具；GRPO前没有额外SFT。新变体没有独立成绩表，不能把旧27B分数写成Qwen3.8测得。Transformers5.13.1示例沿用Qwen3_5ForConditionalGeneration，需官方chat template、enable_thinking=False、greedy与2048输出预算，答案格式<answer>。改变系统提示可能破坏格式；本轮未运行模型。
+
+官方原卡保存在src/updates/20261201/；[新基座模型卡](https://huggingface.co/inclusionAI/ZwZ2-27B-Qwen3.8)。对比不同底座必须保持图像、区域、解码和评价一致，当前没有单变量因果结论。

@@ -1,0 +1,41 @@
+\tikzset{seg/.style={minimum height=0.34cm, inner sep=0pt, draw=white, line width=0.6pt, anchor=west, font=\sffamily\tiny}}
+\begin{prebuilt}{rl}\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[x=1cm,y=1cm, font=\sffamily\scriptsize, >={Stealth[length=1.8mm]}]
+  \node[anchor=west, font=\sffamily\small\bfseries, text=dlInk] at (-1.4,3.75) {(a) Prefix-conditioned rollouts};
+  \node[anchor=east, text=dlGray] at (-0.1,2.75) {ground truth};
+  \node[seg, fill=tgHead!55, minimum width=0.8cm] (g1) at (0,2.75) {};
+  \node[seg, fill=tgText!40, minimum width=1.3cm, right=0pt of g1] (g2) {};
+  \node[seg, fill=tgText!40, minimum width=1.1cm, right=0pt of g2] (g3) {};
+  \node[seg, fill=tgTab!45, minimum width=0.9cm, right=0pt of g3] (g4) {};
+  \node[seg, fill=tgText!40, minimum width=1.2cm, right=0pt of g4] (g5) {};
+  \node[seg, fill=tgText!40, minimum width=0.9cm, right=0pt of g5] (g6) {};
+  \draw[dlRed, line width=1pt] (4.1,2.45) -- (4.1,3.05);
+  \node[font=\sffamily\tiny, text=dlRed, anchor=south] at (4.1,3.05) {cut at an element boundary};
+  \foreach \r/\a/\b/\e in {0/1.2/0.9/1, 1/1.2/0.5/0, 2/0.6/0.9/1, 3/1.2/0.9/0} {
+    \pgfmathsetmacro{\yy}{2.0-\r*0.42}
+    \fill[pattern=north east lines, pattern color=dlGrayLight] (0,\yy-0.16) rectangle (4.1,\yy+0.16);
+    \draw[dlBorder] (0,\yy-0.16) rectangle (4.1,\yy+0.16);
+    \fill[dlGreen!40, draw=white] (4.1,\yy-0.16) rectangle ++(\a,0.32);
+    \fill[dlGreen!40, draw=white] (4.1+\a,\yy-0.16) rectangle ++(\b,0.32);
+    \ifnum\e=1 \fill[dlInk] (4.1+\a+\b+0.04,\yy-0.16) rectangle ++(0.08,0.32); \fi }
+  \node[anchor=east, text=dlGray, align=right] at (-0.1,1.37) {16 sampled\\continuations};
+  \node[text=dlGray, font=\sffamily\tiny, anchor=north] at (2.05,0.55) {shared ground-truth prefix (not trained on)};
+  \node[text=dlGreen, font=\sffamily\tiny, anchor=north, align=center] at (5.2,0.55) {continuations differ where it\\matters: skips, early stops};
+  \begin{scope}[xshift=9.0cm]
+  \node[anchor=west, font=\sffamily\small\bfseries, text=dlInk] at (0,3.75) {(b) Element-level credit assignment and validity gate};
+  \node[seg, fill=dlGreen!45, minimum width=1.5cm] (e1) at (0,2.5) {matched};
+  \node[seg, fill=dlYellow!35, minimum width=1.3cm, right=0pt of e1] (e2) {partial};
+  \node[seg, fill=dlRed!35, minimum width=1.4cm, right=0pt of e2] (e3) {hallucinated};
+  \node[seg, fill=dlGreen!45, minimum width=1.4cm, right=0pt of e3] (e4) {matched};
+  \node[seg, fill=dlInk, text=white, minimum width=0.6cm, right=0pt of e4] (e5) {EOS};
+  \node[font=\sffamily\tiny, text=dlGreen, above=3pt of e1] {$+$ quality};
+  \node[font=\sffamily\tiny, text=dlYellow, above=3pt of e2] {$+$ partial};
+  \node[font=\sffamily\tiny, text=dlRed, align=center, above=3pt of e3] {$-$ penalty, smaller if\\siblings agree};
+  \node[font=\sffamily\tiny, text=dlInk, align=center, above=3pt of e5] {credit = unread\\ground-truth content};
+  \node[anchor=north west, text=dlGray, font=\sffamily\tiny] at (0,2.2) {one rollout: per-token advantages from matching its elements to the ground truth};
+  \node[seg, fill=dlLight, draw=dlBorder, minimum width=6.2cm] (bad) at (0,1.25) {};
+  \node[font=\ttfamily\tiny, text=dlGray] at (3.1,1.25) {<text>\ldots<formula>\ldots</text></formula>};
+  \draw[dlRed, line width=1.2pt] (0.05,1.08) -- (6.15,1.42);
+  \node[anchor=north west, font=\sffamily\tiny, text=dlRed] at (0,0.95) {invalid \dl{}: every reward except tag balance $=0$, ranked last in its group};
+  \end{scope}
+\end{tikzpicture}}\end{prebuilt}

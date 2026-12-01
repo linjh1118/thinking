@@ -86,3 +86,9 @@ status: read
 - 待核：权重/代码正式开放、全量训练与eval输入、harness执行日志、计算预算与独立复现。
 
 > 📊 相关可视化: [[nemotron_labs_visioncode_poster_zh.html|中文Poster]]
+
+## 2026-12-01 文档核对：VisualCreation harness 与尺寸前缀
+
+官方30B卡新增harness README入口和临时图像demo，生成示例先固定height/width图像头，再与生成token拼接解析网格，避免尺寸头生成错误。这属于使用文档修正；本轮未执行代码、未提交图像到临时demo，也没有新checkpoint训练声明。VisionCode在卡片仍标待legal clearance，不能因harness说明可读就宣称其已发布。
+
+当前卡片和取得的harness说明保存在src/updates/20261201/；若说明未取得以抓取账本为准。不为名称/引用改写、临时demo、量化NVFP4建立新模型或新发布日期。

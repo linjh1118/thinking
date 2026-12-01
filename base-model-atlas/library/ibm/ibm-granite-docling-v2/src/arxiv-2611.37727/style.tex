@@ -1,0 +1,168 @@
+\usepackage[a4paper,margin=2.4cm,top=2.3cm,bottom=2.5cm]{geometry}
+\usepackage{iftex}                       %
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[semibold]{plex-serif}                 %
+\usepackage[semibold]{plex-sans}                  %
+\usepackage[scale=0.86]{plex-mono}      %
+\ifTUTeX
+\setmonofont{IBMPlexMono}[Scale=0.86, Extension=.otf, HyphenChar=None, Ligatures=TeXOff,
+  UprightFont=*-Regular, ItalicFont=*-Italic, BoldFont=*-Bold, BoldItalicFont=*-BoldItalic]
+\fi
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage[dvipsnames,table]{xcolor}
+\usepackage{graphicx,booktabs,multirow,array,tabularx,colortbl}
+\usepackage{enumitem}
+\usepackage{etoolbox}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{titlesec}
+\usepackage[font=small,labelfont={bf,sf},labelsep=period,skip=6pt]{caption}
+\usepackage{subcaption}
+\usepackage[most]{tcolorbox}
+\usepackage{tikz}
+\usepackage{threeparttable}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds,shadows,decorations.pathreplacing,shapes.misc,patterns}
+\usepackage{pdftexcmds}
+\makeatletter
+\newif\ifprebuilt@pgfplots \prebuilt@pgfplotstrue
+\ifdefined\prebuiltgenerate\else\ifdefined\prebuiltoff\else
+  \IfFileExists{figures/prebuilt/teaser.md5}{\begingroup\input{figures/prebuilt/teaser.md5}%
+    \edef\prebuilt@have{\pdf@filemdfivesum{figures/teaser.tex}\pdf@filemdfivesum{style.tex}}%
+    \ifnum\pdf@strcmp{\prebuilt@want}{\prebuilt@have}=\z@ \aftergroup\prebuilt@pgfplotsfalse\fi\endgroup}{}%
+\fi\fi
+\ifprebuilt@pgfplots \usepackage{pgfplots}\pgfplotsset{compat=1.18}\fi
+\makeatother
+\tikzset{nohyph/.style={execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}}}
+\usepackage[colorlinks=true,linkcolor=dlAccent,citecolor=dlAccent,urlcolor=dlAccent]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+
+\definecolor{dlInk}{HTML}{161616}       %
+\definecolor{dlGray}{HTML}{525252}      %
+\definecolor{dlGrayLight}{HTML}{8D8D8D} %
+\definecolor{dlBorder}{HTML}{E0E0E0}    %
+\definecolor{dlLight}{HTML}{F4F4F4}     %
+\definecolor{dlAccent}{HTML}{BA4E00}    %
+\definecolor{dlOrange}{HTML}{FF832B}    %
+\definecolor{dlBrand}{HTML}{FF8A00}     %
+\definecolor{dlCyan}{HTML}{0072C3}      %
+\definecolor{dlGreen}{HTML}{198038}
+\definecolor{dlPurple}{HTML}{7C3AED}
+\definecolor{dlMagenta}{HTML}{D02670}
+\definecolor{dlYellow}{HTML}{B28600}
+\definecolor{dlRed}{HTML}{DA1E28}
+\definecolor{dlCodeBg}{HTML}{0D1117}
+\definecolor{dlCodeBorder}{HTML}{21262D}
+\definecolor{dlCodeText}{HTML}{E6EDF3}
+\definecolor{dlCodeCyan}{HTML}{33B1FF}
+\definecolor{dlCodeGreen}{HTML}{42BE65}
+\definecolor{dlCodePurple}{HTML}{A56EFF}
+\definecolor{dlCodeMagenta}{HTML}{FF7EB6}
+\definecolor{dlCodeOrange}{HTML}{FF832B}
+\definecolor{dlCodeGray}{HTML}{A8A8A8}
+
+\titleformat{\section}{\sffamily\Large\bfseries\color{dlInk}}{\textcolor{dlAccent}{\thesection}}{0.7em}{}
+\titleformat{\subsection}{\sffamily\large\bfseries\color{dlInk}}{\textcolor{dlAccent}{\thesubsection}}{0.6em}{}
+\titleformat{\paragraph}[runin]{\sffamily\normalsize\bfseries\color{dlInk}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{2.2ex plus .5ex}{1.0ex}
+\titlespacing*{\subsection}{0pt}{1.8ex plus .4ex}{0.7ex}
+\titlespacing*{\paragraph}{0pt}{1.0ex plus .3ex}{0.6em}
+\setlist{leftmargin=*,itemsep=2pt,topsep=3pt}
+\setlist[itemize]{label=\textcolor{dlAccent}{\textbullet}}
+
+\newcommand{\gd}{Granite Docling V2}
+\newcommand{\gds}{Granite Docling V2~500M}
+\newcommand{\gdl}{Granite Docling V2~2B}
+\newcommand{\gdlf}{Granite Docling V2~2B \textit{Flash}}
+\newcommand{\gdsf}{Granite Docling V2~500M \textit{Flash}}
+\newcommand{\dl}{DocLang}
+\newcommand{\dee}{Docling Benchmark Explorer}
+\newcommand{\todo}[1]{\textcolor{dlRed}{\textsf{[TODO: #1]}}}
+\newcommand{\ph}[1]{\textcolor{dlAccent}{#1}}   %
+
+\colorlet{tgHead}{dlAccent}   \colorlet{tgHeadd}{dlCodeOrange}
+\colorlet{tgText}{dlGreen}    \colorlet{tgTextd}{dlCodeGreen}
+\colorlet{tgMath}{dlMagenta}  \colorlet{tgMathd}{dlCodeMagenta}
+\colorlet{tgTab}{dlCyan}      \colorlet{tgTabd}{dlCodeCyan}
+\colorlet{tgPic}{dlPurple}    \colorlet{tgPicd}{dlCodePurple}
+\colorlet{tgCap}{dlGray}      \colorlet{tgCapd}{dlCodeGray}
+\colorlet{tgRoot}{dlGrayLight}\colorlet{tgRootd}{dlCodeGray}
+\colorlet{tgPicdd}{dlCodePurple!70!white}
+\newcommand{\dtag}[2]{{\color{#1d}\textless#2\textgreater}}
+\newcommand{\dend}[2]{{\color{#1d}\textless/#2\textgreater}}
+\newcommand{\dempty}[2]{{\color{#1d}\textless#2/\textgreater}}
+\newcommand{\cnt}[1]{{\color{dlCodeText}#1}}
+\newcommand{\ind}{\hspace*{1.1em}}
+\newcommand{\loctok}[1]{\textless location value="#1"/\textgreater}
+\newcommand{\loc}[1]{\tikz[baseline=(L.base)]\node[fill=white!22!dlCodeBg,text=dlCodeGray,inner xsep=1.6pt,inner ysep=1.1pt,rounded corners=1.5pt,font=\ttfamily\scriptsize](L){\loctok{#1}};}
+\newcommand{\locl}[1]{\tikz[baseline=(L.base)]\node[fill=dlLight,draw=dlBorder,text=dlGray,inner xsep=1.6pt,inner ysep=1.1pt,rounded corners=1.5pt,font=\ttfamily\scriptsize](L){\loctok{#1}};}
+
+\newtcolorbox{abstractbox}{enhanced,colback=white,colframe=white,boxrule=0pt,sharp corners,
+  borderline north={0.6pt}{0pt}{dlInk},borderline south={0.6pt}{0pt}{dlInk},left=0pt,right=0pt,top=7pt,bottom=7pt,
+  fontupper=\small}
+\newtcolorbox{codebox}[1][]{enhanced,colback=dlCodeBg,colframe=dlCodeBorder,boxrule=0.6pt,arc=4pt,
+  left=7pt,right=7pt,top=7pt,bottom=6pt,fontupper=\ttfamily\footnotesize\color{dlCodeText},
+  title style={fill=white!8!dlCodeBg},coltitle=dlCodeGray,fonttitle=\sffamily\scriptsize,
+  toptitle=1pt,bottomtitle=1pt,#1}
+\newtcolorbox{notebox}{enhanced,colback=white,colframe=white,boxrule=0pt,sharp corners,
+  borderline north={0.6pt}{0pt}{dlInk},borderline south={0.6pt}{0pt}{dlInk},left=0pt,right=0pt,top=7pt,bottom=7pt,
+  fontupper=\small}
+\newtcolorbox{contribbox}{enhanced,colback=white,colframe=dlBorder,boxrule=0.6pt,arc=4pt,left=8pt,right=8pt,top=4pt,bottom=4pt}
+
+\newcommand{\headrow}{}
+\AtBeginEnvironment{table}{\sffamily\small\renewcommand{\arraystretch}{1.28}}
+\setlength{\aboverulesep}{0pt}\setlength{\belowrulesep}{0pt}
+\setlength{\heavyrulewidth}{0.9pt}\setlength{\lightrulewidth}{0.5pt}
+\newcommand{\zebra}[1][2]{\sffamily\small\renewcommand{\arraystretch}{1.28}\rowcolors{#1}{white}{dlLight}}
+
+
+\makeatletter
+\renewcommand{\maketitle}{\begingroup\raggedright\setlength{\parindent}{0pt}\hyphenpenalty=10000\exhyphenpenalty=10000%
+  {\sffamily\small\color{dlAccent}\raisebox{\dimexpr 0.5\fontcharht\font`H-0.5\height\relax}{\includegraphics[height=2.1em]{figures/docling-logo.png}}\hspace{0.45em}\textbf{Docling Technical Report}\par}
+  \vspace{0.3cm}
+  {\sffamily\fontsize{20}{24}\selectfont\bfseries\color{dlInk}\@title\par}
+  \vspace{0.35cm}
+  {\sffamily\large\color{dlGray}\@author\par}
+  \vspace{0.1cm}
+  {\sffamily\small\color{dlGrayLight}\@date\par}
+  \vspace{0.12cm}{\sffamily\small\color{dlGray}\reportlinks\par}
+  \vspace{0.3cm}{\color{dlOrange}\rule{\linewidth}{0.8pt}}\par\vspace{0.35cm}\endgroup}
+\makeatother
+
+\usepackage{environ,pdftexcmds}
+\makeatletter
+\newcommand\prebuilt@key[1]{\pdf@filemdfivesum{figures/#1.tex}\pdf@filemdfivesum{style.tex}}
+\newif\ifprebuilt@mine %
+\ifdefined\prebuiltgenerate
+  \AddToHook{shipout/before}{\ifprebuilt@mine\else\DiscardShipoutBox\fi}%
+  \NewEnviron{prebuilt}[1]{%
+    \def\prebuilt@this{#1}%
+    \ifx\prebuilt@this\prebuiltgenerate
+      \setbox\z@\hbox{\BODY}%
+      \typeout{PBA:\pdf@filemdfivesum{figures/#1.tex}}\typeout{PBB:\pdf@filemdfivesum{style.tex}}%
+      \typeout{PBW:\the\wd\z@}\typeout{PBH:\the\ht\z@}\typeout{PBD:\the\dp\z@}%
+      \global\pdfpagewidth=\wd\z@ \global\pdfpageheight=\dimexpr\ht\z@+\dp\z@\relax
+      \global\hoffset=-1in \global\voffset=-1in
+      \global\prebuilt@minetrue
+      \shipout\vbox{\special{papersize=\the\wd\z@,\the\dimexpr\ht\z@+\dp\z@\relax}\box\z@}%
+      \global\prebuilt@minefalse
+      \rule{10pt}{10pt}%
+    \else\rule{10pt}{10pt}\fi}%
+\else
+  \NewEnviron{prebuilt}[1]{%
+    \let\prebuilt@want\@empty
+    \ifdefined\prebuiltoff\else
+      \IfFileExists{figures/prebuilt/#1.md5}{\input{figures/prebuilt/#1.md5}}{}%
+    \fi
+    \edef\prebuilt@have{\prebuilt@key{#1}}%
+    \ifnum\ifx\prebuilt@want\@empty1\else\pdf@strcmp{\prebuilt@want}{\prebuilt@have}\fi=\z@
+      \setbox\z@\hbox{\raisebox{-\prebuilt@d}{\includegraphics[width=\prebuilt@w,height=\dimexpr\prebuilt@h+\prebuilt@d\relax]{figures/prebuilt/#1.pdf}}}%
+      \wd\z@=\prebuilt@w \ht\z@=\prebuilt@h \dp\z@=\prebuilt@d \leavevmode\box\z@%
+    \else
+      \ifdefined\prebuiltoff\else\ifx\prebuilt@want\@empty\else
+        \PackageWarningNoLine{prebuilt}{figures/#1.tex or style.tex changed since figures/prebuilt/#1.pdf was made;
+          drawing it live. Run prebuild.sbatch}\fi\fi
+      \BODY
+    \fi}
+\fi
+\makeatother

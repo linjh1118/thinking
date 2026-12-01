@@ -1,0 +1,134 @@
+\section{Results}
+\label{sec:results}
+
+\begin{notebox}
+\textbf{The scores shown below are not comparable with scores published on the original benchmarks.}
+We evaluate on the pages of public benchmarks, but against our revised ground truth and with our scorer, which scores the whole page and penalizes extra text (\cref{sec:eval}).
+They must not be compared with, or listed next to, scores reported on the original benchmarks, their leaderboards, or by the authors of the evaluated systems.
+\end{notebox}
+
+\noindent All scores are taken from the \href{https://docling.ai/benchmarks/}{Benchmark Explorer} as of 2026-11-26.
+The Explorer is a live benchmark: we will keep it up to date as systems are released or re-run, and extend it with further benchmarks and tasks, so its current scores may differ from those reported here.
+Reference quality differs between benchmarks (\cref{tab:benchmarks}); see each benchmark's rating in the Explorer before comparing scores across benchmarks.
+
+\paragraph{Comparison with other systems.}
+\cref{tab:compare} compares \gd{} with the open-source systems of the Explorer on the ten benchmarks, scored identically, together with their speed, measured with the protocol of \cref{sec:efficiency}.
+\gdl{} has the highest pooled score (95.8), 2.3 points ahead of dots.mocr (93.5) and 2.8 ahead of MinerU2.5-Pro (93.0), and the best score on seven of the ten benchmarks, most clearly on RealDocBench (91.3 against 81.5 for the best other system), VAREX (97.7 against 89.3) and ParseBench~v2 (92.6 against 88.3); it trails MinerU2.5-Pro and dots.mocr on OmniDocBench 1.6 (95.6 against 97.2 and 96.0) and dots.mocr on DocLayNet v1 (98.2 against 98.6) and olmOCR-Bench (98.2 against 98.3). At 0.5B, \gds{} reaches 94.0 pooled, ahead of dots.mocr, MinerU2.5-Pro and Nemotron 3.5 Parse (91.6), and has its largest margins on RealDocBench and VAREX; it trails dots.mocr and MinerU2.5-Pro on OmniDocBench 1.6, DocLayNet v1, MDPBench, ParseBench and olmOCR-Bench.
+
+\begin{table}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.6pt}
+\zebra[2]\resizebox{\linewidth}{!}{\begin{tabular}{>{\bfseries}lrcccccccccc|c|r}
+\toprule
+ & \textbf{Params} & \textbf{ODB} & \textbf{DLN} & \textbf{DLN} & \textbf{Creative} & \textbf{MDP} & \textbf{Parse} & \textbf{Parse} & \textbf{olm} & \textbf{Real} & \textbf{VAREX} & \textbf{All} & \textbf{Speed} \\
+ & \textbf{(B)} & \textbf{1.6} & \textbf{v1} & \textbf{v2} & \textbf{Layouts} & \textbf{Bench} & \textbf{Bench} & \textbf{v2} & \textbf{OCR} & \textbf{DocB.} & & & \textbf{(pages/s)} \\
+\midrule
+LightOnOCR~3 0.8B~{\mdseries\cite{lighton2026lightonocr}} & 0.8 & 66.1 & 93.3 & 88.5 & 97.2 & 50.7 & 91.1 & 80.9 & 96.6 & 79.5 & 84.0 & 84.4 & 9.80 \\
+LightOnOCR~3 4B~{\mdseries\cite{lighton2026lightonocr}} & 4 & 76.3 & 94.0 & 90.9 & 97.3 & 61.0 & 90.8 & 82.0 & 94.5 & 71.4 & 86.3 & 86.3 & 4.33 \\
+Unlimited-OCR~2~{\mdseries\cite{wei2026unlimitedocr2}} & 3.3 & 84.8 & 96.5 & 90.5 & \underline{97.4} & 58.9 & 87.4 & 85.5 & 95.4 & 77.2 & 86.9 & 88.2 & 6.06 \\
+Chandra OCR 2~{\mdseries\cite{chandra}} & 5.3 & 91.6 & 97.9 & 93.6 & 91.6 & 67.1 & 88.4 & 83.1 & 97.8 & 77.3 & 77.9 & 88.4 & 1.80 \\
+Nemotron 3.5 Parse~{\mdseries\cite{chumachenko2025nemotronparse}} & 0.6 & 92.1 & 97.0 & 93.2 & 97.0 & 82.1 & 93.8 & 86.6 & 96.5 & 78.0 & 87.8 & 91.6 & \underline{20.36} \\
+MinerU2.5-Pro~{\mdseries\cite{mineru25pro2026}} & 1.2 & \textbf{97.2} & 97.6 & 94.7 & 97.1 & 89.6 & 94.9 & 86.8 & 97.8 & 81.5 & 89.3 & 93.0 & 3.13 \\
+dots.mocr~{\mdseries\cite{dotsmocr2026}} & 3 & \underline{96.0} & \textbf{98.6} & 93.8 & 94.9 & \underline{92.4} & \underline{95.6} & 88.3 & \textbf{98.3} & 78.8 & 87.8 & 93.5 & 3.23 \\
+\midrule
+Granite Docling 258M~{\mdseries\cite{nassar2025smoldocling}} & 0.26 & 67.6 & 91.6 & 77.6 & 81.8 & 51.3 & 78.3 & 67.4 & 90.2 & 49.0 & 68.4 & 76.7 & 12.90 \\
+\gds{} & 0.5 & 93.6 & 97.3 & \underline{94.8} & 96.9 & 83.3 & 94.5 & \underline{91.1} & 96.9 & \underline{87.5} & \underline{95.7} & \underline{94.0} & 18.49 \\
+\gdsf{} & 0.5 & 93.6 & 97.3 & \underline{94.8} & 96.9 & 83.3 & 94.5 & \underline{91.1} & 96.9 & \underline{87.5} & \underline{95.7} & \underline{94.0} & \textbf{23.88} \\
+\gdl{} & 2 & 95.6 & \underline{98.2} & \textbf{95.8} & \textbf{97.7} & \textbf{92.5} & \textbf{96.5} & \textbf{92.6} & \underline{98.2} & \textbf{91.3} & \textbf{97.7} & \textbf{95.8} & 10.07 \\
+\gdlf{} & 2 & 95.6 & \underline{98.2} & \textbf{95.8} & \textbf{97.7} & \textbf{92.5} & \textbf{96.5} & \textbf{92.6} & \underline{98.2} & \textbf{91.3} & \textbf{97.7} & \textbf{95.8} & 12.27 \\
+\bottomrule
+\end{tabular}}
+\caption{Page-content $1-$NED (\%) on the ten benchmarks of the evaluation framework (\cref{sec:eval}); ``All'' pools all 20{,}502 pages, weighted by characters. Page content covers all text on the page, including table cells, formulas and code. Scores are computed against our revised ground truth and are not comparable with scores published on the original benchmarks or by the systems' authors. Best per column in bold, second best underlined. Speed is the peak pages/s on one H100, measured with the protocol of \cref{sec:efficiency}. \gdlf{} and \gdsf{} have the accuracy of \gdl{} and \gds{} and are available in the \href{\enterpriseurl}{IBM watsonx editions of Docling}. ODB: OmniDocBench; DLN: DocLayNet; MDP: MDPBench; olm: olmOCR-Bench; Real: RealDocBench.}
+\label{tab:compare}
+\end{table}
+
+\paragraph{Scores by element type.}
+Page content covers all text on the page, including table cells, formulas and code; \cref{tab:elements} breaks the comparison down by element type.
+Layout is where \gd{} leads most clearly: \gdl{} reaches 90.9 TORE F1 and \gds{} 89.8, ahead of MinerU2.5-Pro (87.6).
+On table structure and formulas \gdl{} trails the strongest systems.
+On the tables that both \gdl{} and Chandra OCR 2 match, its TEDS is about two points lower (90.8 against 92.8), mostly on DocLayNet v1, and it has fewer badly wrong tables (255 with TEDS below 0.5, against 307); it has the best table structure of all systems on RealDocBench, VAREX and DocLayNet v2, but matches fewer of the tables on DocLayNet v2 and VAREX than the other systems.
+Its formula $1-$NED is 94.6 against 97.2 for Chandra OCR 2; the gap comes from misread formulas, not from invalid output, and half of it lies on 24 of about 1{,}450 pages with formulas, mostly from OmniDocBench, DocLayNet v1 and olmOCR-Bench.
+Code, scored on about 110 pages, is led by dots.mocr (87.0 against 78.5).
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\zebra[2]\begin{tabular}{>{\bfseries}lccccc}
+\toprule
+ & \multicolumn{2}{c}{\textbf{Tables}} & \textbf{Formulas} & \textbf{Code} & \textbf{Layout} \\
+\cmidrule(lr){2-3}
+ & \textbf{TEDS} & \textbf{Matched (\%)} & \textbf{1$-$NED} & \textbf{1$-$NED} & \textbf{TORE F1} \\
+\midrule
+LightOnOCR~3 0.8B & 87.7 & \underline{72.3} & 95.4 & 81.0 & 80.7 \\
+LightOnOCR~3 4B & 87.2 & \textbf{74.3} & 95.5 & 79.7 & 81.2 \\
+Unlimited-OCR~2 & 90.4 & 69.2 & 95.9 & 79.6 & 87.0 \\
+Chandra OCR 2 & \textbf{92.1} & 70.2 & \textbf{97.2} & 80.5 & 81.7 \\
+Nemotron 3.5 Parse & 88.0 & 71.2 & 83.8 & 78.7 & 86.5 \\
+MinerU2.5-Pro & \underline{91.5} & 72.0 & \underline{96.9} & \underline{81.3} & 87.6 \\
+dots.mocr & 91.1 & 66.5 & 96.8 & \textbf{87.0} & 84.7 \\
+\midrule
+Granite Docling 258M & 54.2 & 50.5 & 90.9 & 77.1 & 81.5 \\
+\gds{} & 87.0 & 67.7 & 91.9 & 73.6 & \underline{89.8} \\
+\gdl{} & 89.8 & 70.6 & 94.6 & 78.5 & \textbf{90.9} \\
+\bottomrule
+\end{tabular}
+\caption{Scores by element type, pooled over the ten benchmarks (\%), from the Benchmark Explorer. TEDS is averaged over the tables a system matched and should be read together with the share of the 12{,}671 reference tables it matched. Formulas and code are $1-$NED on the formula and code text, weighted by characters, over the pages that contain them (about 1{,}450 and 110). Layout is TORE F1 averaged over pages. \gdlf{} and \gdsf{} score as \gdl{} and \gds{}. Best per column in bold, second best underlined.}
+\label{tab:elements}
+\end{table}
+
+\paragraph{\gdl{} in detail.}
+\cref{tab:main2b} breaks the \gdl{} scores down by metric.
+Content is strongest on DocLayNet v1 and olmOCR-Bench (both 98.2 $1-$NED) and weakest on RealDocBench (91.3) and MDPBench (92.5). Restricted to matched elements the content scores are 97.7 (F1) and 97.5 ($1-$NED) pooled, 1.7 points above the all-content scores, so most of the remaining error comes from missed or extra elements rather than misread text. Tables reach 89.8 TEDS pooled, lowest on RealDocBench (83.2). Layout reaches 90.9 pooled, from 96.5 on ParseBench to 72.5 on the form pages of VAREX, where every system scores lower and the next best reaches 62.3.
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\zebra[3]\begin{tabular}{>{\bfseries}lrcccccc}
+\toprule
+ & & \multicolumn{2}{c}{\textbf{Content}} & \multicolumn{2}{c}{\textbf{Matched content}} & \textbf{Tables} & \textbf{Layout} \\ %
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Benchmark & \textbf{Pages} & \textbf{F1} & \textbf{1$-$NED} & \textbf{F1} & \textbf{1$-$NED} & \textbf{TEDS} & \textbf{F1} \\
+\midrule
+OmniDocBench 1.6 & 1{,}649 & 95.7 & 95.6 & 97.4 & 97.2 & 90.5 & 92.3 \\
+DocLayNet v1 & 4{,}999 & 98.2 & 98.2 & 99.1 & 99.0 & 89.8 & 94.9 \\
+DocLayNet v2 & 2{,}067 & 95.2 & 95.8 & 97.1 & 97.8 & 94.3 & 81.3 \\
+Creative Layouts & 1{,}034 & 97.6 & 97.7 & 99.2 & 99.3 & 95.3 & 87.5 \\
+MDPBench & 673 & 89.9 & 92.5 & 93.5 & 96.2 & 90.6 & 96.1 \\
+ParseBench & 2{,}023 & 96.1 & 96.5 & 97.6 & 98.0 & 91.5 & 96.5 \\
+ParseBench v2 & 4{,}297 & 94.3 & 92.6 & 96.8 & 95.0 & 88.4 & 95.4 \\
+olmOCR-Bench & 1{,}403 & 97.4 & 98.2 & 97.7 & 98.5 & 94.4 & 95.8 \\
+RealDocBench & 580 & 92.0 & 91.3 & 97.2 & 96.4 & 83.2 & 79.1 \\
+VAREX & 1{,}777 & 97.6 & 97.7 & 98.8 & 98.8 & 92.5 & 72.5 \\
+\midrule
+All benchmarks & 20{,}502 & 96.0 & 95.8 & 97.7 & 97.5 & 89.8 & 90.9 \\
+\bottomrule
+\end{tabular}
+\caption{\gdl{} on the benchmarks of the evaluation framework (\%). Content scores are character-weighted over all page content; matched content is restricted to matched elements; TEDS is averaged over the matched tables. Scores are computed against our revised ground truth (\cref{sec:eval}) and are not comparable with scores published on the original benchmarks or by the systems' authors.}
+\label{tab:main2b}
+\end{table}
+
+\paragraph{Effect of the training stages.}
+\cref{tab:stages} shows the Stage~3 checkpoint that reinforcement learning started from and the model after Stage~4, for both models. RL adds 1.3 points to the pooled score of \gdl{} and 6.5 points to that of \gds{}, and cuts the unparseable pages from 94 to 14 and from 184 to 46. Among the benchmarks shown, the gains are largest on DocLayNet v2 (+2.0 and +5.9 points), followed by OmniDocBench 1.6 (+1.5 and +5.2). %
+
+\begin{table}[t]
+\centering
+\small
+\zebra\begin{tabular}{>{\bfseries}llccccr}
+\toprule
+Model & Checkpoint & ODB 1.6 & DLN v1 & DLN v2 & All & Invalid \\
+\midrule
+\gds{} & Stage 3 (SFT) & 88.4 & 94.8 & 88.9 & 87.5 & 184 \\
+\gds{} & Stage 4 (RL) & \textbf{93.6} & \textbf{97.3} & \textbf{94.8} & \textbf{94.0} & \textbf{46} \\
+\gdl{} & Stage 3 (SFT) & 94.1 & 97.1 & 93.8 & 94.5 & 94 \\
+\gdl{} & Stage 4 (RL) & \textbf{95.6} & \textbf{98.2} & \textbf{95.8} & \textbf{95.8} & \textbf{14} \\
+\bottomrule
+\end{tabular}
+\caption{Page-content $1-$NED (\%) after Stage~3 and after Stage~4, on OmniDocBench 1.6, DocLayNet v1 and v2 and pooled over all ten benchmarks; ``Invalid'' counts the pages whose output cannot be parsed. \gds{} is run with its density router. Both checkpoints use the tiling of \cref{sec:model}: up to 32 tiles, and 54 for two-page spreads. The better value of each model is in bold.}
+\label{tab:stages}
+\end{table}
+
+\paragraph{Effect of the density router.}
+On the Stage~3 checkpoint of \gds{}, routing raises the OmniDocBench 1.6 score by 1.2 points over sending every page on the coarse route, while spending the four times larger vision-token budget only on the pages the router sends to the fine route. %

@@ -1,0 +1,41 @@
+\section{Efficiency}
+\label{sec:efficiency}
+
+Conversion cost is dominated by decoding: on a typical page the vision encoder takes a few percent of the wall-clock time and the decoder the rest.
+Our design choices therefore target the decoder.
+Pruning \gdl{} from 40 to 24 layers makes each decoding step about $1.3\times$ faster at about the same parameter count, since the sequential depth shrinks while the wider feed-forward blocks make better use of GPU parallelism.
+Single-token \dl{} tags and locations shorten the output, and the extended vocabulary shortens Chinese, Japanese, Korean and Arabic text.
+In \gds, the density router uses four times as many vision tokens only on dense pages.
+Both models run in vLLM.
+\paragraph{Speculative decoding.}
+Both models are equipped with three multi-token prediction (MTP) heads~\cite{gloeckle2024mtp,cai2024medusa} that draft several tokens at once for the decoder to verify, as in speculative decoding~\cite{leviathan2023speculative,chen2023speculative}.
+Speculative decoding has recently been applied to document parsing, both without training~\cite{liao2026hsd} and with trained draft heads~\cite{barongarcia2026jinaocr,li2026venusocr2}.
+Each head is one transformer layer (for \gdl{}: 16 attention heads, feed-forward width 8{,}192) that reads the normalized hidden state and the embedding of the previous token through a learned projection; deeper heads build on the output of the head before them.
+The heads are trained jointly with the model during supervised fine-tuning and attached unchanged to the model after reinforcement learning.
+Both models draft three tokens per step, one per head. For \gdl{} the first drafted token is accepted about 80\% of the time and later ones progressively less; for \gds{} on average 3.0 tokens are produced per decoding step (67\% of the drafted tokens are accepted).
+\cref{tab:servespeed} measures both models behind an HTTP server on 2{,}078 ParseBench pages: 2{,}020 of the 2{,}023 pages of the accuracy evaluation and a further 58 from the ParseBench release.
+With drafting \gdl{} runs at 10.07 pages/s at its peak, 1.5 times the 6.80 pages/s without it, and 1.9 times as fast with 8 concurrent pages.
+\gds{} runs at 18.49 pages/s, 1.3 times its 14.19 pages/s without drafting.
+\cref{fig:teaser} plots these peak speeds.
+
+\begin{table}[!ht]
+\centering
+\small
+\zebra\begin{tabular}{>{\bfseries}lccc}
+\toprule
+& \multicolumn{3}{c}{\textbf{Concurrent pages}} \\
+\cmidrule(lr){2-4}
+\textbf{Pages/s} & 8 & 64 & 256 \\
+\midrule
+Granite Docling 258M & -- & 9.60 & 12.90 \\
+\midrule
+\gds{}, no drafting & 4.10 & 11.38 & 14.19 \\
+\gds{}, multi-token prediction & \textbf{6.45} & \textbf{15.67} & \textbf{18.49} \\
+\midrule
+\gdl{}, no drafting & 2.48 & 5.86 & 6.80 \\
+\gdl{}, multi-token prediction & 4.64 & 9.52 & 10.07 \\
+\bottomrule
+\end{tabular}
+\caption{Serving speed (pages/s) on one H100 behind a vLLM server, over the 2{,}078 ParseBench pages (greedy decoding, median of two timed passes). 262 pages hit the 258M's context limit, which shortens its runs. Concurrent pages: pages the client sends at the same time.}
+\label{tab:servespeed}
+\end{table}

@@ -312,3 +312,10 @@ $$
 关联：[[Topics/13_base_model/NVIDIA_Nemotron/Variants/261103_InternVideo2_CLIP_Anomaly/InternVideo2-CLIP-Anomaly|InternVideo2-CLIP专项]]同样要求分清权重开放、输入输出协议与实测证据。两者任务完全不同，不作成绩横比。
 
 > 📊 相关可视化: [[Topics/13_base_model/Microsoft_Phi/Variants/2611_CogACT2/cogact2_poster_zh.html|中文Poster（配置级，资料不足显著标注）]]
+
+## 2026-12-01 核对：RoboDojo 配置与权重入口恢复可见
+
+> [!warning] 公共可见性变化，不是已确认首发日
+> 官方树现有config、action_feature、norm和约12.2GB权重。仅下载三个小配置，权重只HEAD，不下载；README仍未取得。不能补出成功率、许可或本版推理代码。
+
+三份RoboDojo配置与目录树原样保存在src/updates/20261201/。该checkpoint并入原CogACT2族，不另建正代或12/1发布行。配置字段只能说明声明的接口，尚未把它与完整collator/坐标转换执行代码闭合，也未进行跨benchmark成功率比较。原文中“三支公开”和“RoboDojo未证实”的表述是11/30核验时的状态，本节为后续状态更新。
