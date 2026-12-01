@@ -1,5 +1,4 @@
-<!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mistral Multimodal Embed - Clipstral · BrainHao</title><style>
+<!doctype html><html lang="zh-CN" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mistral Multimodal Embed - Clipstral · BrainHao</title><style>
 :root{--bg:#0b0d12;--panel:#11151d;--line:#283244;--text:#e8edf6;--muted:#8d99ad;--accent:#a78bfa}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(circle at 70% -15%,#4338ca2b,transparent 34%),var(--bg);color:var(--text);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}.app{max-width:1320px;margin:auto;display:grid;grid-template-columns:290px minmax(0,820px);gap:56px;padding:42px 28px 100px}.rail{position:sticky;top:24px;align-self:start;max-height:calc(100vh - 48px);overflow:auto;padding:24px;border:1px solid var(--line);border-radius:20px;background:#11151dcc}.back,.rail nav a{display:block;color:#aeb9ca;text-decoration:none}.vault{font-size:10px;letter-spacing:.18em;color:#8ab4ff;margin:34px 0 12px}.rail h2{font-size:20px;line-height:1.3;margin:0 0 12px}.meta{font-size:11px;line-height:1.7;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:16px}.rail nav a{font-size:12px;padding:6px 0}.rail nav .toc-l3{padding-left:12px;color:#748096}.note{min-width:0;font-family:ui-serif,"Source Han Serif SC","Noto Serif CJK SC",Georgia,serif;font-size:17px;line-height:1.86}.note h1,.note h2,.note h3,.note h4{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:-.025em;scroll-margin-top:24px}.note h1{font-size:clamp(42px,7vw,72px);line-height:1.05;margin:16px 0 42px}.note h2{font-size:30px;margin:58px 0 18px;padding-bottom:10px;border-bottom:1px solid var(--line)}.note h3{font-size:22px;margin:38px 0 12px}.note p{margin:16px 0}.note a{color:#9db7ff;text-decoration:none;border-bottom:1px solid #9db7ff55}.wikilink{font-family:Inter,sans-serif;color:#b9a4ff!important}.unresolved{opacity:.72}.callout{margin:24px 0;padding:18px 20px;border-left:4px solid var(--accent);border-radius:0 14px 14px 0;background:#a78bfa12;font-family:Inter,sans-serif;font-size:15px}.callout-title{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#c4b5fd;margin-bottom:8px}.callout.insight{--accent:#2dd4bf;background:#2dd4bf12}.callout.tldr{--accent:#60a5fa;background:#60a5fa12}blockquote{margin:20px 0;padding:8px 20px;color:#b9c2d1;border-left:2px solid #475569}pre{position:relative;background:#0a0d13;border:1px solid #252e3e;border-radius:14px;padding:38px 18px 18px;overflow:auto;font-size:13px;line-height:1.65}.code-lang{position:absolute;top:10px;right:14px;color:#68758a;font-family:Inter,sans-serif;font-size:10px;text-transform:uppercase}.note code{font-family:"SFMono-Regular",Consolas,monospace}.note p code,.note li code{background:#202737;padding:2px 6px;border-radius:5px;font-size:.84em}.note img{max-width:100%;height:auto;border-radius:14px;border:1px solid var(--line)}.table-wrap{overflow:auto;margin:24px 0;border:1px solid var(--line);border-radius:14px}table{border-collapse:collapse;width:100%;font-family:Inter,sans-serif;font-size:13px}th,td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{background:#171d28;color:#cdd6e5}tr:last-child td{border-bottom:0}li{margin:7px 0}@media(max-width:900px){.app{grid-template-columns:1fr;padding:20px;gap:28px}.rail{position:relative;top:0;max-height:none}.rail nav{display:none}.note{font-size:16px}}
 </style><style id="atlas-theme-style">
 html{color-scheme:dark}
@@ -65,45 +64,45 @@ import torch
 from PIL import Image
 from transformers import AutoImageProcessor, AutoModel, AutoTokenizer
 
-repo_id = "mistralai/mistral-multimodal-embed-1B"
-assets = "https://raw.githubusercontent.com/mistralai/mistral-multimodal-embed/main/assets"
-device = "cuda" if torch.cuda.is_available() else "cpu"
-dtype = torch.bfloat16 if device == "cuda" else torch.float32
+repo_id = &quot;mistralai/mistral-multimodal-embed-1B&quot;
+assets = &quot;https://raw.githubusercontent.com/mistralai/mistral-multimodal-embed/main/assets&quot;
+device = &quot;cuda&quot; if torch.cuda.is_available() else &quot;cpu&quot;
+dtype = torch.bfloat16 if device == &quot;cuda&quot; else torch.float32
 
 model = AutoModel.from_pretrained(repo_id, trust_remote_code=True, dtype=dtype).eval().to(device)
 tokenizer = AutoTokenizer.from_pretrained(repo_id, trust_remote_code=True)
 processor = AutoImageProcessor.from_pretrained(repo_id, trust_remote_code=True)
 
 # --- text ---
-texts = ["iconic windmill", "a gothic cathedral", "a statue in a sunny square"]
-tok = tokenizer(texts, padding=True, return_tensors="pt")
+texts = [&quot;iconic windmill&quot;, &quot;a gothic cathedral&quot;, &quot;a statue in a sunny square&quot;]
+tok = tokenizer(texts, padding=True, return_tensors=&quot;pt&quot;)
 with torch.inference_mode():
     text_features = model.get_text_features(tok.input_ids.to(device), tok.attention_mask.to(device))
 
 # --- images ---
-image_paths = [urllib.request.urlretrieve(f"{assets}/images/image_0{i}.jpg", f"image_0{i}.jpg")[0] for i in (0, 1)]
-images = [Image.open(path).convert("RGB") for path in image_paths]
-pixel_values = [p.to(device=device, dtype=dtype) for p in processor(images)["pixel_values"]]
+image_paths = [urllib.request.urlretrieve(f&quot;{assets}/images/image_0{i}.jpg&quot;, f&quot;image_0{i}.jpg&quot;)[0] for i in (0, 1)]
+images = [Image.open(path).convert(&quot;RGB&quot;) for path in image_paths]
+pixel_values = [p.to(device=device, dtype=dtype) for p in processor(images)[&quot;pixel_values&quot;]]
 with torch.inference_mode():
     image_features = model.get_image_features(pixel_values)
 
 print(image_features @ text_features.T)  # (num_images, num_texts) cosine similarities</code></pre><p>The default <code>keep_ratio</code> transform preserves each image's aspect ratio, so images can have different shapes and the processor returns a list of tensors (with <code>squash</code> or <code>center_crop</code>, it returns one stacked tensor). All returned features are L2-normalized 1,024-dimensional float32 tensors, so a dot product is a cosine similarity.</p><h3 id="videos">Videos</h3><p>A video is embedded from 16 evenly spaced frames, here decoded with OpenCV and encoded at 224 px:</p><pre><div class="code-lang">python</div><code>def read_frames(path: str, num_frames: int = 16) -&gt; list[Image.Image]:
     capture = cv2.VideoCapture(path)
     frame_count = int(capture.get(cv2.CAP_PROP_FRAME_COUNT))
-    assert frame_count &gt; 0, f"could not read the frame count of {path}"
+    assert frame_count &gt; 0, f&quot;could not read the frame count of {path}&quot;
     frames = []
     for index in np.linspace(0, frame_count - 1, num_frames).round().astype(int):
         capture.set(cv2.CAP_PROP_POS_FRAMES, int(index))
         ok, bgr = capture.read()
-        assert ok, f"could not decode frame {index} of {path}"
+        assert ok, f&quot;could not decode frame {index} of {path}&quot;
         frames.append(Image.fromarray(cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)))
     capture.release()
     return frames
 
 
-video_path = urllib.request.urlretrieve(f"{assets}/videos/video_02.mp4", "video_02.mp4")[0]
+video_path = urllib.request.urlretrieve(f&quot;{assets}/videos/video_02.mp4&quot;, &quot;video_02.mp4&quot;)[0]
 video_processor = AutoImageProcessor.from_pretrained(repo_id, trust_remote_code=True, size=224)
-frames = video_processor(read_frames(video_path))["pixel_values"]
+frames = video_processor(read_frames(video_path))[&quot;pixel_values&quot;]
 video = torch.stack(frames).to(device=device, dtype=dtype)  # (16, 3, H, W)
 with torch.inference_mode():
     video_features = model.get_video_features([video])  # (1, 1024)
@@ -113,7 +112,7 @@ print(video_features @ text_features.T)  # (num_videos, num_texts)</code></pre><
   author = {Mistral AI},
   year   = {2026},
   url    = {https://www.alphaxiv.org/abs/2611.clipstral-mistral-multimodal-embed-1b}
-}</code></pre><h2 id="license">License</h2><p>Apache License 2.0 - see <a href="https://github.com/mistralai/mistral-multimodal-embed/blob/main/LICENSE">LICENSE</a>.</p><h2 id="contributing">Contributing</h2><p>Issues are welcome. Small PRs (docs, examples, bug fixes) are reviewed by the maintainers; model weights and training code are not part of this repository. The repository is maintained best-effort by the Clipstral team: security issues are prioritized, with no SLA on feature work or model changes.</p></main></div><button id="atlas-theme-toggle" type="button" aria-label="切换为浅色主题" aria-pressed="false">☀️ 浅色</button>
+}</code></pre><h2 id="license">License</h2><p>Apache License 2.0 - see <a href="https://raw.githubusercontent.com/mistralai/mistral-multimodal-embed/main/LICENSE" target="_blank" rel="noopener">LICENSE</a>.</p><h2 id="contributing">Contributing</h2><p>Issues are welcome. Small PRs (docs, examples, bug fixes) are reviewed by the maintainers; model weights and training code are not part of this repository. The repository is maintained best-effort by the Clipstral team: security issues are prioritized, with no SLA on feature work or model changes.</p></main></div><button id="atlas-theme-toggle" type="button" aria-label="切换为浅色主题" aria-pressed="false">☀️ 浅色</button>
 <script id="atlas-theme-script">
 (()=>{
   const root=document.documentElement;
