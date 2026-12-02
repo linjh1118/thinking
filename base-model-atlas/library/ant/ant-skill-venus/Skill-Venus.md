@@ -4,8 +4,12 @@ type: model-note
 html_tabs: true
 tags: [base-model, model-note, skill]
 created: 2026-12-01
-updated: 2026-12-01
+updated: 2026-12-02
 ---
+
+> [!important] 2026-12-02 当前资料修订
+> 报告链接已明确为arXiv:2611.38132；checkpoint首发日仍未闭合。
+
 
 # Skill-Venus
 
@@ -88,3 +92,8 @@ README给三Agent平均任务分约+6.3%、搜索调用−26.4%的摘要；没�
 | SkillRet-Embedding-0.6B | 45.00 | 24.49 | 28.76 | 91.69 | 80.38 | 76.98 |
 | R3-Embedding-0.6B | 45.00 | 23.84 | 27.97 | 94.19 | 83.43 | 80.38 |
 | Skill-Venus-Embedding-0.6B | 55.90 | 33.05 | 38.50 | 93.53 | 85.04 | 80.89 |
+
+
+## 2026-12-02 本轮核验与更新
+
+[官方报告](https://arxiv.org/abs/2611.38132)已补入，不据报告公开日反推权重首发。训练/Harbor结果仍按之前已读指南，完整新报告精读待补。

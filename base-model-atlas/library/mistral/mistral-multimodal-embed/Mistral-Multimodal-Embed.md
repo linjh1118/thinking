@@ -4,8 +4,12 @@ type: model-note
 html_tabs: true
 tags: [base-model, model-note, clip]
 created: 2026-12-01
-updated: 2026-12-01
+updated: 2026-12-02
 ---
+
+> [!important] 2026-12-02 当前资料修订
+> 官方报告链接已明确为arXiv:2611.40240，并新增Sentence Transformers用法；不计新发布。
+
 
 # Mistral-Multimodal-Embed
 
@@ -92,3 +96,8 @@ updated: 2026-12-01
 | `image_processing_mistral_contrastive.py`, `image_transforms.py` | Image processor, loaded by `AutoImageProcessor` |
 | `preprocessor_config.json` | Default transform and resolution |
 | `tokenizer.json`, `tokenizer_config.json`, `special_tokens_map.json` | Tokenizer |
+
+
+## 2026-12-02 本轮核验与更新
+
+[官方报告](https://arxiv.org/abs/2611.40240)取代原占位alphaxiv地址。本轮没有精读该完整报告。SentenceTransformer可按输入识别text/image/video并生成1024维L2向量，仍需冻结自定义代码和预处理。

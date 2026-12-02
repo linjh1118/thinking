@@ -1,9 +1,10 @@
 ---
 title: "Voxtral 3 — 从转写到可执行的流式语音 Agent"
 type: model-note
+html_tabs: true
 tags: [model, mistral, speech, agent-training]
 created: 2026-10-21
-updated: 2026-10-21
+updated: 2026-12-02
 url: "https://mistral.ai/news/voxtral-3/"
 ---
 
@@ -70,3 +71,29 @@ ASR持续接收音频，用声学和语义共同判断用户何时结束；LLM�
 关联：[[Mistral_AI/Variants/261015_Timestral/Timestral]]；[[NVIDIA_Nemotron/Variants/2610_Flora/Flora]]。
 
 > 📊 中文 Poster：[[voxtral_3_poster_zh.html]]
+
+
+## 2026-12-02 补读：12月1日技术博客，不是新发布
+
+> [!tldr] 当前新增的是架构、训练与评价解释，模型首次发布保持10月20日，不以博客发布日期重记。
+
+离线模型采用双向音频encoder、MLP adapter、语言decoder端到端训练；Mini基于Ministral3B、Small基于MistralSmall4。Realtime用causal encoder、SwiGLU/RMSNorm/GQA与Ada-RMSNorm延迟条件，不能把离线双向结构套给流式模型。音频下采样到12.5Hz，模式token控制语言强制、speaker/timestamp和context bias。
+
+四阶段为预训练、YaRN长窗翻倍、高质量LR cooldown和修复特定问题的offline DPO。公开博客未给可完全复现的数据清单和训练成本，不据阶段名推造配方。支持53语言，但共同基线比较用45语言交集，部分语言用CER，不能把语言数量当成统一WER任务。
+
+官方讨论DER受宽松时间标注影响：仅合并同说话者相邻段就能改善DER，不代表模型预测变强。cpWER按各speaker串接文字并做最佳置换，更同时关注文本与归属；仍应保留时间边界评价。评测覆盖AMI-IHM/SDM、Switchboard/CallHome、AISHELL4，不把一个均值当全环境保证。
+
+| 对照 | 无上下文 | 有上下文 | 口径 |
+|---|---:|---:|---|
+| Earnings22关键短语召回 | 81.4% | 94.6% | 提供从参考转写抽取的keyphrases及0–100干扰项；不是纯音频提升 |
+| Mu-Bench英语UER | 4.0% | 3.8% | 既往轮次gold文本作上下文，语言已指定 |
+| 西语UER | 12.1% | 11.4% | 同上 |
+| 土语UER | 19.1% | 14.1% | 同上 |
+| 越南语UER | 26.5% | 18.8% | 同上 |
+| 中文UER | 35.7% | 23.3% | 按字符，LLM judge GPT4.1 |
+
+Realtime延迟可配80–1200ms及独立2400ms，推荐480ms是质量与延迟折中，不是固定服务响应保证。Semantic VAD用decoder末隐层线性头，输出说话概率，再经阈值状态机映射EOT；start0.5、eager0.5、end0.33、min_silence500ms、timeout3000ms是默认。误打断率与响应延迟应联合报告，而不是只追求更快结束。
+
+> [!insight] Agent输入上下文改变会改变ASR任务条件。把gold历史或参考抽出的术语给模型，不能与无上下文转写直接归因为模型本体提升。固定输入合同、正常化规则和judge后再比较。
+
+原HTML保存于src/updates/20261202/；[官方技术博客](https://mistral.ai/news/voxtral-transcribe-3-tech-deep-dive/)。本次已读正文，未逐一获取所有交互图的原始CSV/资源，不声称完整离线图表包或独立复测。

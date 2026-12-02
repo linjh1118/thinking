@@ -4,8 +4,12 @@ type: model-note
 html_tabs: true
 tags: [base-model, model-note, codon]
 created: 2026-12-01
-updated: 2026-12-01
+updated: 2026-12-02
 ---
+
+> [!important] 2026-12-02 当前资料修订
+> CDWT卡片改写任务建议，弱化旧卡中的绝对最优与接近随机表述；不是新checkpoint。
+
 
 # CodonFM-Family
 
@@ -148,3 +152,8 @@ CDWT是按物种分类组的使用频率调整掩码抽样，稀有密码子更�
 |---|---|
 | `hf download nvidia/CodonFM-Encodon-5B-v1 --local-dir ./encodon_5b` | `hf download nvidia/CodonFM-Encodon-5B-CDWT-v1 --local-dir ./encodon_5b_cdwt` |
 | `model_path="./encodon_5b/CodonFM-Encodon-5B-v1.safetensors"` | `model_path="./encodon_5b_cdwt/CodonFM-Encodon-5B-CDWT-v1.safetensors"` |
+
+
+## 2026-12-02 本轮核验与更新
+
+当前官方推荐随机mask5B用于零样本、表达与somatic任务，CDWT用于物种差异和germline；小尺寸侧重fine-tuning。历史具体结果仍是原实验，不能把推荐文案改写理解为受控新成绩。
