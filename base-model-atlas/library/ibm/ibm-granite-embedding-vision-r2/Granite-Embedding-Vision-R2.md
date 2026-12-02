@@ -4,8 +4,12 @@ type: model-note
 html_tabs: true
 tags: [base-model, model-note, embed]
 created: 2026-12-01
-updated: 2026-12-01
+updated: 2026-12-02
 ---
+
+> [!important] 2026-12-02 当前资料修订
+> 模型卡补充transformers≥5.4.0依赖，不是权重或评测更新。
+
 
 # Granite-Embedding-Vision-R2
 
@@ -136,3 +140,8 @@ MTEB这里是retrieval子任务，非整个MTEB榜单。多向量英语0.509低�
 | Learning rate | 1e-4 | 1e-4 | 5e-5 |
 | Global batch size | 2,048 | 2,048 | 2,048 |
 | DoRA rank / alpha | 32 / 32 | 32 / 32 | 32 / 32 |
+
+
+## 2026-12-02 本轮核验与更新
+
+MultiVectorEncoder仍需sentence-transformers≥6；普通SentenceTransformer会丢多向量head。仅阅读示例，未执行remote code。

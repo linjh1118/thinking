@@ -4,8 +4,12 @@ type: model-note
 html_tabs: true
 tags: [base-model, model-note, doc]
 created: 2026-12-01
-updated: 2026-12-01
+updated: 2026-12-02
 ---
+
+> [!important] 2026-12-02 当前资料修订
+> 12/2官方卡已统一到10基准20,502页：2B 95.8、500M94.0；旧卡16,205页/96.5等只保留为历史快照。2.2B主体、2.48B含独立输出头、2.68B全checkpoint的参数口径已解释，不代表重新发布权重。
+
 
 # Granite-Docling-V2
 
@@ -174,3 +178,64 @@ HF 卡主表是九基准 16,205 页的字符加权 `1−NED`；报告另用十�
 | dots.mocr | 3B | 3.2 |
 | MinerU 2.5 Pro (two passes per page) | 1.2B | 3.1 |
 | Chandra | 5.3B | 1.8 |
+
+
+## 2026-12-02 本轮核验与更新
+
+官方本轮卡片的Explorer快照日期为11/26，新增ParseBench v2的4297页，每系统按全部页汇总，不能解析成DocLang的输出计0。主体2.2B含vision414M、connector55M、language1460M和embedding274M；加独立output head274M约2.48B，再加3个MTP heads208M约2.68B。2.2B是报告的口径，而Hub显示全存储权重；尺寸名称和总checkpoint计数均不单独构成新模型。
+
+当前卡片主分与已读报告的95.8/94.0一致，关闭“卡片/报告主表未统一”这一缺口；博客早期吞吐与MTP、企业Flash吞吐仍是不同系统，不能混配。下列为12/2原卡全部表格；上文原卡表为12/1历史快照，保留用于追溯。
+
+| Prompt | Output |
+| --- | --- |
+| `<doclang>` | The full page: every element with its type, location and content |
+| `<doclang> [<table>]` | Only the tables |
+| `<doclang> [<table>, <formula>]` | Only the tables and formulas |
+| `<doclang> [<ocr>, <layout>]` | Text with location tokens; without `<layout>` the output has content only |
+| `<doclang> [<detailed>]` | The full page plus a generated description of each picture |
+
+
+
+| Part | Parameters |
+| --- | ---: |
+| Vision encoder (SigLIP2, 27 layers) | 414M |
+| Connector to the language model (pixel shuffle, DeepStack) | 55M |
+| Language decoder (Granite 4.0, 24 layers) | 1,460M |
+| Token embeddings (133,800 tokens × 2,048) | 274M |
+| **Model** | **2.2B** |
+| Output head (133,800 × 2,048, not shared with the token embeddings) | 274M |
+| MTP heads (3 layers, 69M each) | 208M |
+| **All weights in the checkpoint** | **2.68B** |
+
+
+
+| Model | Params | OmniDocBench 1.6 | DocLayNet v1 | DocLayNet v2† | Creative Layouts† | MDPBench | ParseBench | ParseBench v2 | olmOCR-Bench | RealDocBench | VAREX | **All (20,502 pages)** |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| **Granite Docling V2 2B** | 2.2B | 95.6 | 98.2 | **95.8** | **97.7** | **92.5** | **96.5** | **92.6** | 98.2 | **91.3** | **97.7** | **95.8** |
+| **Granite Docling V2 500M** | 0.54B | 93.6 | 97.3 | 94.8 | 96.9 | 83.3 | 94.5 | 91.1 | 96.9 | 87.5 | 95.7 | 94.0 |
+| dots.mocr | 3B | 96.0 | **98.6** | 93.8 | 94.9 | 92.4 | 95.6 | 88.3 | **98.3** | 78.8 | 87.8 | 93.5 |
+| MinerU 2.5 Pro | 1.2B | **97.2** | 97.6 | 94.7 | 97.1 | 89.6 | 94.9 | 86.8 | 97.8 | 81.5 | 89.3 | 93.0 |
+| Nemotron 3.5 Parse | 0.6B | 92.1 | 97.0 | 93.2 | 97.0 | 82.1 | 93.8 | 86.6 | 96.5 | 78.0 | 87.8 | 91.6 |
+| Chandra | 5.3B | 91.6 | 97.9 | 93.6 | 91.6 | 67.1 | 88.4 | 83.1 | 97.8 | 77.3 | 77.9 | 88.4 |
+| Unlimited-OCR 2 | 3.3B | 84.8 | 96.5 | 90.5 | 97.4 | 58.9 | 87.4 | 85.5 | 95.4 | 77.2 | 86.9 | 88.2 |
+| LightOnOCR 3 | 4B | 76.3 | 94.0 | 90.9 | 97.3 | 61.0 | 90.8 | 82.0 | 94.5 | 71.4 | 86.3 | 86.3 |
+| LightOnOCR 3 | 0.8B | 66.1 | 93.3 | 88.5 | 97.2 | 50.7 | 91.1 | 80.9 | 96.6 | 79.5 | 84.0 | 84.4 |
+| Granite-Docling 258M | 0.26B | 67.6 | 91.6 | 77.6 | 81.8 | 51.3 | 78.3 | 67.4 | 90.2 | 49.0 | 68.4 | 76.7 |
+
+
+
+| Model | Params | Pages / s |
+| --- | ---: | ---: |
+| **Granite Docling V2 2B** + MTP (3 draft tokens) | 2.2B | 10.1 |
+| **Granite Docling V2 2B** | 2.2B | 6.8 |
+| Granite Docling V2 500M (density router) + MTP (3 draft tokens) | 0.54B | 18.5 |
+| Granite Docling V2 500M (density router) | 0.54B | 14.2 |
+| Nemotron 3.5 Parse + DFlash2 (16 draft tokens) | 0.6B | 20.4 |
+| Granite-Docling 258M | 0.26B | 12.9 |
+| LightOnOCR 3 | 0.8B | 9.8 |
+| Unlimited-OCR 2 | 3.3B | 6.1 |
+| LightOnOCR 3 | 4B | 4.3 |
+| dots.mocr | 3B | 3.2 |
+| MinerU 2.5 Pro (two passes per page) | 1.2B | 3.1 |
+| Chandra | 5.3B | 1.8 |
+
