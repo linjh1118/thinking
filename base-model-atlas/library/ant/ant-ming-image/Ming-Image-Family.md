@@ -133,3 +133,9 @@ Ling UI Design、Image-to-Editable-PPT是另外的Agent工作流。RGBA图层仍
 - 关联：[[NVIDIA_Nemotron/Variants/261124_Nemotron_Labs_Image/Nemotron-Labs-Image]]；[[NVIDIA_Nemotron/Variants/261124_Nemotron_Labs_VisionCode/Nemotron-Labs-VisionCode]]；[[Alibaba_Qwen/Variants/260920_Qwen_Image_2_1/Qwen-Image-2.1]]。
 
 > 📊 中文 Poster：[[ming_image_poster_zh.html]]
+
+
+## 2026-12-03 Layer0.2同族补充
+
+> [!tldr]
+> Layer0.2现有角色部件与bbox指导分解，详见 [[Ming-Image-Layer-0.2]]；原Design榜单不作为Layer性能，实际首次公开日待核。公众号验证挑战未绕过。
