@@ -15,6 +15,10 @@ tags: [base-model, specialist]
 > [!warning] 日期、版本与验证缺口
 > 方法报告 arXiv:2609.39972 是较早研究，本轮观察到公开的 Ling3 Tiny/Flash 和 Qwen3.8-27B 服务草稿家族。当前 checkpoint 的实际首次公开日尚未确认，**2026-12 为归档月份，不计精确首发事件**。本轮读模型卡、GitHub README/安装指南、benchmark JSON、报告方法与核心实验/结论；未声称逐行读完全部附录，没有下载权重或执行官方代码。
 
+
+> [!warning] 2026-12-03 官方来源变更
+> 当前HF卡已撤下raw-step12314、8×L20X配置及eval JSON/runtime链接；原benchmark_results_tp8.json本轮返回404。下文硬件、+27.7%及JSON分析是12/2已归档历史材料，不代表当前卡仍背书、也不代表当前runtime已验收。旧文件不删除，当前原卡另存src/updates/20261203；实际首发、准确率、严格AR等价与重跑继续待核。
+
 ## 家族与部署依赖
 
 > [!tldr] 本节要点

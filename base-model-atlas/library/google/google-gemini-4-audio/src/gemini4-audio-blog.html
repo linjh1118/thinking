@@ -1,0 +1,355 @@
+<!doctype html><html lang="zh-CN" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>官方网页响应 · 静态阅读</title><style>body{max-width:1000px;margin:40px auto;padding:0 24px;background:#0c111c;color:#dfe9fa;font:16px/1.8 sans-serif}a{color:#93caff}pre{white-space:pre-wrap;word-break:break-word}</style><style id="atlas-theme-style">
+html{color-scheme:dark}
+#atlas-theme-toggle{position:fixed;top:14px;right:18px;z-index:10000;display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:9px 14px;border:1px solid #53617b;border-radius:999px;background:#182234;color:#f1f5ff;box-shadow:0 4px 18px #0003;font:600 13px/1.2 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;cursor:pointer}
+#atlas-theme-toggle:hover{border-color:#a2b8ee}
+#atlas-theme-toggle:focus-visible{outline:3px solid #79b7ff;outline-offset:3px}
+.topbar,.crumb{padding-right:136px}
+html[data-theme="light"]{color-scheme:light;--bg:#f5f7fb;--panel:#ffffff;--panel2:#edf1f8;--line:#cbd5e1;--text:#172338;--muted:#4b5d75;--accent:#6243b5}
+html[data-theme="light"] body{background:radial-gradient(circle at 55% -10%,#dce5ff88,transparent 34%),#f5f7fb;color:#172338}
+html[data-theme="light"] #atlas-theme-toggle{background:#fff;color:#172338;border-color:#8090aa}
+html[data-theme="light"] :is(.rail,.stat,.doc,.card2,.datecard,.box,.recent-releases,.branch,.repo,.next,.control,.panel,.panel-head,.toolbar){background:#fff;color:#172338;border-color:#cbd5e1}
+html[data-theme="light"] .controls{background:#f5f7fbf2}
+html[data-theme="light"] :is(.search,.chip,.button,.ghost,.variant,select){background:#edf1f8;color:#253b5a;border-color:#bdc9da}
+html[data-theme="light"] :is(.chip.active,.button.primary){background:#304b8b;color:#fff;border-color:#304b8b}
+html[data-theme="light"] :is(.brand,.hero p,.lead,.lead2,.footnote,.team p,.meta,.stat span,.leaf time,.leaf .status,.branch-pack>summary,.lane-title,.empty,.legend,.recent-note,.recent-head p,.recent-releases details,.recent-scroll small,.rail nav a,.back,.crumb a,blockquote){color:#4b5d75}
+html[data-theme="light"] :is(.kicker,.vault,.callout-title,.recent-head h2){color:#315aa3}
+html[data-theme="light"] :is(.note a,.recent-scroll a,.recent-links a,.box a,.open){color:#2455ad}
+html[data-theme="light"] .wikilink{color:#6741a5!important}
+html[data-theme="light"] .recent-links .recent-note{color:#136344}
+html[data-theme="light"] :is(th,.recent-scroll th){background:#e5ecf6;color:#2a4162}
+html[data-theme="light"] :is(th,td,.recent-scroll th,.recent-scroll td,.branch-pack,.branch-lane){border-color:#cbd5e1}
+html[data-theme="light"] pre{background:#e9eef6;color:#25334a;border-color:#bdc9da}
+html[data-theme="light"] :is(.note p code,.note li code,code){background:#e9eef6;color:#25334a}
+html[data-theme="light"] .code-lang{color:#53657e}
+html[data-theme="light"] .callout{background:#ede7fa}
+html[data-theme="light"] .callout.tldr{background:#e1edfc}
+html[data-theme="light"] .callout.insight{background:#dcf3ee}
+html[data-theme="light"] .badge{background:#e0e9f8;color:#304b76}
+html[data-theme="light"] .leaf:before{border-color:#fff}
+html[data-theme="light"] :is(.branch-name,.team h2,.leaf:hover b){color:color-mix(in srgb,var(--team),#172338 58%)}
+html[data-theme="light"] .branch-scroll .leaf b{color:#172338}
+/* Survey tree originally used a paper palette; use a true dark first view. */
+html[data-theme="dark"] body:has(.forest){background:#0f1117;color:#e8edf6;background-image:none}
+html[data-theme="dark"] .forest :is(.team-box,.trunk a,.twig a){background:#171d28;color:#e8edf6;border-color:#3c485e}
+html[data-theme="dark"] .forest :is(.trunk,.twig){border-color:#3c485e}
+html[data-theme="dark"] body:has(.forest) .nav a{background:#171d28;color:#aec8ff;border-color:#4a5870}
+html[data-theme="light"] :is(.team-box,.grid>article,.trunk a,.twig a,.audit-main a,.audit-branch a){background:#fff;color:#253b5a;border-color:#bdc9da}
+html[data-theme="light"] :is(.lead,.lead2,.sub,.recent-releases p,.recent-status,.recent-heading>span,.lane-title,.branch-label){color:#4b5d75!important}
+html[data-theme="light"] :is(.card,.doc-card){background:#fff;color:#172338;border-color:#cbd5e1}
+html[data-theme="light"] :is(.card p,.doc-card p,.card h2,.doc-card h2){color:#253b5a}
+/* Preserve the original AgentScaler dimensions/type; only alternate colors. */
+html[data-theme="light"] .poster{background:#faf8f4;color:#30251e}
+html[data-theme="light"] .poster :is(.bottom-strip,.fig-cap){background:#f0e9df}
+html[data-theme="light"] .poster :is(p.body,.gap-box p,.stage-item p,.trick-box p,.bstrip p,.rtable td,.ood-table td,.abl-card .adesc){color:#463c34}
+html[data-theme="light"] .poster :is(.sec-head h2,.gap-box .title,.stitle,.flabel,.trick-title,.hl,.rtable td.left,.ood-table td.left,.abl-card .aname){color:#785011}
+html[data-theme="light"] .poster :is(.rtable .ours td,.ood-table .ours td,.rtable .cat td){background:#fff0cb;color:#624209}
+html[data-theme="light"] .poster :is(.rtable th,.ood-table th){background:#eadac2;color:#543a17}
+html[data-theme="light"] .poster :is(.abl-card,.formula-box){background:#f4ede3;border-color:#d8c5aa}
+html[data-theme="light"] .poster :is(.fig-cap,.bhead){color:#65584c}
+html[data-theme="light"] .poster :is(.hl,.stitle,.trick-title,.flabel){color:#785011!important}
+html[data-theme="light"] .quality-warning .callout-title{color:#805000!important}
+html[data-theme="light"] .poster :is(.backlinks a,.adelta){color:#9b5108}
+html[data-theme="light"] .poster .score-box .sub{color:#e7d9c8}
+html[data-theme="light"] .poster .score-box .num{color:#fbbf24}
+html[data-theme="light"] mjx-container,html[data-theme="light"] mjx-container *{color:#3d3026!important}
+html[data-theme="light"] mjx-container svg,html[data-theme="light"] mjx-container svg *{fill:#3d3026!important}
+@media(max-width:700px){#atlas-theme-toggle{top:10px;right:10px}.topbar{padding-top:42px;padding-right:0}.crumb{padding-top:42px;padding-right:0}}
+</style></head><body><h1>官方网页响应 · 静态阅读</h1><p>若这里只显示站点导航，原始响应为动态壳；完整正文请打开官方网页，不能视为已离线归档。</p><p><a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-live-gemini-4-live-translate/">打开官方原文 ↗</a> · <a href="gemini4-audio-blog.html.raw.txt">原始HTML响应源码（不运行脚本）</a></p><pre>Gemini 4 Live &amp; Gemini 4 Live Translate: Real-time AI Skip to main content 
+Introducing Gemini 4 Live and Gemini 4 Live Translate 
+Innovation &amp; AI 
+Products &amp; platforms 
+Company news 
+Feed Newsletter Back 
+Innovation &amp; AI See all in Innovation &amp; AI 
+Models &amp; Research 
+Google DeepMind 
+Google Research 
+Google Labs 
+Gemini models 
+Quantum computing 
+See all 
+Products 
+Developer tools 
+Gemini app 
+Gemini Notebook 
+See all 
+Infrastructure &amp; cloud 
+Global network 
+Google Cloud 
+See all 
+Technology 
+Safety &amp; Security 
+Health 
+See all 
+Learn more: 
+Google DeepMind blog 
+Google Research blog 
+Google Developers blog 
+Google Cloud blog Back 
+Products &amp; platforms See all in Products &amp; platforms 
+Products 
+Search 
+Maps 
+Chrome 
+Google Health 
+Google Workspace 
+Learning &amp; Education 
+Shopping 
+See all 
+Platforms 
+Android 
+Google Play 
+Wear OS 
+See all 
+Devices 
+Pixel 
+Google Nest 
+Fitbit 
+Chromebook 
+Googlebook 
+See all 
+Learn more: 
+Google Ads &amp; Commerce blog 
+Waze blog Back 
+Company news See all in Company news 
+Outreach &amp; initiatives 
+Creating opportunity 
+Safety &amp; security 
+Google.org 
+Public policy 
+Sustainability 
+Health 
+See all 
+Leadership 
+Sundar Pichai, CEO 
+More authors 
+See all 
+Inside Google 
+Around the globe 
+Life at Google 
+See all 
+Learn more: 
+Google Security blog 
+Innovation &amp; AI 
+Innovation &amp; AI See all in Innovation &amp; AI 
+
+Models &amp; Research 
+Google DeepMind 
+Google Research 
+Google Labs 
+Gemini models 
+Quantum computing 
+See all 
+
+Products 
+Developer tools 
+Gemini app 
+Gemini Notebook 
+See all 
+
+Infrastructure &amp; cloud 
+Global network 
+Google Cloud 
+See all 
+
+Technology 
+Safety &amp; Security 
+Health 
+See all 
+Learn more: Google DeepMind blog Google Research blog Google Developers blog Google Cloud blog 
+Products &amp; platforms 
+Products &amp; platforms See all in Products &amp; platforms 
+
+Products 
+Search 
+Maps 
+Chrome 
+Google Health 
+Google Workspace 
+Learning &amp; Education 
+Shopping 
+See all 
+
+Platforms 
+Android 
+Google Play 
+Wear OS 
+See all 
+
+Devices 
+Pixel 
+Google Nest 
+Fitbit 
+Chromebook 
+Googlebook 
+See all 
+Learn more: Google Ads &amp; Commerce blog Waze blog 
+Company news 
+Company news See all in Company news 
+
+Outreach &amp; initiatives 
+Creating opportunity 
+Safety &amp; security 
+Google.org 
+Public policy 
+Sustainability 
+Health 
+See all 
+
+Leadership 
+Sundar Pichai, CEO 
+More authors 
+See all 
+
+Inside Google 
+Around the globe 
+Life at Google 
+See all 
+Learn more: Google Security blog 
+Feed Introducing Gemini 4 Live and Gemini 4 Live Translate Share x.com Facebook LinkedIn Mail Copy link [] Preferences 
+Global (English) Africa (English) Australia (English) Brasil (Português) Canada (English) Canada (Français) Česko (Čeština) Deutschland (Deutsch) España (Español) France (Français) Greece (Ελληνικά) India (English) Indonesia (Bahasa Indonesia) Ireland (English) Italia (Italiano) 日本 (日本語) 대한민국 (한국어) Latinoamérica (Español) Malaysia (English) الشرق الأوسط وشمال أفريقيا (اللغة العربية) MENA (English) Nederlands (Nederland) New Zealand (English) Polska (Polski) Portugal (Português) România (Română) Sverige (Svenska) ประเทศไทย (ไทย) Türkiye (Türkçe) 台灣 (中文) 
+Dark mode Links 
+Images 
+RSS feed 
+x.com 
+Facebook 
+LinkedIn 
+Mail 
+Copy link Newsletter Breadcrumb 
+Home 
+Innovation &amp; AI 
+Models &amp; research 
+Gemini Models 
+Introducing Gemini 4 Live and Gemini 4 Live Translate 
+Dec 02, 2026 | 
+x.com 
+Facebook 
+LinkedIn 
+Mail 
+Copy link 
+Gemini 4 Live and Gemini 4 Live Translate deliver faster, higher-quality, real-time audio experiences with proactive video and live translation across 70+ languages and over 2,000 expressive voices. 
+Bo Li 
+Principal Research Scientist 
+Evan Crew 
+Member of Technical Staff, On behalf of the Gemini Audio Team Share 
+x.com 
+Facebook 
+LinkedIn 
+Mail 
+Copy link 
+Your browser does not support the audio element. Listen to article [[duration]] minutes This content is generated by Google AI. Generative AI is experimental Voice Speed Voice Speed 0.75X 1X 1.5X 2X Read AI-generated summary 
+We’re introducing Gemini 4 Live and Gemini 4 Live Translate to provide faster, more natural real-time voice interactions and speech translation. These models reduce latency and improve reasoning, helping you communicate and complete tasks more effectively across languages and devices. You can try these updates today in the Gemini app, Google Translate, and Google AI Studio, or look for them in our upcoming intelligent eyewear launching on December 10. Summaries were generated by Google AI. Generative AI is experimental. 
+We&#x27;re introducing Gemini 4 Live and Gemini 4 Live Translate to provide faster, more natural voice interactions. 
+Gemini 4 Live cuts audio latency by over 3x and offers adjustable thinking levels for complex tasks. 
+Gemini 4 Live Translate reduces wait times for live speech translation across more than 70 languages. 
+Developers can access over 2,000 preset voices, custom voice replication, and proactive video in Google AI Studio. 
+These models are rolling out to the Gemini app, Search, Google Translate, Google Meet, and intelligent eyewear. Summaries were generated by Google AI. Generative AI is experimental. 
+We’re introducing Gemini 4 Live and Gemini 4 Live Translate to make your voice conversations and language translations faster and more natural. These models significantly reduce wait times, allowing you to chat or translate speech in over 70 languages with better accuracy and rhythm. You’ll find these updates in the Gemini app, Google Translate, Google Meet, and our new intelligent eyewear, helping you communicate, learn, and work more effectively in your daily life. Summaries were generated by Google AI. Generative AI is experimental. Explore other styles: 
+General summary 
+Bullet points 
+Basic explainer 
+Today we&#x27;re announcing Gemini 4 Live and Gemini 4 Live Translate. Building on the capabilities of Gemini 3.8 Live and Gemini 3.5 Live Translate , these new models deliver even faster and more natural real-time interactions. 
+This generation cuts latency sharply, making real-time conversations and live speech translation feel more immediate. We’ve also added more than 2,000 preset voices for developers in Google AI Studio and the Gemini Live API. Each model is tailored to a different real-time need: 
+Gemini 4 Live: Cuts time to first audio by over 3x compared to Gemini 3.8 Live, with an optional high thinking level that improves multi-step reasoning for more reliable task completion. It also adds custom voice replication and proactive video for developers, and real-time visual responses. 
+Gemini 4 Live Translate: Cuts initial live translation start time nearly in half across more than 70 languages, with higher overall translation accuracy, and automatic echo reduction for clearer playback on speakers and wearables. 
+Both models are rolling out in Google AI Studio and the Gemini Live API . They are coming soon to Gemini for business and our newly announced intelligent eyewear with Gemini built-in . Gemini 4 Live is already available in Antigravity and the Gemini app, and is rolling out in Search. Gemini 4 Live Translate is rolling out in Google Translate and Google Meet. 
+Faster, higher-quality conversations 
+Voice agents usually force a tradeoff. Fast models struggle with complex requests, while smarter models leave callers waiting in awkward silence — or listening to repetitive fillers — while they look up an order, check a policy, or coordinate a booking. 
+Gemini 4 Live bridges this gap by pairing speed with strong reasoning and task competition. It is more than 3x faster than Gemini 3.8 Live, cutting initial latency down to 0.39 seconds (from over a second in our previous generation). Plus, developers can also now adjust their thinking levels to match the situation, keeping responses faster for simple turns and turning up thinking levels for harder tasks. When a request requires multi-step tool calls behind the scenes, the model acknowledges the user right away and keeps the conversation moving more naturally while completing the work in parallel. At high thinking, Gemini 4 Live sits on the Pareto frontier of speed and reasoning quality. It reaches a 79.6% Tau Voice v2 score (up from 65.1% on Gemini 3.8 Live), so agents can finish complex tasks reliably without slowing down the conversation. 
+Smoother translation, at the pace of live conversation 
+Gemini 4 Live Translate brings accurate, live speech translation even closer to the rhythm of everyday conversation. Building on our previous model , Gemini 4 Live Translate cuts initial translation latency nearly in half. By reducing wait times from over three seconds to under two seconds, it allows listeners to easily stay in step with the speaker. 
+Great live translation is more than just about speed, it&#x27;s about balancing three things at once: getting the words right, sounding natural, and keeping pace as someone speaks. Achieving this in real time is a difficult technical challenge that usually forces a tradeoff between speed and quality. To see how leading streaming models handle these tradeoffs, we ran automated benchmarks across 1,500 speech segments spanning 12 language pairs from FLORAS , ACL 60/60 , and MCIF . 
+Across these benchmarks, Gemini 4 Live Translate sits on the pareto frontier of translation quality and latency among evaluated models - with the fastest start time, natural voice quality, the highest speaker similarity, and consistent voice output. 
+How to read the metrics: S2S AutoMQM scores translation accuracy and fluency. For voice quality, UTMOSv2 measures naturalness, WavLM Similarity measures how closely the output matches the original speaker&#x27;s voice, and WavLM Consistency checks for mid-session voice drift. For latency, Start Offset is the initial wait before translation begins, and S2S YAAL is the ongoing word-level lag behind the speaker. 
+Gemini 4 Live Translate starts fastest among evaluated models while delivering near-top translation quality. 
+Gemini 4 Live Translate balances high translation quality with low mid-session lag. 
+Gemini 4 Live Translate improves overall translation accuracy, including on pairs with significantly different sentence structures like English and Hindi, where differences in word order can make translation tricky. 
+Hear how Gemini 4 Live Translate translates everyday English into Hindi in the Google Translate app. 
+Live translation is also more reliable when you&#x27;re listening out loud or having a face-to-face conversation. Improved echo handling helps keep the model from picking up and re-translating its own speaker audio, making hands-free use smoother on phones and our recently announced intelligent eyewear . 
+Richer voice libraries with more than 2,000 expressive voices 
+For developers in Google AI Studio and the Gemini Live API, we&#x27;re bringing more than 2,000 production-ready voices to both Gemini 4 Live and Gemini 4 Live Translate. Developers can browse and select a preset voice in AI Studio — or specify one directly in the API — to fit the style and tone of their product 
+For teams building with Gemini 4 Live who have a signature brand voice, custom voice replication is also available to Tier 3 projects in the Gemini API, backed by verbal consent verification and safety guardrails. 
+Browse and audition over 2,000 expressive voices in Google AI Studio. 
+In the Gemini app, Gemini 4 Live also brings new voices with local accents from the U.S., U.K., India, Indonesia, South Korea, and Brazil. Users can switch voices directly in the Gemini voice picker to converse in a voice that sounds closer to home. 
+Try out new voices in the Gemini app and pick the voice that speaks to you. 
+Smarter voice agents that see the world and speak up when it changes 
+Natural conversation extends to vision. With proactive video, Gemini 4 Live can analyze a live camera or screen feed and speak up when the scene changes. Available via a toggle in Google AI Studio and in preview in the Gemini Live API, it lets developers build real-time assistants that can step in at the right moment without waiting to be asked. 
+This is critical for Aira , whose Aira Explorer app connects people who are blind or have low vision with trained human visual interpreters over live video. Aira is testing a proactive video prototype with trusted testers alongside its human team. It follows a live camera feed and calls out new details as they enter the frame without requiring re-prompts. 
+Aira&#x27;s proactive video prototype describes surroundings, spots a dropped cloth, and identifies clothing as each enters the frame. 
+With proactive video in Google AI Studio, the agent stays quiet while you work and speaks up when visual guidance helps. 
+When proactive video is enabled, Gemini 4 Live achieves industry-leading performance on public benchmarks designed to evaluate when to speak without unnecessary interruptions. OmniInteract tests the model&#x27;s ability to use Q&amp;A-style interactions about incoming streaming video. While ProactiveVideoQA tests instruction-following-based moment retrieval. On both benchmarks, Gemini 4 Live leads among reported scores of streaming-capable systems. 
+This benchmark measures video proactivity during user-agent dialog. We evaluate this on the production API following the paper’s protocol and official scoring pipeline. Competitor scores are taken as reported in the original OmniInteract paper. 
+This benchmark measures proactive video understanding across a variety of domains. We evaluate on the WEB and EGO subsets, which represent 82.7% of turns in the full dataset; other subsets are omitted due to their compliance restrictions. Similar to other reported methodologies, we synthesize audio for the text prompts to simulate audio-visual streaming input and run against the production API. Competitor scores are as reported in their respective blog posts. 
+Bring live audio across Google 
+In Search Live , Gemini 4 Live brings multimodal output to voice conversations. Rolling out globally over the coming weeks, this update will provide glanceable visual responses generated in real time alongside the audio response. The on-screen text and visuals are tailored based on the user’s question so they can quickly reference helpful information, like product comparisons, local results, or step-by-step instructions, while continuing their back-and-forth conversation and exploring helpful links to the web. 
+Ask questions out loud with Search Live and get a real-time audio response paired with visual responses on screen. 
+In Antigravity , Gemini 4 Live powers native voice mode across the desktop app and CLI. This allows developers to brainstorm ideas, kick off multi-file tasks, and debug issues entirely hands free. Because conversation stays responsive while agents work in the background, you can hear live progress updates, interrupt mid-task to steer, and verbally approve routine steps. High-impact actions, meanwhile, still require a click. Developers can also add the same real-time voice layer to their own agents with the Gemini Live API. 
+Gemini 4 Live and Gemini 4 Live Translate also come together on our new intelligent eyewear with Gemini built-in , launching December 10. Gemini 4 Live enables on-demand camera-and-voice assistance when you ask about the world around you, like checking your calendar against an event poster or adding an item to your grocery list. Gemini 4 Live Translate brings fast, high-quality translations to the eyewear. Whether you&#x27;re listening to a vendor at a market in Seoul or following a local tour guide in another language, you can hear what&#x27;s being said translated in real time, hands-free. 
+Hands-free camera and voice assistance using Gemini 4 Live on intelligent eyewear. 
+Real-time face-to-face speech translation on intelligent eyewear powered by Gemini 4 Live Translate. 
+Gemini 4 Live Translate is also upgrading live speech translation across Google Translate and Google Meet. In the Google Translate app on Android and iOS worldwide, listeners can pair any headphones to hear live speech translated across more than 70 languages in nearly half the time — with more natural, everyday phrasing. In Google Meet, eligible Google AI subscribers and eligible Workspace customers get lower-latency, more accurate speech translation directly inside multilingual calls, helping global teams collaborate without losing the flow of conversation. 
+Building with Gemini 4 Live and Live Translate: early results from partners and developers 
+Through the Gemini Live API and Gemini for business, real-time voice and telephony platforms — including LiveKit, Agora, and Stream — make it straightforward to connect low-latency voice agents and live speech translation to existing phone lines, web apps, and live video streams. 
+See what developers are saying about building with Gemini 4 Live and Gemini 4 Live Translate. 
+Safer building at scale 
+Every audio stream from Gemini 4 Live and Gemini 4 Live Translate carries an imperceptible SynthID watermark so AI-generated speech stays detectable. For more details on evaluations, custom voice safeguards, and safety testing, review the model card . 
+Start using our latest Gemini Audio models 
+Gemini 4 Live is rolling out starting today: 
+For everyone: In Gemini Live in the Gemini app, Search Live, and intelligent eyewear (available for pre-order now, on shelves on December 10). 
+For developers: In preview in Antigravity , Google AI Studio , and the Gemini Live API . Custom voice replication is available to Tier 3 projects in the Gemini API. 
+For enterprises : Coming soon in Gemini for business via API. 
+Gemini 4 Live Translate is rolling out starting today: 
+For everyone: Globally in the Google Translate app on Android and iOS (works with any headphones), on intelligent eyewear (launching initially in the U.S. and Korea), and in Google Meet speech translation for eligible Google AI subscribers. 
+For developers: Via the Gemini Live API and in Google AI Studio . 
+For enterprises: Coming soon in Gemini for business via API, and in Google Meet speech translation for eligible Workspace subscribers. 
+Get the latest news from Google in your inbox 
+Sign up for our newsletters with product updates, event information, special offers, and more. 
+Done. Just one step more. 
+Check your inbox to confirm your subscription. 
+You can also subscribe with a different email address . 
+Your information will be used in accordance with Google&#x27;s privacy policy. You may opt out at any time. Posted in: 
+Gemini models 
+Developer tools 
+Translate 
+Search 
+Related stories Gemini models 
+See what 14 builders are making with Gemini 4 models By
+          
+            
+            Lindsay Schneider Android 
+4 new updates in the Android 17 December release By
+          
+            
+            Bjørn Kilburn Search 
+Build your audience and measure performance with new Search updates By
+          
+            
+            Mrinalini Loew Shopping 
+What this year’s Black Friday trends say about how people shop By
+          
+            
+            Courtney Rose Developer tools 
+How agents are reshaping software engineering By
+          
+            
+            News from Google Team Search 
+We&#x27;re rolling out a new model training control for Search Services History. 
+Privacy 
+Terms 
+Help 
+More of Google Google Products About the Blog 
+Global (English) Africa (English) Australia (English) Brasil (Português) Canada (English) Canada (Français) Česko (Čeština) Deutschland (Deutsch) España (Español) France (Français) Greece (Ελληνικά) India (English) Indonesia (Bahasa Indonesia) Ireland (English) Italia (Italiano) 日本 (日本語) 대한민국 (한국어) Latinoamérica (Español) Malaysia (English) الشرق الأوسط وشمال أفريقيا (اللغة العربية) MENA (English) Nederlands (Nederland) New Zealand (English) Polska (Polski) Portugal (Português) România (Română) Sverige (Svenska) ประเทศไทย (ไทย) Türkiye (Türkçe) 台灣 (中文)</pre><button id="atlas-theme-toggle" type="button" aria-label="切换为浅色主题" aria-pressed="false">☀️ 浅色</button>
+<script id="atlas-theme-script">
+(()=>{
+  const root=document.documentElement;
+  const button=document.getElementById('atlas-theme-toggle');
+  button.addEventListener('click',()=>{
+    const light=root.dataset.theme!=='light';
+    root.dataset.theme=light?'light':'dark';
+    button.textContent=light?'🌙 深色':'☀️ 浅色';
+    button.setAttribute('aria-pressed',String(light));
+    button.setAttribute('aria-label',light?'切换为深色主题':'切换为浅色主题');
+    window.dispatchEvent(new Event('atlas-theme-change'));
+  });
+})();
+</script></body></html>

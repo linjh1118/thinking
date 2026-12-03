@@ -10,7 +10,7 @@ topic: "13_base_model"
 status: reading
 html_tabs: true
 created: 2026-11-03
-updated: 2026-11-03
+updated: 2026-12-03
 ---
 
 # GenFirst：先让潜空间容易生成，再恢复重建细节
@@ -33,7 +33,7 @@ updated: 2026-11-03
 | 论文 v1 提交 | 2026-08-29 15:39:14 UTC，即北京时间 23:39:14 | 作为方法/论文首次公开日期；保留 arXiv submission history |
 | HF 仓库 createdAt | 2026-10-29 03:26:09 UTC | 仅仓库元数据，不能证明当时已公开 |
 | 本轮公开观测 | 2026-11-03，公开且非 gated，列出模型与 VAE 文件 | 作为发现时间，权重首发日期仍待核 |
-| 当前发布范围 | EiT 扩散 / flow-matching 实现、VAE 与配套 latent statistics | EAR 连续自回归实现没有在当前仓库公开 |
+| 当前发布范围 | EiT 扩散 / flow-matching 实现、VAE 与配套 latent statistics | 12/2已公开EAR实现、checkpoint与VAE，详见同族补充笔记 |
 | Atlas 组织 | Seed → 图像生成 / 潜空间研究支线，一族管理 | 不把参数精度、训练轮数、A/B 或各 VAE 拆成新正代 |
 
 该工作不是 Seed2.x 通用大模型的参数升级。它研究的是图像或文本如何被编码成适合生成的连续表示，以及生成先验怎样反过来塑造这个表示。作者项目页明确给出中科大与 ByteDance Seed 的归属。[S1–S3]
@@ -61,7 +61,7 @@ $$
 
 | 阶段 / 分支 | 可训练模块 | 公开的关键配置 | 应避免的误读 |
 |---|---|---|---|
-| EAR 生成优先 | VAE + 连续 AR prior | 500 epochs；prior / entropy 都为 1 | 论文分支，当前代码包未包含 EAR |
+| EAR 生成优先 | VAE + 连续 AR prior | 500 epochs；prior / entropy 都为 1 | 论文分支，12/2已开放；见GenFirst-EAR补充 |
 | EAR 重建精修 | 同上 | 140 epochs；二者都降至 0.25 | 熵没有完全关掉 |
 | EiT 生成优先 | VAE + SiT | 80 epochs；二者为 0.1 | 保留重建与熵，不是只训练先验 |
 | EiT 重建精修 | 同上 | 40 epochs；二者为 0.01 | 相对增加重建影响 |
@@ -184,3 +184,9 @@ I2T 使用 COCO Karpathy test split 与 pycocoevalcap。论文明确统一图文
 - [[genfirst_poster_zh.html|中文研究 Poster]]
 
 > 📊 相关可视化: [[genfirst_poster_zh.html|GenFirst 中文 Poster]]
+
+
+## 2026-12-03 开放阶段更正
+
+> [!tldr]
+> 12/2官方提交新增EAR-L与VAE；旧笔记中的“EAR未公开”仅为11/3历史状态。当前两阶段lambda1→.25、直接评价联合prior、50K CFG分数与许可详见 [[GenFirst-EAR]]。家族首发仍8/29。

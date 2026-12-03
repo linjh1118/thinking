@@ -1,0 +1,125 @@
+<!doctype html><html lang="zh-CN" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Yuanbao-Reranker v1.5 — 0.4B · BrainHao</title><style>
+:root{--bg:#0b0d12;--panel:#11151d;--line:#283244;--text:#e8edf6;--muted:#8d99ad;--accent:#a78bfa}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(circle at 70% -15%,#4338ca2b,transparent 34%),var(--bg);color:var(--text);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}.app{max-width:1320px;margin:auto;display:grid;grid-template-columns:290px minmax(0,820px);gap:56px;padding:42px 28px 100px}.rail{position:sticky;top:24px;align-self:start;max-height:calc(100vh - 48px);overflow:auto;padding:24px;border:1px solid var(--line);border-radius:20px;background:#11151dcc}.back,.rail nav a{display:block;color:#aeb9ca;text-decoration:none}.vault{font-size:10px;letter-spacing:.18em;color:#8ab4ff;margin:34px 0 12px}.rail h2{font-size:20px;line-height:1.3;margin:0 0 12px}.meta{font-size:11px;line-height:1.7;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:16px}.rail nav a{font-size:12px;padding:6px 0}.rail nav .toc-l3{padding-left:12px;color:#748096}.note{min-width:0;font-family:ui-serif,"Source Han Serif SC","Noto Serif CJK SC",Georgia,serif;font-size:17px;line-height:1.86}.note h1,.note h2,.note h3,.note h4{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:-.025em;scroll-margin-top:24px}.note h1{font-size:clamp(42px,7vw,72px);line-height:1.05;margin:16px 0 42px}.note h2{font-size:30px;margin:58px 0 18px;padding-bottom:10px;border-bottom:1px solid var(--line)}.note h3{font-size:22px;margin:38px 0 12px}.note p{margin:16px 0}.note a{color:#9db7ff;text-decoration:none;border-bottom:1px solid #9db7ff55}.wikilink{font-family:Inter,sans-serif;color:#b9a4ff!important}.unresolved{opacity:.72}.callout{margin:24px 0;padding:18px 20px;border-left:4px solid var(--accent);border-radius:0 14px 14px 0;background:#a78bfa12;font-family:Inter,sans-serif;font-size:15px}.callout-title{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#c4b5fd;margin-bottom:8px}.callout.insight{--accent:#2dd4bf;background:#2dd4bf12}.callout.tldr{--accent:#60a5fa;background:#60a5fa12}blockquote{margin:20px 0;padding:8px 20px;color:#b9c2d1;border-left:2px solid #475569}pre{position:relative;background:#0a0d13;border:1px solid #252e3e;border-radius:14px;padding:38px 18px 18px;overflow:auto;font-size:13px;line-height:1.65}.code-lang{position:absolute;top:10px;right:14px;color:#68758a;font-family:Inter,sans-serif;font-size:10px;text-transform:uppercase}.note code{font-family:"SFMono-Regular",Consolas,monospace}.note p code,.note li code{background:#202737;padding:2px 6px;border-radius:5px;font-size:.84em}.note img{max-width:100%;height:auto;border-radius:14px;border:1px solid var(--line)}.table-wrap{overflow:auto;margin:24px 0;border:1px solid var(--line);border-radius:14px}table{border-collapse:collapse;width:100%;font-family:Inter,sans-serif;font-size:13px}th,td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{background:#171d28;color:#cdd6e5}tr:last-child td{border-bottom:0}li{margin:7px 0}@media(max-width:900px){.app{grid-template-columns:1fr;padding:20px;gap:28px}.rail{position:relative;top:0;max-height:none}.rail nav{display:none}.note{font-size:16px}}
+</style><style id="atlas-theme-style">
+html{color-scheme:dark}
+#atlas-theme-toggle{position:fixed;top:14px;right:18px;z-index:10000;display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:9px 14px;border:1px solid #53617b;border-radius:999px;background:#182234;color:#f1f5ff;box-shadow:0 4px 18px #0003;font:600 13px/1.2 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;cursor:pointer}
+#atlas-theme-toggle:hover{border-color:#a2b8ee}
+#atlas-theme-toggle:focus-visible{outline:3px solid #79b7ff;outline-offset:3px}
+.topbar,.crumb{padding-right:136px}
+html[data-theme="light"]{color-scheme:light;--bg:#f5f7fb;--panel:#ffffff;--panel2:#edf1f8;--line:#cbd5e1;--text:#172338;--muted:#4b5d75;--accent:#6243b5}
+html[data-theme="light"] body{background:radial-gradient(circle at 55% -10%,#dce5ff88,transparent 34%),#f5f7fb;color:#172338}
+html[data-theme="light"] #atlas-theme-toggle{background:#fff;color:#172338;border-color:#8090aa}
+html[data-theme="light"] :is(.rail,.stat,.doc,.card2,.datecard,.box,.recent-releases,.branch,.repo,.next,.control,.panel,.panel-head,.toolbar){background:#fff;color:#172338;border-color:#cbd5e1}
+html[data-theme="light"] .controls{background:#f5f7fbf2}
+html[data-theme="light"] :is(.search,.chip,.button,.ghost,.variant,select){background:#edf1f8;color:#253b5a;border-color:#bdc9da}
+html[data-theme="light"] :is(.chip.active,.button.primary){background:#304b8b;color:#fff;border-color:#304b8b}
+html[data-theme="light"] :is(.brand,.hero p,.lead,.lead2,.footnote,.team p,.meta,.stat span,.leaf time,.leaf .status,.branch-pack>summary,.lane-title,.empty,.legend,.recent-note,.recent-head p,.recent-releases details,.recent-scroll small,.rail nav a,.back,.crumb a,blockquote){color:#4b5d75}
+html[data-theme="light"] :is(.kicker,.vault,.callout-title,.recent-head h2){color:#315aa3}
+html[data-theme="light"] :is(.note a,.recent-scroll a,.recent-links a,.box a,.open){color:#2455ad}
+html[data-theme="light"] .wikilink{color:#6741a5!important}
+html[data-theme="light"] .recent-links .recent-note{color:#136344}
+html[data-theme="light"] :is(th,.recent-scroll th){background:#e5ecf6;color:#2a4162}
+html[data-theme="light"] :is(th,td,.recent-scroll th,.recent-scroll td,.branch-pack,.branch-lane){border-color:#cbd5e1}
+html[data-theme="light"] pre{background:#e9eef6;color:#25334a;border-color:#bdc9da}
+html[data-theme="light"] :is(.note p code,.note li code,code){background:#e9eef6;color:#25334a}
+html[data-theme="light"] .code-lang{color:#53657e}
+html[data-theme="light"] .callout{background:#ede7fa}
+html[data-theme="light"] .callout.tldr{background:#e1edfc}
+html[data-theme="light"] .callout.insight{background:#dcf3ee}
+html[data-theme="light"] .badge{background:#e0e9f8;color:#304b76}
+html[data-theme="light"] .leaf:before{border-color:#fff}
+html[data-theme="light"] :is(.branch-name,.team h2,.leaf:hover b){color:color-mix(in srgb,var(--team),#172338 58%)}
+html[data-theme="light"] .branch-scroll .leaf b{color:#172338}
+/* Survey tree originally used a paper palette; use a true dark first view. */
+html[data-theme="dark"] body:has(.forest){background:#0f1117;color:#e8edf6;background-image:none}
+html[data-theme="dark"] .forest :is(.team-box,.trunk a,.twig a){background:#171d28;color:#e8edf6;border-color:#3c485e}
+html[data-theme="dark"] .forest :is(.trunk,.twig){border-color:#3c485e}
+html[data-theme="dark"] body:has(.forest) .nav a{background:#171d28;color:#aec8ff;border-color:#4a5870}
+html[data-theme="light"] :is(.team-box,.grid>article,.trunk a,.twig a,.audit-main a,.audit-branch a){background:#fff;color:#253b5a;border-color:#bdc9da}
+html[data-theme="light"] :is(.lead,.lead2,.sub,.recent-releases p,.recent-status,.recent-heading>span,.lane-title,.branch-label){color:#4b5d75!important}
+html[data-theme="light"] :is(.card,.doc-card){background:#fff;color:#172338;border-color:#cbd5e1}
+html[data-theme="light"] :is(.card p,.doc-card p,.card h2,.doc-card h2){color:#253b5a}
+/* Preserve the original AgentScaler dimensions/type; only alternate colors. */
+html[data-theme="light"] .poster{background:#faf8f4;color:#30251e}
+html[data-theme="light"] .poster :is(.bottom-strip,.fig-cap){background:#f0e9df}
+html[data-theme="light"] .poster :is(p.body,.gap-box p,.stage-item p,.trick-box p,.bstrip p,.rtable td,.ood-table td,.abl-card .adesc){color:#463c34}
+html[data-theme="light"] .poster :is(.sec-head h2,.gap-box .title,.stitle,.flabel,.trick-title,.hl,.rtable td.left,.ood-table td.left,.abl-card .aname){color:#785011}
+html[data-theme="light"] .poster :is(.rtable .ours td,.ood-table .ours td,.rtable .cat td){background:#fff0cb;color:#624209}
+html[data-theme="light"] .poster :is(.rtable th,.ood-table th){background:#eadac2;color:#543a17}
+html[data-theme="light"] .poster :is(.abl-card,.formula-box){background:#f4ede3;border-color:#d8c5aa}
+html[data-theme="light"] .poster :is(.fig-cap,.bhead){color:#65584c}
+html[data-theme="light"] .poster :is(.hl,.stitle,.trick-title,.flabel){color:#785011!important}
+html[data-theme="light"] .quality-warning .callout-title{color:#805000!important}
+html[data-theme="light"] .poster :is(.backlinks a,.adelta){color:#9b5108}
+html[data-theme="light"] .poster .score-box .sub{color:#e7d9c8}
+html[data-theme="light"] .poster .score-box .num{color:#fbbf24}
+html[data-theme="light"] mjx-container,html[data-theme="light"] mjx-container *{color:#3d3026!important}
+html[data-theme="light"] mjx-container svg,html[data-theme="light"] mjx-container svg *{fill:#3d3026!important}
+@media(max-width:700px){#atlas-theme-toggle{top:10px;right:10px}.topbar{padding-top:42px;padding-right:0}.crumb{padding-top:42px;padding-right:0}}
+</style></head><body><div class="app"><aside class="rail"><a class="back" href="../../../../library.html">← 资料馆</a><div class="vault">BRAINHAO / NOTE</div><h2>Yuanbao-Reranker v1.5 — 0.4B</h2><div class="meta">note · <br></div><nav><a class="toc-l1" href="#yuanbao-reranker-v1-5-0-4b">Yuanbao-Reranker v1.5 — 0.4B</a><a class="toc-l2" href="#quick-start">Quick start</a><a class="toc-l2" href="#prompt-template">Prompt template</a><a class="toc-l2" href="#evaluation">Evaluation</a><a class="toc-l2" href="#limitations">Limitations</a><a class="toc-l2" href="#license">License</a><a class="toc-l2" href="#citation">Citation</a></nav></aside><main class="note"><h1 id="yuanbao-reranker-v1-5-0-4b">Yuanbao-Reranker v1.5 — 0.4B</h1><p>A compact dense pointwise reranker obtained by structurally pruning a trained Yuanbao-Reranker v1 checkpoint along the FFN-width and depth axes, then recovering ranking quality with a ranking-aware objective at full source depth.</p><div class="table-wrap"><table><thead><tr><th></th><th></th></tr></thead><tbody><tr><td>Parameters</td><td><strong>0.410B</strong> (tied embedding counted once)</td></tr><tr><td>Source</td><td>Yuanbao-Reranker v1, 0.596B, 28 layers</td></tr><tr><td>FFN intermediate size</td><td>3072 → <strong>2560</strong></td></tr><tr><td>Layers</td><td>28 → <strong>18</strong> (contiguous prefix, suffix dropped)</td></tr><tr><td>Hidden size / head dim</td><td>1024 / 128 (unchanged)</td></tr><tr><td>Query / KV heads</td><td>16 / 8 (unchanged)</td></tr><tr><td>Vocabulary</td><td>151,669</td></tr><tr><td>Precision</td><td>bfloat16</td></tr><tr><td>Weight file</td><td>0.76 GiB</td></tr></tbody></table></div><p>Decoder FLOPs at <code>T = 2048</code> retain 59.21% of the source; parameters retain 68.84%.</p><p>The model is a plain dense Qwen3 architecture — no mask, no sparse kernel, no custom code — so it loads through the standard <code>transformers</code> path and serves on any Qwen3-compatible stack.</p><h2 id="quick-start">Quick start</h2><pre><div class="code-lang">python</div><code>import torch
+from transformers import AutoModelForCausalLM, AutoTokenizer
+
+model_id = &quot;tencent/Tencent-Yuanbao-Reranker-v1.5-0.4B&quot;
+tokenizer = AutoTokenizer.from_pretrained(model_id)
+model = AutoModelForCausalLM.from_pretrained(model_id, torch_dtype=torch.bfloat16, device_map=&quot;cuda&quot;).eval()
+
+SYSTEM = (
+    &quot;Judge whether the Document meets the requirements based on the Query and the Instruct &quot;
+    &#x27;provided. Note that the answer can only be &quot;yes&quot; or &quot;no&quot;.&#x27;
+)
+DEFAULT_INSTRUCT = &quot;Given a web search query, retrieve relevant passages that answer the query&quot;
+
+YES_ID, NO_ID = 9693, 2152  # &quot;yes&quot; and &quot;no&quot; are single tokens
+CUE = &quot;\n&quot; * 4
+
+
+def build_prompt(query: str, document: str, instruction: str = DEFAULT_INSTRUCT) -&gt; str:
+    &quot;&quot;&quot;Yuanbao v1 layout.
+
+    ``CUE`` is the answer cue the model was trained to emit. The assistant header already ends
+    with a newline, so the token sequence ends with five newlines in total.
+    &quot;&quot;&quot;
+    return (
+        f&quot;&lt;|im_start|&gt;system\n{SYSTEM}&lt;|im_end|&gt;\n&quot;
+        f&quot;&lt;|im_start|&gt;user\n: {instruction}\n: {query}\n: {document}&lt;|im_end|&gt;\n&quot;
+        f&quot;&lt;|im_start|&gt;assistant\n&quot; + CUE
+    )
+
+
+@torch.no_grad()
+def score(query: str, documents: list[str], instruction: str = DEFAULT_INSTRUCT) -&gt; list[float]:
+    scores = []
+    for document in documents:
+        batch = tokenizer(
+            build_prompt(query, document, instruction),
+            add_special_tokens=False,
+            return_tensors=&quot;pt&quot;,
+        ).to(model.device)
+        logits = model(**batch, use_cache=False).logits[0, -1].float()
+        scores.append(torch.sigmoid(logits[YES_ID] - logits[NO_ID]).item())
+    return scores
+
+
+docs = [&quot;Beijing is the capital of China.&quot;, &quot;Gravity attracts two bodies.&quot;]
+print(score(&quot;what is the capital of china&quot;, docs))
+# [0.9936, 2.0e-07]</code></pre><p>Scoring is pointwise, so one candidate per forward pass is the reference path. If you batch, pad on the <strong>left</strong> (<code>tokenizer.padding_side = &quot;left&quot;</code>) so index <code>-1</code> stays the decision position; right padding silently reads the logits of a pad token.</p><p>The margin <code>z_yes - z_no</code> and the two-token probability <code>softmax([z_no, z_yes])[yes]</code> rank identically, because the probability is monotone in the margin.</p><h2 id="prompt-template">Prompt template</h2><p>This checkpoint uses the Yuanbao-Reranker <strong>v1</strong> layout, not the Qwen3 layout. The difference is the assistant prefix: v1 emits the newline block as part of the answer, so the serving prompt ends with the four-newline cue (five newline tokens counting the header's own) and the relevance logits are read from that last position. Scoring with the Qwen3 template (<code>&lt;think&gt;\n\n&lt;/think&gt;\n\n</code>) silently changes the token sequence and therefore the score.</p><p>Fields are colon-prefixed and the instruction defaults to the string above when omitted.</p><h2 id="evaluation">Evaluation</h2><p>Five-panel protocol from Yuanbao-Reranker v1: rerank the Top-100 candidates retrieved by Qwen3-Embedding-0.6B, MTEB v1.38.9, FP16 inference, nDCG@10 × 100.</p><div class="table-wrap"><table><thead><tr><th>Model</th><th>Params</th><th>CMTEB-R</th><th>MMTEB-R</th><th>BEIR</th><th>MLDR</th><th>MTEB-Code</th><th>Avg.</th><th>Δ vs this</th></tr></thead><tbody><tr><td><strong>Yuanbao-Reranker v1.5 0.4B (this model, reference)</strong></td><td><strong>0.410</strong></td><td>75.32</td><td>69.42</td><td>59.53</td><td>68.05</td><td>75.19</td><td><strong>69.50</strong></td><td>—</td></tr><tr><td>Yuanbao-Reranker v1 0.6B (published)</td><td>0.596</td><td>75.60</td><td>70.49</td><td>61.30</td><td>68.94</td><td>78.44</td><td>70.96</td><td>+1.46</td></tr><tr><td>Qwen3-Reranker-0.6B (published)</td><td>0.596</td><td>71.43</td><td>65.61</td><td>59.61</td><td>66.89</td><td>73.03</td><td>67.32</td><td>−2.18</td></tr><tr><td>Qwen3-Reranker-0.6B I+L, same 0.410B shape</td><td>0.410</td><td>74.33</td><td>68.88</td><td>59.15</td><td>67.75</td><td>75.37</td><td>69.10</td><td>−0.40</td></tr><tr><td>Qwen3-Reranker-0.6B I+H+L, 0.382B</td><td>0.382</td><td>73.65</td><td>67.74</td><td>58.56</td><td>67.85</td><td>72.48</td><td>68.06</td><td>−1.44</td></tr></tbody></table></div><p><strong>Every <code>Δ</code> is measured against this model</strong>, so a positive value means a row scores higher than the 0.410B checkpoint on this page. Two rows carry the argument:</p><ul><li><strong>At equal parameters this model wins.</strong> Against the Qwen3-derived target pruned to the identical</li></ul><p>0.410B architecture it is 0.40 points higher; the extra 0.028B of head pruning in the I+H+L row costs it a further 1.04 points.</p><ul><li><strong>Against its own predecessor it gives up 1.46 points for 31% fewer parameters.</strong> Yuanbao v1 0.6B</li></ul><p>is 0.186B larger (0.596B vs 0.410B) and still 1.46 points ahead, so the trade is roughly 1.5 points of quality for a third of the weights.</p><p>Any Δ that crosses a parameter boundary has to be read with the Params column: a row above this model is usually also larger. Only the 0.410B row is a like-for-like comparison.</p><h2 id="limitations">Limitations</h2><ul><li>One recovery run per target; no seed variability or significance estimate, so differences of a few</li></ul><p>tenths of a point are within run-to-run variation.</p><ul><li>The five-panel average is a summary, not a per-panel bound: the largest panel loss here is on</li></ul><p>MTEB-Code (−3.25 versus the source).</p><ul><li>Trained for ranking with a two-token <code>yes</code>/<code>no</code> readout. Not a chat model; <code>generate()</code> is not the</li></ul><p>intended path, which is why no <code>generation_config.json</code> is shipped.</p><ul><li>Latency was measured on the Qwen3 targets of the same shapes, not on this checkpoint.</li><li>No data or teacher checkpoint is released; see the repository below for the pipeline that produced</li></ul><p>this file.</p><h2 id="license">License</h2><p>Released under the Tencent Yuanbao-Reranker license; see <a href="https://huggingface.co/tencent/Tencent-Yuanbao-Reranker-v1.5-0.4B/blob/main/LICENSE" target="_blank" rel="noopener">LICENSE</a>. The architecture and tokenizer derive from Qwen3, Copyright 2025 Alibaba Group Holding Limited, licensed under Apache-2.0.</p><h2 id="citation">Citation</h2><pre><div class="code-lang">bibtex</div><code>@techreport{yuanbao_reranker_v15_2026,
+  title={Yuanbao-Reranker v1.5: Joint Pruning of FFN Width, Attention Heads, and Layers},
+  author={Cao, Jiahao and Ye, Dezhi and Xu, Hongyuan and Liu, Jie and Liang, Haijin and Shi, Haibo and Ma, Jin},
+  institution={Yuanbao Search, Tencent Inc.},
+  type={Technical Report},
+  year={2026}
+}</code></pre><ul><li>This model: https://huggingface.co/tencent/Tencent-Yuanbao-Reranker-v1.5-0.4B</li><li>Larger sibling: https://huggingface.co/tencent/Tencent-Yuanbao-Reranker-v1.5-2B</li><li>Code: https://github.com/Tencent/Tencent-Yuanbao-Reranker-v1.5</li></ul></main></div><button id="atlas-theme-toggle" type="button" aria-label="切换为浅色主题" aria-pressed="false">☀️ 浅色</button>
+<script id="atlas-theme-script">
+(()=>{
+  const root=document.documentElement;
+  const button=document.getElementById('atlas-theme-toggle');
+  button.addEventListener('click',()=>{
+    const light=root.dataset.theme!=='light';
+    root.dataset.theme=light?'light':'dark';
+    button.textContent=light?'🌙 深色':'☀️ 浅色';
+    button.setAttribute('aria-pressed',String(light));
+    button.setAttribute('aria-label',light?'切换为深色主题':'切换为浅色主题');
+    window.dispatchEvent(new Event('atlas-theme-change'));
+  });
+})();
+</script></body></html>
