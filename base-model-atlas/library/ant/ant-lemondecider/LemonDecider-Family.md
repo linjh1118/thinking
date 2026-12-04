@@ -8,6 +8,10 @@ updated: 2026-11-18
 tags: [model-note, typed-decision, calibration, source-conflict]
 ---
 
+> [!warning] 2026-12-04当前Preview另读
+> [[LemonDecider-Preview|Preview详细笔记]]与[[lemondecider_preview_poster_zh.html|新中文Poster]]已补；文本/JSON、单题forward/8192硬限制，与下文历史v3.1/v3.2协议分开。DI0.3公开Index74.20训练含public-evaluation-derived样本，不能宣称对clean-data63.78无污染泛化提升。ModelID日期不是首发依据；本轮不加新确日事件。
+
+
 > [!tldr]
 > 本轮当前包已经改为逐问题独立前向、完整重复state、短输入按配置二读，再从标记位置的255选项读出计算choice/noul/score。不能继续把11/11的联合多问题+递归分块当成当前契约。新卡补了两阶段训练和43基准完整开发成绩，但当前融合发布包只做了较小的一致性样本，不代表已完整重跑或验证训练增益。
 

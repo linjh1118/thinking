@@ -8,6 +8,11 @@ updated: 2026-11-20
 tags: [model-note, base-model, invoker]
 ---
 
+> [!warning] 2026-12-04部署文档实质更正，非新模型发布
+> 当前README/INFERENCE要求单节点8张≥96GiB GPU，加载后81–84GiB、推理峰86–93GiB/卡；state-reservation默认48GiB只是会话预算，不能解释成最低显存。三组资产约216GB：Invoker DiT132GB、MiniMax-H3 Ref2VA77GB、StreamRender-H3 causal decoder6.5GB，条款分别核对。未下载或接受新模型许可。
+> 公开入口由旧export-artifact/--artifact改为prepare --weights/--h3/--streamrender生成引用绝对路径的bundle；旧schema h3_omni_native/v1要求重新prepare，不能篡改旧receipt冒充等价。唯一固定recipe与topology、decoder compile/CUDA Graph默认off（冷启动成本）。首图1344×768 RGB，proxy448×256/24FPS、17N+5且至少39帧；默认冻结system prompt。web-adapter先health就绪再启web。输出video.mp4/inference.json、EOS与closeack分别验收，媒体24FPS不是生成吞吐。来源：[[src/updates/20261204/README.md|当前README]]、[[src/updates/20261204/INFERENCE.md|完整部署原文]]；下文旧CLI/预算只作历史，不沿用为现行执行指令。
+
+
 > [!tldr]
 > Code World Model2.0把世界状态交给引擎，把外观交给视频模型。关键训练递进是从干净历史转到加噪精炼，再训练自生成历史下的四步因果渲染；它改善交互外观，不证明模型学会全部物理动力学。
 
