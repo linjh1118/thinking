@@ -8,6 +8,10 @@ updated: 2026-11-20
 tags: [model-note, base-model, singprobe]
 ---
 
+> [!note] 2026-12-04多底座卡与实现说明复核
+> 本轮归档当前32个探针适配卡及README，均为原SingProbe专项内的底座适配，不把底座厂商数、卡更新时间或量化SKU当作新的通用正代。原Aug31家族与Nov19发布事件保留；没有新的明确首次公告就不加确日事件。README新增的supported implementations表述属于兼容性说明，实际kernel、阈值与token位置仍需同协议核验。旧底座<.5%开销/.01%误报不直接外推到全部适配；Halluc AUC.7949低于DRIFT.8000等弱项保留，没有独立复测。
+
+
 > [!tldr]
 > SingProbe从冻结生成模型的中间层读取轻量护栏，避免每token另起一个大文本审核器。其难点不是“多一个分类头”，而是用序列弱标签获得局部信号、控制误报并避免把离线最大F1当线上阈值。
 
