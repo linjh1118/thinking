@@ -1,0 +1,104 @@
+<!doctype html><html lang="zh-CN" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Qwen4-35B-A3B：开放权重、混合注意力与真实工具协议 · BrainHao</title><style>
+:root{--bg:#0b0d12;--panel:#11151d;--line:#283244;--text:#e8edf6;--muted:#8d99ad;--accent:#a78bfa}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(circle at 70% -15%,#4338ca2b,transparent 34%),var(--bg);color:var(--text);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}.app{max-width:1320px;margin:auto;display:grid;grid-template-columns:290px minmax(0,820px);gap:56px;padding:42px 28px 100px}.rail{position:sticky;top:24px;align-self:start;max-height:calc(100vh - 48px);overflow:auto;padding:24px;border:1px solid var(--line);border-radius:20px;background:#11151dcc}.back,.rail nav a{display:block;color:#aeb9ca;text-decoration:none}.vault{font-size:10px;letter-spacing:.18em;color:#8ab4ff;margin:34px 0 12px}.rail h2{font-size:20px;line-height:1.3;margin:0 0 12px}.meta{font-size:11px;line-height:1.7;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:16px}.rail nav a{font-size:12px;padding:6px 0}.rail nav .toc-l3{padding-left:12px;color:#748096}.note{min-width:0;font-family:ui-serif,"Source Han Serif SC","Noto Serif CJK SC",Georgia,serif;font-size:17px;line-height:1.86}.note h1,.note h2,.note h3,.note h4{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:-.025em;scroll-margin-top:24px}.note h1{font-size:clamp(42px,7vw,72px);line-height:1.05;margin:16px 0 42px}.note h2{font-size:30px;margin:58px 0 18px;padding-bottom:10px;border-bottom:1px solid var(--line)}.note h3{font-size:22px;margin:38px 0 12px}.note p{margin:16px 0}.note a{color:#9db7ff;text-decoration:none;border-bottom:1px solid #9db7ff55}.wikilink{font-family:Inter,sans-serif;color:#b9a4ff!important}.unresolved{opacity:.72}.callout{margin:24px 0;padding:18px 20px;border-left:4px solid var(--accent);border-radius:0 14px 14px 0;background:#a78bfa12;font-family:Inter,sans-serif;font-size:15px}.callout-title{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#c4b5fd;margin-bottom:8px}.callout.insight{--accent:#2dd4bf;background:#2dd4bf12}.callout.tldr{--accent:#60a5fa;background:#60a5fa12}blockquote{margin:20px 0;padding:8px 20px;color:#b9c2d1;border-left:2px solid #475569}pre{position:relative;background:#0a0d13;border:1px solid #252e3e;border-radius:14px;padding:38px 18px 18px;overflow:auto;font-size:13px;line-height:1.65}.code-lang{position:absolute;top:10px;right:14px;color:#68758a;font-family:Inter,sans-serif;font-size:10px;text-transform:uppercase}.note code{font-family:"SFMono-Regular",Consolas,monospace}.note p code,.note li code{background:#202737;padding:2px 6px;border-radius:5px;font-size:.84em}.note img{max-width:100%;height:auto;border-radius:14px;border:1px solid var(--line)}.table-wrap{overflow:auto;margin:24px 0;border:1px solid var(--line);border-radius:14px}table{border-collapse:collapse;width:100%;font-family:Inter,sans-serif;font-size:13px}th,td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{background:#171d28;color:#cdd6e5}tr:last-child td{border-bottom:0}li{margin:7px 0}@media(max-width:900px){.app{grid-template-columns:1fr;padding:20px;gap:28px}.rail{position:relative;top:0;max-height:none}.rail nav{display:none}.note{font-size:16px}}
+</style><style id="atlas-theme-style">
+html{color-scheme:dark}
+#atlas-theme-toggle{position:fixed;top:14px;right:18px;z-index:10000;display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:9px 14px;border:1px solid #53617b;border-radius:999px;background:#182234;color:#f1f5ff;box-shadow:0 4px 18px #0003;font:600 13px/1.2 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;cursor:pointer}
+#atlas-theme-toggle:hover{border-color:#a2b8ee}
+#atlas-theme-toggle:focus-visible{outline:3px solid #79b7ff;outline-offset:3px}
+.topbar,.crumb{padding-right:136px}
+html[data-theme="light"]{color-scheme:light;--bg:#f5f7fb;--panel:#ffffff;--panel2:#edf1f8;--line:#cbd5e1;--text:#172338;--muted:#4b5d75;--accent:#6243b5}
+html[data-theme="light"] body{background:radial-gradient(circle at 55% -10%,#dce5ff88,transparent 34%),#f5f7fb;color:#172338}
+html[data-theme="light"] #atlas-theme-toggle{background:#fff;color:#172338;border-color:#8090aa}
+html[data-theme="light"] :is(.rail,.stat,.doc,.card2,.datecard,.box,.recent-releases,.branch,.repo,.next,.control,.panel,.panel-head,.toolbar){background:#fff;color:#172338;border-color:#cbd5e1}
+html[data-theme="light"] .controls{background:#f5f7fbf2}
+html[data-theme="light"] :is(.search,.chip,.button,.ghost,.variant,select){background:#edf1f8;color:#253b5a;border-color:#bdc9da}
+html[data-theme="light"] :is(.chip.active,.button.primary){background:#304b8b;color:#fff;border-color:#304b8b}
+html[data-theme="light"] :is(.brand,.hero p,.lead,.lead2,.footnote,.team p,.meta,.stat span,.leaf time,.leaf .status,.branch-pack>summary,.lane-title,.empty,.legend,.recent-note,.recent-head p,.recent-releases details,.recent-scroll small,.rail nav a,.back,.crumb a,blockquote){color:#4b5d75}
+html[data-theme="light"] :is(.kicker,.vault,.callout-title,.recent-head h2){color:#315aa3}
+html[data-theme="light"] :is(.note a,.recent-scroll a,.recent-links a,.box a,.open){color:#2455ad}
+html[data-theme="light"] .wikilink{color:#6741a5!important}
+html[data-theme="light"] .recent-links .recent-note{color:#136344}
+html[data-theme="light"] :is(th,.recent-scroll th){background:#e5ecf6;color:#2a4162}
+html[data-theme="light"] :is(th,td,.recent-scroll th,.recent-scroll td,.branch-pack,.branch-lane){border-color:#cbd5e1}
+html[data-theme="light"] pre{background:#e9eef6;color:#25334a;border-color:#bdc9da}
+html[data-theme="light"] :is(.note p code,.note li code,code){background:#e9eef6;color:#25334a}
+html[data-theme="light"] .code-lang{color:#53657e}
+html[data-theme="light"] .callout{background:#ede7fa}
+html[data-theme="light"] .callout.tldr{background:#e1edfc}
+html[data-theme="light"] .callout.insight{background:#dcf3ee}
+html[data-theme="light"] .badge{background:#e0e9f8;color:#304b76}
+html[data-theme="light"] .leaf:before{border-color:#fff}
+html[data-theme="light"] :is(.branch-name,.team h2,.leaf:hover b){color:color-mix(in srgb,var(--team),#172338 58%)}
+html[data-theme="light"] .branch-scroll .leaf b{color:#172338}
+/* Survey tree originally used a paper palette; use a true dark first view. */
+html[data-theme="dark"] body:has(.forest){background:#0f1117;color:#e8edf6;background-image:none}
+html[data-theme="dark"] .forest :is(.team-box,.trunk a,.twig a){background:#171d28;color:#e8edf6;border-color:#3c485e}
+html[data-theme="dark"] .forest :is(.trunk,.twig){border-color:#3c485e}
+html[data-theme="dark"] body:has(.forest) .nav a{background:#171d28;color:#aec8ff;border-color:#4a5870}
+html[data-theme="light"] :is(.team-box,.grid>article,.trunk a,.twig a,.audit-main a,.audit-branch a){background:#fff;color:#253b5a;border-color:#bdc9da}
+html[data-theme="light"] :is(.lead,.lead2,.sub,.recent-releases p,.recent-status,.recent-heading>span,.lane-title,.branch-label){color:#4b5d75!important}
+html[data-theme="light"] :is(.card,.doc-card){background:#fff;color:#172338;border-color:#cbd5e1}
+html[data-theme="light"] :is(.card p,.doc-card p,.card h2,.doc-card h2){color:#253b5a}
+/* Preserve the original AgentScaler dimensions/type; only alternate colors. */
+html[data-theme="light"] .poster{background:#faf8f4;color:#30251e}
+html[data-theme="light"] .poster :is(.bottom-strip,.fig-cap){background:#f0e9df}
+html[data-theme="light"] .poster :is(p.body,.gap-box p,.stage-item p,.trick-box p,.bstrip p,.rtable td,.ood-table td,.abl-card .adesc){color:#463c34}
+html[data-theme="light"] .poster :is(.sec-head h2,.gap-box .title,.stitle,.flabel,.trick-title,.hl,.rtable td.left,.ood-table td.left,.abl-card .aname){color:#785011}
+html[data-theme="light"] .poster :is(.rtable .ours td,.ood-table .ours td,.rtable .cat td){background:#fff0cb;color:#624209}
+html[data-theme="light"] .poster :is(.rtable th,.ood-table th){background:#eadac2;color:#543a17}
+html[data-theme="light"] .poster :is(.abl-card,.formula-box){background:#f4ede3;border-color:#d8c5aa}
+html[data-theme="light"] .poster :is(.fig-cap,.bhead){color:#65584c}
+html[data-theme="light"] .poster :is(.hl,.stitle,.trick-title,.flabel){color:#785011!important}
+html[data-theme="light"] .quality-warning .callout-title{color:#805000!important}
+html[data-theme="light"] .poster :is(.backlinks a,.adelta){color:#9b5108}
+html[data-theme="light"] .poster .score-box .sub{color:#e7d9c8}
+html[data-theme="light"] .poster .score-box .num{color:#fbbf24}
+html[data-theme="light"] mjx-container,html[data-theme="light"] mjx-container *{color:#3d3026!important}
+html[data-theme="light"] mjx-container svg,html[data-theme="light"] mjx-container svg *{fill:#3d3026!important}
+@media(max-width:700px){#atlas-theme-toggle{top:10px;right:10px}.topbar{padding-top:42px;padding-right:0}.crumb{padding-top:42px;padding-right:0}}
+</style></head><body><div class="app"><aside class="rail"><a class="back" href="../../../library.html">← 资料馆</a><div class="vault">BRAINHAO / NOTE</div><h2>Qwen4-35B-A3B：开放权重、混合注意力与真实工具协议</h2><div class="meta">model-note · 2026<br>model-note, base-model, official-source, agent-training</div><nav><a class="toc-l1" href="#qwen4-35b-a3b">Qwen4-35B-A3B：开放权重、混合注意力与真实工具协议</a><a class="toc-l2" href="#section-2">日期、家族与参数口径</a><a class="toc-l2" href="#section-3">结构的真实数据流</a><a class="toc-l2" href="#tokenizer">Tokenizer与工具调用为何影响可比性</a><a class="toc-l2" href="#section-5">全部官方成绩与弱项</a><a class="toc-l2" href="#section-6">研究判断、旧入口与来源</a></nav></aside><main class="note"><h1 id="qwen4-35b-a3b">Qwen4-35B-A3B：开放权重、混合注意力与真实工具协议</h1><aside class="callout warning quality-warning" style="--accent:#f59e0b;background:#f59e0b14"><div class="callout-title" style="color:#fbbf24">质量状态：未达到完整精读标准</div><div>当前页面尚不能按完整笔记验收：现有一手资料归档或逐项精读的证据密度不足。这不是完整结论页；需要补齐官方 model card / technical report / 发布图，并完成模型特有的架构、训练、评测与证据边界分析后再移除此标记。</div></aside><aside class="callout tldr"><div class="callout-title">TLDR</div><div>35B-A3B是原Qwen4家族12月4日新增的开放尺寸，BF16/FP8合并，不增加一个主干代。核心结构是3:1线性/稀疏注意力、稀疏MoE、四路残差与额外n-gram表；“35B”不等于整个checkpoint总参数。工具schema和原生token编码也是模型合同的一部分。</div></aside><aside class="callout warning"><div class="callout-title">读取范围与冲突</div><div>亲读Qwen官方卡/README、config、tokenizer说明、官方完整结果原图及HF合作发布博文中结构和推理协议。未执行trust_remote_code、下载权重或调用API。原卡主体35B/激活3B＋ngram20B＋MTP2B，与HF合作文主体约35B/激活3.8B＋PLE20.5B/约56B总口径不完全一致；不强行合成一个“精确总量”。引用的Qwen3.8报告不是Qwen4完整新训练报告，训练混合/消融仍不足。</div></aside><style id="note-tabs-style">[data-note-panel][hidden]{display:none!important}.note-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:24px 0;padding:6px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}.note-tabs button{font:inherit;font-family:Inter,sans-serif;font-size:13px;color:var(--muted);border:1px solid transparent;background:transparent;border-radius:9px;padding:10px 13px;cursor:pointer}.note-tabs button[aria-selected="true"]{background:#223d66;color:#eaf2ff;border-color:#6689ba}.note-tabs button:focus-visible{outline:3px solid #70d9ff}.note [data-note-panel]>h2:first-child{margin-top:20px}html[data-theme="light"] .note-tabs button[aria-selected="true"]{background:#dceaff;color:#15375e;border-color:#7ca1ce}</style><nav class="note-tabs" role="tablist" aria-label="研读板块"><button type="button" role="tab" id="note-tab-0" aria-controls="note-panel-0" aria-selected="true" tabindex="0" data-note-tab="0">日期、家族与参数口径</button><button type="button" role="tab" id="note-tab-1" aria-controls="note-panel-1" aria-selected="false" tabindex="-1" data-note-tab="1">结构的真实数据流</button><button type="button" role="tab" id="note-tab-2" aria-controls="note-panel-2" aria-selected="false" tabindex="-1" data-note-tab="2">Tokenizer与工具调用为何影响可比性</button><button type="button" role="tab" id="note-tab-3" aria-controls="note-panel-3" aria-selected="false" tabindex="-1" data-note-tab="3">全部官方成绩与弱项</button><button type="button" role="tab" id="note-tab-4" aria-controls="note-panel-4" aria-selected="false" tabindex="-1" data-note-tab="4">研究判断、旧入口与来源</button></nav><section role="tabpanel" id="note-panel-0" aria-labelledby="note-tab-0" data-note-panel="0"><h2 id="section-2">日期、家族与参数口径</h2><aside class="callout tldr"><div class="callout-title">TLDR</div><div>官方Qwen4 README News明确2026-12-04权重开放，百炼上架日志同日；家族首次Preview2026-11-11保留。</div></aside><p><img src="src/assets/handdrawn-35b.png" alt="手绘：主体与附加表分开，原生协议不可省略"></p><p>原生text/image/video→text，Apache2。35B为language-body近似口径，另有约20B n-gram embedding与2B MTP组件；视觉encoder是否包含在某一统计分母未在该表说清。HF仓库自动57B与合作博客约56B也不直接当新规格。CPU/SSD卸载取决于实际引擎，20B表移出加速器不表示没有host memory、SSD或I/O代价。</p></section><section role="tabpanel" id="note-panel-1" aria-labelledby="note-tab-1" data-note-panel="1" hidden><h2 id="section-3">结构的真实数据流</h2><aside class="callout tldr"><div class="callout-title">TLDR</div><div>局部状态压缩与稀疏全局读取结合；稀疏度不等于所有token和所有上下文的固定加速倍数。</div></aside><p>40层、hidden2048、padded vocab248320；10×[3 GatedDeltaNet→MoE＋1 QwenSparseAttention→MoE]。DeltaNet32V/16QK heads、128维；QSA Q16/KV2、256维、rotary64。小indexer4Q/1共享K、128维，把四token key平均成block，选择最多512block=2048selected tokens，末尾未满block额外最多三token。非“每次只看2048总上下文”，DeltaNet与residual仍承载历史状态。</p><p>MoE256 routed、选8，加1shared，FFN512。四路2048残差流经gate混合输入，每个流加入同一block输出但不同缩放；bottleneck256。第2decoder层的PLE含bigram/trigram hash表：各8lookups共16行，再门控/短卷积混合，约10M条目的近似计数与20B参数分母分开。1层MTP草稿有约2B参数，是否启用由引擎配置，不能把MTP速度当默认所有客户端性能。</p><p>原生1,048,576context不是最大生成长度，thinking推荐262144、answer推荐131072仍受总窗口和服务限制。视觉patch16×16，2×2合并为一个视觉token；video默认2FPS、相邻帧配对等来自processor实现，长视频限额与decode开销仍需实测。[S1–S4]</p></section><section role="tabpanel" id="note-panel-2" aria-labelledby="note-tab-2" data-note-panel="2" hidden><h2 id="tokenizer">Tokenizer与工具调用为何影响可比性</h2><aside class="callout tldr"><div class="callout-title">TLDR</div><div>相同可见字符串不保证相同tokenIDs；工具参数保留字符串还是转数值，也依赖schema和解析器版本。</div></aside><p>原生tiktoken＋Qwen4 Chat Encoding要求apply_chat_template tokenize=True，parse_assistant_response_ids区分content、reasoning与toolcalls。用户内容里的&lt;think&gt;按普通文本编码，assistant协议delimiter却是专用ID；compat Jinja即使渲染字符串相同仍可能不同tokenIDs，sanitize_control_tokens也不是完全修复。不要拿兼容模板输出作为训练原编码逐位等价。</p><p>compat response parser在测试Transformers5.24.0支持tools=按schema类型转换，string保留“75001”，integer才转换；旧5.13.0或无schema参数保留字符串，失败转换保留raw交下游验证。tool结果只有全text且每条有匹配显式tool_call_id才按assistant调用顺序排序；含媒体或未知ID保留原顺序，不能无条件重排导致媒体placeholder错位。这里的parse/ordering规则是公开合同，未执行远程代码验证。</p><p>reasoning_effort=xhigh/high/low/off，默认high、preserve_thinking=true；enable_thinking=false对应off。非off也可能直接回答。thinking采样1/.95/topk20，off .7/.8/topk20、presence1.5，比较时分别冻结。每轮thinking少不保证整个Agent任务时延低，重试和工具错误可能增加总成本。云API的内置tools/服务资格与开放权重能力分开。</p></section><section role="tabpanel" id="note-panel-3" aria-labelledby="note-tab-3" data-note-panel="3" hidden><h2 id="section-5">全部官方成绩与弱项</h2><aside class="callout tldr"><div class="callout-title">TLDR</div><div>官方12项原图全部保留；35B较旧27B有进步，但Terminal、FrontierCode、GPQA、Work360等仍落后Flash-Next。</div></aside><p><img src="src/assets/qwen-score.png" alt="官方完整12项结果，图例与每组分母保持原样"></p><div class="table-wrap"><table><thead><tr><th>指标</th><th>Qwen4 35B</th><th>Qwen3.8 Flash-Next</th><th>Qwen3.8 27B</th><th>Inkling2 Mini</th></tr></thead><tbody><tr><td>DeepSWE v1.1</td><td>61.8</td><td>58.7</td><td>42.2</td><td>48.2</td></tr><tr><td>TerminalBench4.1</td><td>21.2</td><td>24.2</td><td>5.6</td><td>5.6</td></tr><tr><td>FrontierCode-AA2</td><td>16.1</td><td>27.1</td><td>14.9</td><td>15.1</td></tr><tr><td>NL2Repo</td><td>51.7</td><td>48.1</td><td>42.3</td><td>41.8</td></tr><tr><td>Work360</td><td>42.9</td><td>43.7</td><td>37.1</td><td>30.4</td></tr><tr><td>APEX Agents1.1</td><td>59.0</td><td>61.0</td><td>47.5</td><td>50.9</td></tr><tr><td>AA Briefcase1.1 Elo</td><td>1486</td><td>1567</td><td>1391</td><td>1263</td></tr><tr><td>AutomationBench-AA</td><td>57.9</td><td>55.9</td><td>48.2</td><td>41.8</td></tr><tr><td>HealthBench Professional</td><td>47.4</td><td>34.8</td><td>29.8</td><td>45.7</td></tr><tr><td>GPQA</td><td>86.9</td><td>91.7</td><td>89.2</td><td>86.9</td></tr><tr><td>Chartography</td><td>27.8</td><td>24.6</td><td>27.8</td><td>22.1</td></tr><tr><td>VideoIndex</td><td>52.9</td><td>51.4</td><td>51.9</td><td>44.0</td></tr></tbody></table></div><p>Work360为内部评测；AA几项由ArtificialAnalysis提供、APEX来自Mercor，不能统称本轮同harness结果。Chartography min_pixels=4096×32×32；图像预算会影响比较。Briefcase为Elo不是百分成功率，HealthBench数值不是临床可用证明。未披露的竞品预算/采样不能凭图补造。</p><p>HF合作文的H200141GB、BF16＋低精度KV/MTP两草稿设置：vLLM单请求约330tok/s、TTFT90ms，64并发2660outputtok/s；SGLang约260、80ms、2180。这些是合作文该配置声明，非1M填满时吞吐，也非本轮实测；AppleM5 Q4草稿3的+22%属于另一套设置，不拼接成统一速度结论。</p></section><section role="tabpanel" id="note-panel-4" aria-labelledby="note-tab-4" data-note-panel="4" hidden><h2 id="section-6">研究判断、旧入口与来源</h2><aside class="callout insight"><div class="callout-title">INSIGHT</div><div>评测至少同时冻结编码器、视觉预算、reasoning、工具parser与总任务预算，再比较模型成功率和每成功任务成本。</div></aside><p>可以固定官方任务harness，对原生encoder/compat、PLE卸载/MTP、short/1Mcontext做控制实验，分别记录字段类型错误、媒体对齐、吞吐尾延迟和长链工具失败。原生ID协议不兼容造成的退化应先诊断再归咎训练。HF的TRL cyber-defense adapter是使用范例，不是Qwen4原始后训练方法或本轮新checkpoint证据。</p><p>关联：<a class="wikilink" href="Qwen4-Max-Preview.html">原Preview/Max服务合同与11月首发历史</a>；<a class="wikilink" href="../../nvidia/nvidia-nemotron-3-5-super-vl-bolt/Nemotron-Bolt-E2B.html">另一种OPD小模型路线</a>。</p><p>来源：<a href="https://huggingface.co/Qwen/Qwen4-35B-A3B" target="_blank" rel="noopener">S1官方卡</a>、<a href="https://github.com/QwenLM/Qwen4" target="_blank" rel="noopener">S2官方README发布记录</a>、<a href="https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/main/README-tokenizer.md" target="_blank" rel="noopener">S3原生Tokenizer协议</a>、<a href="https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/main/config.json" target="_blank" rel="noopener">S4官方config</a>、<a href="https://huggingface.co/blog/qwen4" target="_blank" rel="noopener">S5 HF合作发布文</a>。</p><blockquote>📊 相关可视化: <a class="wikilink" href="qwen4_35b_poster_zh.html">中文 Poster</a></blockquote></section><script id="note-tabs-script">(() => {
+const tabs = [...document.querySelectorAll('[data-note-tab]')];
+function select(index) {
+    tabs.forEach(tab => {
+        const active = tab.dataset.noteTab === String(index);
+        tab.setAttribute('aria-selected', String(active));
+        tab.tabIndex = active ? 0 : -1;
+        document.getElementById(tab.getAttribute('aria-controls')).hidden = !active;
+    });
+}
+function reveal() {
+    const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    const panel = target?.closest('[data-note-panel]');
+    if (panel) { select(panel.dataset.notePanel); requestAnimationFrame(() => target.scrollIntoView({block:'start'})); }
+}
+tabs.forEach((tab,index) => {
+    tab.onclick = () => select(tab.dataset.noteTab);
+    tab.onkeydown = event => {
+        if (!['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
+        event.preventDefault();
+        const next = event.key==='Home' ? 0 : event.key==='End' ? tabs.length-1 : (index+(event.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;
+        tabs[next].click(); tabs[next].focus();
+    };
+});
+document.addEventListener('click',event => {
+    const link = event.target.closest('a[href^="#"]');
+    const target = link && document.getElementById(decodeURIComponent(link.hash.slice(1)));
+    const panel = target?.closest('[data-note-panel]');
+    if (panel) select(panel.dataset.notePanel);
+});
+window.addEventListener('hashchange',reveal); reveal();
+})();</script></main></div><button id="atlas-theme-toggle" type="button" aria-label="切换为浅色主题" aria-pressed="false">☀️ 浅色</button>
+<script id="atlas-theme-script">
+(()=>{
+  const root=document.documentElement;
+  const button=document.getElementById('atlas-theme-toggle');
+  button.addEventListener('click',()=>{
+    const light=root.dataset.theme!=='light';
+    root.dataset.theme=light?'light':'dark';
+    button.textContent=light?'🌙 深色':'☀️ 浅色';
+    button.setAttribute('aria-pressed',String(light));
+    button.setAttribute('aria-label',light?'切换为深色主题':'切换为浅色主题');
+    window.dispatchEvent(new Event('atlas-theme-change'));
+  });
+})();
+</script></body></html>

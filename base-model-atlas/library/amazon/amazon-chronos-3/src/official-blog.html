@@ -1,0 +1,382 @@
+<!doctype html><html lang="zh-CN" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>官方网页响应 · 静态阅读</title><style>body{max-width:1000px;margin:40px auto;padding:0 24px;background:#0c111c;color:#dfe9fa;font:16px/1.8 sans-serif}a{color:#93caff}pre{white-space:pre-wrap;word-break:break-word}</style><style id="atlas-theme-style">
+html{color-scheme:dark}
+#atlas-theme-toggle{position:fixed;top:14px;right:18px;z-index:10000;display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:9px 14px;border:1px solid #53617b;border-radius:999px;background:#182234;color:#f1f5ff;box-shadow:0 4px 18px #0003;font:600 13px/1.2 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;cursor:pointer}
+#atlas-theme-toggle:hover{border-color:#a2b8ee}
+#atlas-theme-toggle:focus-visible{outline:3px solid #79b7ff;outline-offset:3px}
+.topbar,.crumb{padding-right:136px}
+html[data-theme="light"]{color-scheme:light;--bg:#f5f7fb;--panel:#ffffff;--panel2:#edf1f8;--line:#cbd5e1;--text:#172338;--muted:#4b5d75;--accent:#6243b5}
+html[data-theme="light"] body{background:radial-gradient(circle at 55% -10%,#dce5ff88,transparent 34%),#f5f7fb;color:#172338}
+html[data-theme="light"] #atlas-theme-toggle{background:#fff;color:#172338;border-color:#8090aa}
+html[data-theme="light"] :is(.rail,.stat,.doc,.card2,.datecard,.box,.recent-releases,.branch,.repo,.next,.control,.panel,.panel-head,.toolbar){background:#fff;color:#172338;border-color:#cbd5e1}
+html[data-theme="light"] .controls{background:#f5f7fbf2}
+html[data-theme="light"] :is(.search,.chip,.button,.ghost,.variant,select){background:#edf1f8;color:#253b5a;border-color:#bdc9da}
+html[data-theme="light"] :is(.chip.active,.button.primary){background:#304b8b;color:#fff;border-color:#304b8b}
+html[data-theme="light"] :is(.brand,.hero p,.lead,.lead2,.footnote,.team p,.meta,.stat span,.leaf time,.leaf .status,.branch-pack>summary,.lane-title,.empty,.legend,.recent-note,.recent-head p,.recent-releases details,.recent-scroll small,.rail nav a,.back,.crumb a,blockquote){color:#4b5d75}
+html[data-theme="light"] :is(.kicker,.vault,.callout-title,.recent-head h2){color:#315aa3}
+html[data-theme="light"] :is(.note a,.recent-scroll a,.recent-links a,.box a,.open){color:#2455ad}
+html[data-theme="light"] .wikilink{color:#6741a5!important}
+html[data-theme="light"] .recent-links .recent-note{color:#136344}
+html[data-theme="light"] :is(th,.recent-scroll th){background:#e5ecf6;color:#2a4162}
+html[data-theme="light"] :is(th,td,.recent-scroll th,.recent-scroll td,.branch-pack,.branch-lane){border-color:#cbd5e1}
+html[data-theme="light"] pre{background:#e9eef6;color:#25334a;border-color:#bdc9da}
+html[data-theme="light"] :is(.note p code,.note li code,code){background:#e9eef6;color:#25334a}
+html[data-theme="light"] .code-lang{color:#53657e}
+html[data-theme="light"] .callout{background:#ede7fa}
+html[data-theme="light"] .callout.tldr{background:#e1edfc}
+html[data-theme="light"] .callout.insight{background:#dcf3ee}
+html[data-theme="light"] .badge{background:#e0e9f8;color:#304b76}
+html[data-theme="light"] .leaf:before{border-color:#fff}
+html[data-theme="light"] :is(.branch-name,.team h2,.leaf:hover b){color:color-mix(in srgb,var(--team),#172338 58%)}
+html[data-theme="light"] .branch-scroll .leaf b{color:#172338}
+/* Survey tree originally used a paper palette; use a true dark first view. */
+html[data-theme="dark"] body:has(.forest){background:#0f1117;color:#e8edf6;background-image:none}
+html[data-theme="dark"] .forest :is(.team-box,.trunk a,.twig a){background:#171d28;color:#e8edf6;border-color:#3c485e}
+html[data-theme="dark"] .forest :is(.trunk,.twig){border-color:#3c485e}
+html[data-theme="dark"] body:has(.forest) .nav a{background:#171d28;color:#aec8ff;border-color:#4a5870}
+html[data-theme="light"] :is(.team-box,.grid>article,.trunk a,.twig a,.audit-main a,.audit-branch a){background:#fff;color:#253b5a;border-color:#bdc9da}
+html[data-theme="light"] :is(.lead,.lead2,.sub,.recent-releases p,.recent-status,.recent-heading>span,.lane-title,.branch-label){color:#4b5d75!important}
+html[data-theme="light"] :is(.card,.doc-card){background:#fff;color:#172338;border-color:#cbd5e1}
+html[data-theme="light"] :is(.card p,.doc-card p,.card h2,.doc-card h2){color:#253b5a}
+/* Preserve the original AgentScaler dimensions/type; only alternate colors. */
+html[data-theme="light"] .poster{background:#faf8f4;color:#30251e}
+html[data-theme="light"] .poster :is(.bottom-strip,.fig-cap){background:#f0e9df}
+html[data-theme="light"] .poster :is(p.body,.gap-box p,.stage-item p,.trick-box p,.bstrip p,.rtable td,.ood-table td,.abl-card .adesc){color:#463c34}
+html[data-theme="light"] .poster :is(.sec-head h2,.gap-box .title,.stitle,.flabel,.trick-title,.hl,.rtable td.left,.ood-table td.left,.abl-card .aname){color:#785011}
+html[data-theme="light"] .poster :is(.rtable .ours td,.ood-table .ours td,.rtable .cat td){background:#fff0cb;color:#624209}
+html[data-theme="light"] .poster :is(.rtable th,.ood-table th){background:#eadac2;color:#543a17}
+html[data-theme="light"] .poster :is(.abl-card,.formula-box){background:#f4ede3;border-color:#d8c5aa}
+html[data-theme="light"] .poster :is(.fig-cap,.bhead){color:#65584c}
+html[data-theme="light"] .poster :is(.hl,.stitle,.trick-title,.flabel){color:#785011!important}
+html[data-theme="light"] .quality-warning .callout-title{color:#805000!important}
+html[data-theme="light"] .poster :is(.backlinks a,.adelta){color:#9b5108}
+html[data-theme="light"] .poster .score-box .sub{color:#e7d9c8}
+html[data-theme="light"] .poster .score-box .num{color:#fbbf24}
+html[data-theme="light"] mjx-container,html[data-theme="light"] mjx-container *{color:#3d3026!important}
+html[data-theme="light"] mjx-container svg,html[data-theme="light"] mjx-container svg *{fill:#3d3026!important}
+@media(max-width:700px){#atlas-theme-toggle{top:10px;right:10px}.topbar{padding-top:42px;padding-right:0}.crumb{padding-top:42px;padding-right:0}}
+</style></head><body><h1>官方网页响应 · 静态阅读</h1><p>若这里只显示站点导航，原始响应为动态壳；完整正文请打开官方网页，不能视为已离线归档。</p><p><a href="https://www.amazon.science/blog/introducing-chronos-3-steering-forecasts-with-natural-language">打开官方原文 ↗</a> · <a href="official-blog.html.raw.txt">原始HTML响应源码（不运行脚本）</a></p><pre>Introducing Chronos-3: Steering forecasts with natural language - Amazon Science Close Close 
+Research 
+Research 
+Research areas 
+Automated reasoning 
+Cloud and systems 
+Computer vision 
+Conversational AI 
+Economics 
+Information and knowledge management 
+Machine learning 
+Operations research and optimization 
+Quantum technologies 
+Robotics 
+Search and information retrieval 
+Security, privacy, and abuse prevention 
+Sustainability 
+Our scientific contributions 
+Publications Research from our scientists and collaborators. 
+Conferences Our experts present and discuss cutting-edge research at scientific meetings globally. 
+Research areas 
+Automated reasoning 
+Cloud and systems 
+Computer vision 
+Conversational AI 
+Economics 
+Information and knowledge management 
+Machine learning 
+Operations research and optimization 
+Quantum technologies 
+Robotics 
+Search and information retrieval 
+Security, privacy, and abuse prevention 
+Sustainability 
+Our scientific contributions 
+Publications Research from our scientists and collaborators. 
+Conferences Our experts present and discuss cutting-edge research at scientific meetings globally. 
+News &amp; blog 
+News &amp; blog 
+The latest from Amazon researchers 
+Amazon Science Blog Technical deep-dives and perspectives from our scientists. 
+News Research milestones and recent achievements. 
+The latest from Amazon researchers 
+Amazon Science Blog Technical deep-dives and perspectives from our scientists. 
+News Research milestones and recent achievements. 
+Collaborations 
+Collaborations 
+Amazon Research Awards 
+Overview 
+Call for proposals 
+Latest news 
+Research stories 
+Recipients 
+Amazon Nova AI Challenge 
+Overview 
+Rules 
+FAQs 
+Teams 
+Research collaborations 
+Overview 
+Carnegie Mellon University 
+Columbia University 
+IIT Bombay 
+Johns Hopkins University 
+MIT 
+University of California, Los Angeles 
+University of Illinois Urbana-Champaign 
+University of Texas at Austin 
+Virginia Tech 
+University of Washington 
+Georgia Tech 
+Stanford University 
+Amazon Research Awards 
+Overview 
+Call for proposals 
+Latest news 
+Research stories 
+Recipients 
+Amazon Nova AI Challenge 
+Overview 
+Rules 
+FAQs 
+Teams 
+Research collaborations 
+Overview 
+Carnegie Mellon University 
+Columbia University 
+IIT Bombay 
+Johns Hopkins University 
+MIT 
+University of California, Los Angeles 
+University of Illinois Urbana-Champaign 
+University of Texas at Austin 
+Virginia Tech 
+University of Washington 
+Georgia Tech 
+Stanford University 
+Resources 
+Resources 
+
+Code and datasets 
+Amazon Nova Try Amazon’s frontier foundation models. 
+
+Code and datasets 
+Amazon Nova Try Amazon’s frontier foundation models. 
+Careers 
+Careers 
+
+Careers Explore our open roles. 
+Amazon Scholars Faculty research opportunities on industry-scale technical challenges. 
+Postdoctoral Science Program Early-career research opportunities alongside experienced industry scientists. 
+
+Careers Explore our open roles. 
+Amazon Scholars Faculty research opportunities on industry-scale technical challenges. 
+Postdoctoral Science Program Early-career research opportunities alongside experienced industry scientists. Social 
+bluesky 
+threads 
+twitter 
+instagram 
+youtube 
+facebook 
+linkedin 
+github 
+rss Menu 
+Research 
+Research areas 
+Automated reasoning 
+Cloud and systems 
+Computer vision 
+Conversational AI 
+Economics 
+Information and knowledge management 
+Machine learning 
+Operations research and optimization 
+Quantum technologies 
+Robotics 
+Search and information retrieval 
+Security, privacy, and abuse prevention 
+Sustainability 
+Our scientific contributions 
+Publications Research from our scientists and collaborators. 
+Conferences Our experts present and discuss cutting-edge research at scientific meetings globally. 
+Research areas 
+Automated reasoning 
+Cloud and systems 
+Computer vision 
+Conversational AI 
+Economics 
+Information and knowledge management 
+Machine learning 
+Operations research and optimization 
+Quantum technologies 
+Robotics 
+Search and information retrieval 
+Security, privacy, and abuse prevention 
+Sustainability 
+Our scientific contributions 
+Publications Research from our scientists and collaborators. 
+Conferences Our experts present and discuss cutting-edge research at scientific meetings globally. 
+News &amp; blog 
+The latest from Amazon researchers 
+Amazon Science Blog Technical deep-dives and perspectives from our scientists. 
+News Research milestones and recent achievements. 
+The latest from Amazon researchers 
+Amazon Science Blog Technical deep-dives and perspectives from our scientists. 
+News Research milestones and recent achievements. 
+Collaborations 
+Amazon Research Awards 
+Overview 
+Call for proposals 
+Latest news 
+Research stories 
+Recipients 
+Amazon Nova AI Challenge 
+Overview 
+Rules 
+FAQs 
+Teams 
+Research collaborations 
+Overview 
+Carnegie Mellon University 
+Columbia University 
+IIT Bombay 
+Johns Hopkins University 
+MIT 
+University of California, Los Angeles 
+University of Illinois Urbana-Champaign 
+University of Texas at Austin 
+Virginia Tech 
+University of Washington 
+Georgia Tech 
+Stanford University 
+Amazon Research Awards 
+Overview 
+Call for proposals 
+Latest news 
+Research stories 
+Recipients 
+Amazon Nova AI Challenge 
+Overview 
+Rules 
+FAQs 
+Teams 
+Research collaborations 
+Overview 
+Carnegie Mellon University 
+Columbia University 
+IIT Bombay 
+Johns Hopkins University 
+MIT 
+University of California, Los Angeles 
+University of Illinois Urbana-Champaign 
+University of Texas at Austin 
+Virginia Tech 
+University of Washington 
+Georgia Tech 
+Stanford University 
+Resources 
+
+Code and datasets 
+Amazon Nova Try Amazon’s frontier foundation models. 
+
+Code and datasets 
+Amazon Nova Try Amazon’s frontier foundation models. 
+Careers 
+
+Careers Explore our open roles. 
+Amazon Scholars Faculty research opportunities on industry-scale technical challenges. 
+Postdoctoral Science Program Early-career research opportunities alongside experienced industry scientists. 
+
+Careers Explore our open roles. 
+Amazon Scholars Faculty research opportunities on industry-scale technical challenges. 
+Postdoctoral Science Program Early-career research opportunities alongside experienced industry scientists. Search Submit Search Machine learning 
+Introducing Chronos-3: Steering forecasts with natural language 
+Forecast steering lets time series foundation models use textual context that numerical covariates alone can’t capture. By the Chronos team December 4, 2026 5 min read Share Share 
+Copy link 
+Email 
+X 
+LinkedIn 
+Facebook 
+Line 
+Reddit 
+QZone 
+Sina Weibo 
+WeChat 
+WhatsApp 分享到微信 x Key takeaways 
+Chronos-3 is the latest version of Amazon&#x27;s time-series foundation model, which uses natural-language context to improve forecasts — for example, accounting for an Easter holiday&#x27;s impact on electricity demand. 
+Chronos-3 uses a text encoder to incorporate context into forecasts, with an LLM translating domain-specific information into a restricted vocabulary. On the fev-text benchmark, text context reduces forecast error by ~30% on average. 
+Chronos-3 (Large) ranks first on fev-bench, GIFT-Eval, and TIME, while Chronos-3 (Base) outperforms Chronos-2 on 90% of benchmark tasks. A new aggregation layer forecasts totals, maximums, or minimums across any number of time steps. Was this answer helpful? 
+Time series foundation models (TSFMs) are changing how forecasting is done, allowing users to generate accurate predictions without task-specific training. In the last two years, TSFMs have exploded in popularity and demand, as the download numbers show: since their initial release, the models in Amazon’s Chronos family have been downloaded more than 1.3 billion times from Hugging Face. Chronos-3 results on the fev-bench, GIFT-Eval, and TIME time series benchmarks. The average skill score is computed with respect to the quantile loss, which evaluates probabilistic-forecasting performance. Higher values are better. Chronos-3 (Base) and Chronos-3 (Large) outperform all other models shown on all three benchmarks, and even the smallest Chronos-3 model outperforms Chronos-2. 
+One year ago, Chronos-2 introduced zero-shot multivariate forecasting and use of covariates. This allowed users to predict coevolving time series (multivariate forecasting) and use additional numerical data to forecast time series that depend on external factors (covariate-informed forecasting). Since the release of Chronos-2, there has been impressive progress on time series forecasting benchmarks, with several new TSFMs being released in the last month. 
+Today, we release Chronos-3, a state-of-the-art time series foundation model that can be steered with natural language. Chronos-3 (Large) ranks first on three comprehensive time series forecasting benchmarks — fev-bench, GIFT-Eval, and TIME — outperforming the other forecasting models we evaluated. On these benchmarks, Chronos-3 (Base) is more accurate than Chronos-2 on 90% of tasks, making it a substantial upgrade for existing Chronos-2 users. Chronos-3 comes in five model sizes (Tiny, Mini, Small, Base, and Large), and even the smallest model, Chronos-3 (Tiny), outperforms Chronos-2. 
+Beyond benchmark accuracy, Chronos-3 addresses a more fundamental limitation of today’s forecasting models. Much useful context isn’t naturally available as numerical time series. Users often have to engineer such context into covariates manually, and some of it exists only as text — for example, holidays, policy changes, event announcements, vendor communications, and deployment notes. 
+
+Applications 
+
+Consider holidays: instead of building a holiday covariate, users can simply tell Chronos-3 that next Monday is Easter Monday and that demand fell so much on the last two Easter Mondays. In a grid-load-forecasting example, that note is enough for Chronos-3 to forecast the holiday dip in electricity load. Hourly electricity load in Austria (ENTSO-E), from a public dataset, in the days before Easter Monday, April 22, 2019. Without text, Chronos-3 forecast an ordinary Monday (gray) . Given a note that Monday is Easter Monday and information on how far load fell on the last two Easter Mondays, it forecast the holiday dip (purple) and cut its forecast error by 53%. 
+Some context cannot easily be turned into a covariate. Consider a retail scenario: a new store has only a month of sales from its soft opening, with shortened hours and a limited range of products. A note from operations that full trading starts on Saturday, together with information about expected sales patterns once the store is fully open, is enough for Chronos-3 to work with: it adjusts the forecast, even though nothing in the store’s sales history shows the change yet. Daily checkouts at a new supermarket in a simulated soft opening, built on public retail data. Without text, Chronos-3 expected trends during the soft opening (gray) to continue. Given a note from operations that full trading starts on Saturday, together with information about expected sales patterns once the store is fully open, it adjusted the forecast (purple) and cut its forecast error by 79%. 
+Text can also describe how multiple time series relate to each other. Consider a multivariate cloud-operations scenario where a team deploys a new model. So far, the new model has run only in shadow mode, receiving copies of about 5% of requests sent to the old model. A deployment note says that production traffic will move to the new model over the next 24 hours. With this note, Chronos-3 forecast demand on the old deployment’s CPU draining to zero while the new model’s demand ramps up, a handover that neither model’s traffic history yet reflects. Demand on the CPUs of an old and a new model deployment in a simulated traffic handover, built on public cloud workload traces. Without text, Chronos-3 expected more of the same for both (gray) . Given a deployment note that production traffic will move to the new model over the next 24 hours, it forecast the old deployment’s demand draining to zero while the new model’s demand ramps up (purple) , cutting its forecast error by 92%. 
+
+
+Innovations 
+
+Enabling forecast steering required both a new architecture and a new kind of training data. Chronos-3 includes a text encoder that converts text into tokens, which are added as prefix tokens to the time series tokens. 
+Training such a model requires large-scale text-annotated time series, which are not available in the public domain. Instead, we use synthetic-data generators that inject events such as spikes, level shifts, and trends into time series and use text templates to describe each change. Because the text is based on the generator’s own representations of the events, it is accurate by construction, and we can generate it in large quantities. 
+Together, the text templates form a “restricted vocabulary” that describes how text relates to the time series in an abstract, domain-agnostic way. At inference time, a large language model (LLM) translates any domain-specific context into this vocabulary, and Chronos-3 uses it together with the numerical data to generate forecasts. Top: Chronos-3 turns templated statements into prefix tokens using a frozen text encoder (Qwen3-Embedding-0.6B) and adds binary event markers to the steps the statements refer to. In this example, the forecast that uses the statement rises over March 8–12 (solid) ; without the statement, the forecast stays at its recent level (dashed) . Bottom: During training, each input statement is based on the record of a synthetic event injected into a series, so it is true by construction. 
+
+
+Evaluation 
+
+We evaluate text-aided forecasting on fev-text, a new benchmark of real and simulated forecasting scenarios and text context, which we developed. Using this context reduces Chronos-3’s forecast error by about 30% on average. When Opus 5.5 translates the context into the restricted vocabulary, Chronos-3 is also about 12 times as fast as having Opus 5.5 revise the Chronos-3 forecast — less than 10 seconds per forecast instead of about 100. Chronos-3 is also far cheaper to run: at Amazon Bedrock on-demand pricing as of December 2026, 1,000 forecasts with Opus 5.5 as the translator cost about $27, against about $1,120 when Opus 5.5 revises the forecast (a cost reduction of about 98%). The fev-text benchmark includes real and simulated forecasting scenarios with text context, sorted into seven families, such as planned events, capacity changes, and irrelevant text that should be ignored. The average skill score is computed with respect to the quantile loss. Elapsed time is measured as the mean end-to-end time per forecast, including LLM calls and retries, across 515 forecasts sampled from 44 tasks. Higher and further left are better. Chronos-3 (Base) with Opus 5.5 as the LLM translator is about 12 times as fast as having Opus 5.5 revise a Chronos-3 forecast or forecast directly, while the skill score is only two to three points lower (Chronos-3 w/ Opus 5.5: 59.1; Opus 5.5, revision: 62.1; Opus 5.5, direct: 61.7). With Haiku 5.5, Chronos-3 is 32–33 times as fast as having Haiku 5.5 do the revision or the direct forecast, and it’s also more accurate. The LLM baselines use low reasoning effort. The solid line is the Pareto frontier, the best accuracy reachable within each time budget. The dashed and dotted lines mark Chronos-3 without text and Chronos-2, which cannot use text. 
+Chronos-3 can also do something that, to our knowledge, other leading time series foundation models can’t do natively: answer questions about the forecast horizon as a whole. Many practical questions concern a period rather than a single step: How many units will we sell next week? What will peak electricity demand be tomorrow? Most existing TSFMs forecast each time step separately, and those forecasts cannot simply be added up. 
+To see why, consider a product that sells about one unit a week, on an unpredictable day. On any given day the most likely outcome is no sale, so summing the daily forecasts gives zero for the week, even though the most likely weekly total is one. Chronos-3 answers such questions natively. It includes a new aggregation layer that forecasts the total, maximum, or minimum over any number of time steps, together with a measure of the forecast uncertainty. This reduces the error on fev-bench by up to 30% relative to naïvely combining the per-step forecasts. 
+Chronos-3’s state-of-the-art time series performance and ability to steer forecasts based on natural language mark the next step in time series foundation models’ evolution. Chronos-3 is available as open weights under the Apache 2.0 license (links below). We invite researchers and practitioners to engage with Chronos-3 and further push the boundaries on what is possible in forecasting. 
+
+Learn more 
+
+Chronos-3 model card 
+Chronos GitHub repository 
+fev-text benchmark Research areas 
+Machine learning Tags 
+Time series 
+Probabilistic forecasting About the Author the Chronos team The Chronos team includes Abdul Fatir Ansari, Andreas Auer, Anirudh Dagar, Bernie Wang, Boran Han, Haoyang Fang, Kaicheng Zhang, Michael Bohlke-Schneider, Moritz Haas, Oleksandr Shchur, Onkar Dabeer, Pedro Eduardo Mercado Lopez, Stefano Damato, Syama Rangapuram, Vihang Patil, Volkan Cevher, and Xiyuan Zhang. 
+Related content 
+Mitra-v2: Scaling synthetic pretraining for tabular foundation models Chris (Luyang) Kong November 10, 2026 Expanding the mix of synthetic data used to train a tabular foundation model enables it to adapt to new tables without new models and lead the single-model field on the TabArena benchmark. Machine learning 
+Advancing AI for biology: Teaching models to design and characterize antibodies Melih Yilmaz , Luca Giancardo September 21, 2026 Three new papers from Amazon Bio Discovery address bottlenecks in AI-driven antibody engineering, from benchmarking binding predictors to experimentally validating de novo design. Machine learning 
+BenchProofer: Formally verified coding benchmarks, on demand the BenchProofer team November 16, 2026 New open-source tool turns existing test suites into sets of formal-verification tasks, which catch buggy solutions that tests alone would miss. 
+Work with us See more jobs See more jobs Senior Applied Scientist, Device connectivity US, CA, Sunnyvale Come join the Device connectivity team in building the next generation of innovative wireless solution that create a magical experience on our products and services. We actively engage in strategic initiatives, foster partnerships with industry and academia, leverage foundational artificial intelligence and large language models to stay at the forefront of the technological advancements. We are seeking an experienced Senior Applied Scientist to serve as a technical leader in our Device Connectivity team, pushing the boundaries of AI/ML for wireless. In this role, you will combine deep technical expertise with scientific leadership to guide the team&#x27;s technical direction, develop next-generation wireless technologies, and drive innovation that directly impacts millions of customers worldwide. Key job responsibilities As a Senior Applied Scientist in the team, you will: - Lead the team technically, setting the technical bar through design reviews, code reviews and hands-on contributions, and fostering a culture of scientific excellence, innovation and operational rigor. - Mentor and coach junior applied scientists and engineers, helping them grow their technical depth, scientific judgment and impact. - Define and drive the AI/ML science and technology roadmap for wireless solutions by developing a deep understanding of Amazon&#x27;s Devices and Services offerings, translating complex business problems into well-defined scientific challenges, and guiding the team&#x27;s work from conception through production. - Identify and lead the development of next-generation wireless and AI/ML technologies, taking on high-risk, high-impact technical directions and turning them into products for customers. - Collaborate with engineering, product and business partners to drive ML development from research through optimization and onto production devices, aligning science investments with product goals while meeting on-device performance, latency and resource constraints. - Balance exploratory research with production delivery timelines, maintaining scientific rigor while meeting business commitments. - Represent the team&#x27;s AI innovations to internal leadership and the external scientific community through leadership reviews, publications, patents and conference presentations. About the team Device Connectivity team is empowering possibilities through wireless innovation on our devices and through services, our vision is to design and develop transformative products and services that consistently exceed our customers&#x27; expectations. Applied Scientist, Fauna US, WA, Bellevue We are seeking a Applied Scientist to push the state of the art in robot learning and help bring capable robots out of the lab and into everyday homes at Fauna Robotics. In this role, you will design novel algorithms across perception, manipulation, sim2real transfer, reinforcement learning, and multi-task learning, closing the gap between research and real-world deployment. You will work where robotics research meets production systems. You&#x27;ll combine hands-on technical work with scientific leadership to guide the team toward the most promising directions. Working closely with software engineers and scientists, you will turn new ideas into robust solutions for dynamic, unstructured home environments. Homes bring challenges that structured settings like warehouses don&#x27;t, and consumer-grade sensors and actuators have real limits, so this work calls for creative, out-of-the-box approaches. Key job responsibilities - Lead technical initiatives in areas such as robotics foundation models, reinforcement learning and manipulation - - Design experiments to identify the limitations of current state-of-the-art models and developing new models or techniques that can surpass these models - Design and implement novel deep learning architectures that push the boundaries of what robots can understand and accomplish - Mentor fellow scientists while maintaining strong individual technical contributions - Collaborate with engineering teams to optimize and scale models for real-world applications - Influence technical decisions and implementation strategies within your area of focus - Experienced in communicating complex technical work to a non-technical audience - The ability to work with minimal guidance, be proactive and to handle ambiguity and the challenge of quickly evolving goals About the team Fauna Robotics, an Amazon company, is building capable, safe, and genuinely delightful robots for everyday life. Our goal is simple: make robots people actually want to live and interact with in everyday human spaces. We believe that future won’t arrive until building for robotics becomes far more accessible. Today, too much effort is spent reinventing the fundamentals. We’re changing that by developing tightly integrated hardware and software systems that make it faster, safer, and more intuitive to create real-world robotic products. Our work spans the full stack: mechanical design, control systems, dynamic modeling, and intelligent software. The focus is not just functionality, but experience. We’re building robots that feel responsive, expressive, and genuinely useful. At Fauna, you’ll work at the frontier of this space, helping define how robots move, manipulate, and interact with people in natural environments. It’s an opportunity to solve hard problems across hardware and software with a team focused on making robotics accessible and joyful to build. If you care about making robotics real for everyone and building systems that are as delightful as they are capable, we’re interested in hearing from you. Manager III, Data Science - AMZ14164.14 US, VA, Herndon Employer: Amazon Data Services, Inc. Position: Manager III, Data Science - AMZ14164.14 Location: Herndon, VA Multiple Positions Available: 1. Lead a team of data scientists in developing and deploying machine learning models for infrastructure capacity planning and demand forecasting at global scale. 2. Design predictive models and statistical frameworks to optimize resource utilization and inform long-term infrastructure investment decisions. 3. Develop risk-based planning approaches utilizing advanced statistical methods and ML techniques to quantify uncertainty and set operational targets. 4. Build and maintain end-to-end ML pipelines for model training, inference, and monitoring in production environments. 5. Collaborate with engineering, product, and finance partners to translate complex business requirements into quantifiable metrics and automated decisionsupport systems. 6. Design experimentation frameworks and model validation methodologies to ensure accuracy and reliability of forecasts. 7. Lead weekly business reviews of model performance, presenting findings and recommendations to senior leadership. 8. Manage and mentor a team of data scientists and engineers across multiple levels, driving best practices in ML development, code quality, and production deployment. 9. Utilize Python, SQL, and cloud-based ML infrastructure to deliver scalable data science solutions. (40 hours / week, 8:00am-5:00pm, Salary Range $175100 - $236900) Amazon.com is an Equal Opportunity – Affirmative Action Employer – Minority / Female / Disability / Veteran / Gender Identity / Sexual Orientation #0000 Senior Applied Scientist, Prime Video - Ads Science US, NY, New York Prime Video is a first-stop entertainment destination offering customers a vast collection of premium programming in one app available across thousands of devices. Prime members can customize their viewing experience and find their favorite movies, series, documentaries, and live sports – including Amazon MGM Studios-produced series and movies; licensed fan favorites; and programming from Prime Video subscriptions such as Apple TV+, HBO Max, Peacock, Crunchyroll and MGM+. All customers, regardless of whether they have a Prime membership or not, can rent or buy titles via the Prime Video Store, and can enjoy even more content for free with ads. Are you interested in shaping the future of entertainment? Prime Video&#x27;s technology teams are creating best-in-class digital video experience. As a Prime Video team member, you’ll have end-to-end ownership of the product, user experience, design, and technology required to deliver state-of-the-art experiences for our customers. You’ll get to work on projects that are fast-paced, challenging, and varied. You’ll also be able to experiment with new possibilities, take risks, and collaborate with remarkable people. We’ll look for you to bring your diverse perspectives, ideas, and skill-sets to make Prime Video even better for our customers. With global opportunities for talented technologists, you can decide where a career Prime Video Tech takes you! Are you passionate about building intelligent systems that personalize experiences for hundreds of millions of customers? Do you want to work at the intersection of deep learning, causal inference, and product optimization, where your models directly shape how customers experience advertising on one of the world’s largest streaming platforms? Prime Video Ads is redefining what ad-supported streaming looks like. We launched ads on Prime Video in 2024 and are now in the process of building the science foundation to make our ad experience the most customer-centric in the industry. Unlike traditional digital advertising where clicks and conversions provide direct feedback, streaming presents unique scientific challenges. Indirect signals, heterogeneous customer responses, and the need to balance monetization with long-term engagement, all at massive scale. Key job responsibilities Our team tackles problems that span the full ML lifecycle, from exploratory research and offline modeling to online experimentation and production deployment. The science challenges include: - Heterogeneous customer responses. The same customer responds differently to ads depending on what they’re watching, how engaged they are, and their broader streaming context. We need to understand and predict this variation to make better advertising decisions in real time. - Signal sparsity in streaming. Unlike search or retail advertising, streaming offers no clicks, no conversions, and limited direct feedback. We must develop creative approaches to infer customer preferences, intent, and tolerance from indirect behavioral signals. - Personalization at scale. A one-size-fits-all ad experience leaves value on the table for both customers and the business. We build systems that adapt ad load, placement, and content to individual viewers across 100M+ customers and 100k+ titles. - Small effects, large variance. Ad interventions typically produce 0.1-2% shifts in engagement, effects easily overwhelmed by natural behavioral variance. Measuring, attributing, and optimizing these small signals requires rigorous experimental design and causal methodologies. - Competing objectives. Revenue, customer engagement, long-term retention, and advertiser value are in tension. We develop principled frameworks to navigate these tradeoffs and optimize for sustainable outcomes rather than any single metric. A day in the life - Lead the research and development of ML models that personalize advertising decisions for 100M+ customers across 100k+ titles, with production deployment in mind - Develop deep learning architectures (multi-task learning, embedding-based representations) for customer behavior prediction at scale - Design and analyze large-scale A/B experiments, applying causal inference techniques to measure and optimize the impact of ad strategies on customer engagement and monetization - Partner with engineering to ensure models meet production latency and scalability requirements - Collaborate with product managers to frame business problems as tractable ML problems and translate findings into product decisions - Shape the team’s scientific roadmap, identifying high-impact research directions About the team The PV Ad CX team’s mission is to create the world’s most customer-centric ad experience for video streaming. We build adaptive systems that determine when, how many, and what ads to show each customer, personalized to their viewing behavior, content context, and engagement patterns. We aspire to transform ad breaks from interruptions into moments that feel relevant and thoughtful. Applied Scientist, Prime Video - Ads Science US, WA, Seattle Prime Video is a first-stop entertainment destination offering customers a vast collection of premium programming in one app available across thousands of devices. Prime members can customize their viewing experience and find their favorite movies, series, documentaries, and live sports – including Amazon MGM Studios-produced series and movies; licensed fan favorites; and programming from Prime Video subscriptions such as Apple TV+, HBO Max, Peacock, Crunchyroll and MGM+. All customers, regardless of whether they have a Prime membership or not, can rent or buy titles via the Prime Video Store, and can enjoy even more content for free with ads. Are you interested in shaping the future of entertainment? Prime Video&#x27;s technology teams are creating best-in-class digital video experience. As a Prime Video team member, you’ll have end-to-end ownership of the product, user experience, design, and technology required to deliver state-of-the-art experiences for our customers. You’ll get to work on projects that are fast-paced, challenging, and varied. You’ll also be able to experiment with new possibilities, take risks, and collaborate with remarkable people. We’ll look for you to bring your diverse perspectives, ideas, and skill-sets to make Prime Video even better for our customers. With global opportunities for talented technologists, you can decide where a career Prime Video Tech takes you! Are you passionate about building intelligent systems that personalize experiences for hundreds of millions of customers? Do you want to work at the intersection of deep learning, causal inference, and product optimization, where your models directly shape how customers experience advertising on one of the world’s largest streaming platforms? Prime Video Ads is redefining what ad-supported streaming looks like. We launched ads on Prime Video in 2024 and are now in the process of building the science foundation to make our ad experience the most customer-centric in the industry. Unlike traditional digital advertising where clicks and conversions provide direct feedback, streaming presents unique scientific challenges. Indirect signals, heterogeneous customer responses, and the need to balance monetization with long-term engagement, all at massive scale. Key job responsibilities Our team tackles problems that span the full ML lifecycle, from exploratory research and offline modeling to online experimentation and production deployment. The science challenges include: - Heterogeneous customer responses. The same customer responds differently to ads depending on what they’re watching, how engaged they are, and their broader streaming context. We need to understand and predict this variation to make better advertising decisions in real time. - Signal sparsity in streaming. Unlike search or retail advertising, streaming offers no clicks, no conversions, and limited direct feedback. We must develop creative approaches to infer customer preferences, intent, and tolerance from indirect behavioral signals. - Personalization at scale. A one-size-fits-all ad experience leaves value on the table for both customers and the business. We build systems that adapt ad load, placement, and content to individual viewers across 100M+ customers and 100k+ titles. - Small effects, large variance. Ad interventions typically produce 0.1-2% shifts in engagement, effects easily overwhelmed by natural behavioral variance. Measuring, attributing, and optimizing these small signals requires rigorous experimental design and causal methodologies. - Competing objectives. Revenue, customer engagement, long-term retention, and advertiser value are in tension. We develop principled frameworks to navigate these tradeoffs and optimize for sustainable outcomes rather than any single metric. A day in the life - Lead the research and development of ML models that personalize advertising decisions for 100M+ customers across 100k+ titles, with production deployment in mind - Develop deep learning architectures (multi-task learning, embedding-based representations) for customer behavior prediction at scale - Design and analyze large-scale A/B experiments, applying causal inference techniques to measure and optimize the impact of ad strategies on customer engagement and monetization - Partner with engineering to ensure models meet production latency and scalability requirements - Collaborate with product managers to frame business problems as tractable ML problems and translate findings into product decisions - Shape the team’s scientific roadmap, identifying high-impact research directions About the team Prime Video Ads is pioneering the use of Generative AI, Deep Learning and Causal ML to empower the next generation of Ads experience in Prime Video. Our vision is to build the world’s most valuable and differentiated ad-supported streaming platform: one where every ad is relevant to the viewer, and every dollar spent by an advertiser delivers measurable results. We are seeking lead applied scientists who have demonstrated experience in advancing state of the art ML algorithms, particularly in Personalization, Relevance, Casual Inference and Gen-AI areas. Your role will be to deliver these innovations as production-ready systems at Amazon scale. Senior Applied Scientist, Alexa Ads IN, KA, Bengaluru Alexa+ is Amazon&#x27;s Generative AI powered personal assistant / agent for consumers, and is becoming the conversational AI interface for Amazon services with the launch of Alexa for Shopping on Amazon.com and mobile app. It enables more natural, personalized conversations and is expanding how customers discover products, services, and entertainment across Amazon. The Alexa Ads science team is developing new advertising experiences for conversational and multimodal AI. Our goal is to help customers discover relevant products and content while protecting the usefulness, natural flow, and trustworthiness of their Alexa experience. We are looking for a Senior Applied Scientist to join our growing team in Bengaluru. You will define and solve research problems across generative AI, natural language processing, recommender systems, personalization, computational advertising, and responsible AI. This role combines scientific leadership with hands-on delivery. You will develop new methods, design rigorous evaluations, and work with engineering and product teams to deploy models in high-scale, real-time systems. You will also help shape the team’s scientific roadmap and mentor other scientists. Key job responsibilities ▪ Lead research and development of machine learning and generative AI solutions for conversational and multimodal advertising. ▪ Develop models that understand customer intent and identify useful advertising opportunities across multi-turn interactions. ▪ Advance semantic retrieval, ranking, recommendation, and personalization methods for screen-first experiences. ▪ Build trust-preserving models that recognize sensitive contexts and help ensure advertising is appropriate for the conversation. ▪ Develop scalable evaluation methods, including human-annotated benchmarks and LLM-based evaluators calibrated against human judgments. ▪ Explore efficient modeling approaches such as prompt optimization, fine-tuning, distillation, and lightweight classifiers that meet production latency and cost requirements. ▪ Design offline experiments, A/B tests, and causal measurement methods to evaluate customer experience and advertising effectiveness. ▪ Conduct hands-on data analysis and build scalable machine learning pipelines. ▪ Partner with software engineers to deploy models in high-scale, real-time production environments. ▪ Work with product managers and partner science teams to translate ambiguous customer and business problems into well-defined scientific problems. ▪ Provide technical leadership, mentor scientists, and raise the scientific standard of the team. ▪ Publish research at top-tier conferences and pursue patents for novel methods where appropriate. A day in the life You might begin the day reviewing results from Weblab experiments (A/B testing) from previous day&#x27;s production data. You could then work with engineers to understand the latency and cost trade-offs involved in deploying different models at Amazon scale. Later, you may collaborate with product managers and annotation teams to refine evaluation criteria for ads relevance, appropriateness, coverage and customer value. You will balance exploratory research with production delivery. Some problems will require adapting recent advances in large language models, while others will require developing new formulations, datasets, metrics, or modeling approaches. You will communicate results to technical and business leaders and help determine which ideas should progress to customer experiments. You will spend time thinking and experimenting about the unsolved problems in this space that can be transformative for the ads business as well as have potential for publications in leading AI and ML conferences. About the team We are a growing science team in Bengaluru solving foundational problems in conversational advertising. The team works across generative AI, natural language understanding, recommendation systems, personalization. Many of our problems do not have established solutions. Advertising in a multi-turn AI conversation requires more than matching an ad to a query. The system must understand the broader context, determine whether an ad would be useful and appropriate, select relevant content, and integrate it without reducing customer trust. Scientists on the team have end-to-end ownership, from defining the research question and creating evaluation datasets through experimentation, production deployment, and measurement. We collaborate with scientists, engineers, and product leaders across Amazon teams in different geographies. 🧪 Greenfield team - you are not joining a mature org with rigid processes. You will shape the science roadmap, pick the problems, and define the culture from day one. 📈 Direct business impact — your models directly drive revenue. No yearly cycles to see if your work matters. 🌏 Global scope, local autonomy — collaborate with scientists and engineers across geographies but own your problem space end-to-end. 🎓 Ship AND Publish: We encourage top-tier publications (NeurIPS, ACL, EMNLP, KDD, ICML, WWW) while ensuring your research hits production. Applied Scientist, Reinforcement Learning, AGI US, CA, Sunnyvale Amazon is looking for an Applied Scientist with a strong deep learning background to help build the training environments that teach large language models to reason, use tools, and complete complex, multi-step tasks. Key job responsibilities You will design, build, and evaluate reinforcement learning environments (RL gyms) for LLM training: realistic, verifiable task environments where models learn through interaction and feedback. This includes defining tasks and reward signals, building the infrastructure to run environments at scale, measuring how well environments transfer into model capability, and developing rigorous methods to verify environment quality and correctness. You will work closely with model training teams to understand where environments are most valuable and iterate based on what the models learn. Your work will directly shape products and services that use generative AI. About the team The Foundational AI (FAI) team has a mission to push the envelope in GenAI with LLMs, in order to provide the best-possible experience for our customers. Member of Technical Staff, Frontier AI &amp; Robotics (FAR) US, CA, San Francisco Join the next revolution in robotics at Amazon&#x27;s Frontier AI &amp; Robotics team, where you&#x27;ll work alongside world-renowned AI pioneers to push the boundaries of what&#x27;s possible in robotic intelligence. As a Member of Technical Staff, you&#x27;ll be at the forefront of developing breakthrough foundation models that enable robots to perceive, understand, and interact with the world in unprecedented ways. You&#x27;ll drive independent research initiatives in areas such as perception, manipulation, science understanding, locomotion, manipulation, sim2real transfer, multi-modal foundation models and multi-task robot learning, designing novel frameworks that bridge the gap between state-of-the-art research and real-world deployment at Amazon scale. In this role, you&#x27;ll balance innovative technical exploration with practical implementation, collaborating with platform teams to ensure your models and algorithms perform robustly in dynamic real-world environments. You&#x27;ll have access to Amazon&#x27;s vast computational resources, enabling you to tackle ambitious problems in areas like very large multi-modal robotic foundation models and efficient, promptable model architectures that can scale across diverse robotic applications. Key job responsibilities - Drive independent research initiatives across the robotics stack, including robotics foundation models, focusing on breakthrough approaches in perception, and manipulation, for example open-vocabulary panoptic scene understanding, scaling up multi-modal LLMs, sim2real/real2sim techniques, end-to-end vision-language-action models, efficient model inference, video tokenization - Design and implement novel deep learning architectures that push the boundaries of what robots can understand and accomplish - Lead full-stack robotics projects from conceptualization through deployment, taking a system-level approach that integrates hardware considerations with algorithmic development, ensuring robust performance in production environments - Collaborate with platform and hardware teams to ensure seamless integration across the entire robotics stack, optimizing and scaling models for real-world applications - Contribute to the team&#x27;s technical strategy and help shape our approach to next-generation robotics challenges A day in the life - Design and implement novel foundation model architectures and innovative systems and algorithms, leveraging our extensive infrastructure to prototype and evaluate at scale - Collaborate with our world-class research team to solve complex technical challenges - Lead technical initiatives from conception to deployment, working closely with robotics engineers to integrate your solutions into production systems - Participate in technical discussions and brainstorming sessions with team leaders and fellow scientists - Leverage our massive compute cluster and extensive robotics infrastructure to rapidly prototype and validate new ideas - Transform theoretical insights into practical solutions that can handle the complexities of real-world robotics applications About the team At Frontier AI &amp; Robotics, we&#x27;re not just advancing robotics – we&#x27;re reimagining it from the ground up. Our team is building the future of intelligent robotics through innovative foundation models and end-to-end learned systems. We tackle some of the most challenging problems in AI and robotics, from developing sophisticated perception systems to creating adaptive manipulation strategies that work in complex, real-world scenarios. What sets us apart is our unique combination of ambitious research vision and practical impact. We leverage Amazon&#x27;s massive computational infrastructure and rich real-world datasets to train and deploy state-of-the-art foundation models. Our work spans the full spectrum of robotics intelligence – from multimodal perception using images, videos, and sensor data, to sophisticated manipulation strategies that can handle diverse real-world scenarios. We&#x27;re building systems that don&#x27;t just work in the lab, but scale to meet the demands of Amazon&#x27;s global operations. Join us if you&#x27;re excited about pushing the boundaries of what&#x27;s possible in robotics, working with world-class researchers, and seeing your innovations deployed at unprecedented scale. Economist III - AMZ9674737 US, NY, New York MULTIPLE POSITIONS AVAILABLE Employer: AMAZON.COM SERVICES LLC Offered Position: Economist III Job Location: New York, New York Job Number: AMZ9674737 Position Responsibilities: Lead pioneering research and collaborate with the chief economist and senior management to architect innovative solutions for complex business problems across retail, international retail, cloud computing, third party merchants, search, Kindle, streaming video, and operations. Drive thought leadership in applying frontier economic thinking to innovate in market design, pricing strategies, forecasting, program evaluation, and online advertising. Design and oversee sophisticated econometric models using extensive data systems, while developing novel methodologies for processing large datasets and contributing to automated system architecture. Lead the advancement of cutting-edge tools from applied micro-econometrics (e.g. experimental design, difference-in-difference, regression discontinuity, and IV) and forecasting (state-of-theart time series models). Drive cross-functional research initiatives leveraging big data tools for complex analysis, mentor junior economists in research excellence, and synthesize groundbreaking findings into presentations for executive leadership. Position Requirements: PhD degree or foreign equivalent in Economics, Finance, or a related field and two years of post-doctoral research or work experience in the job offered or a related occupation. Must have one year of research or work experience in the following skill(s): (1) developing and applying methodologies in program evaluation, forecasting, time series analysis, panel data, and high dimensional problems; (2) using one or more of the following statistical programming languages: Python, Matlab, R, SAS, or Stata to perform data analysis and develop analytical models; and (3) using SQL and big data technologies to design and implement data processing solutions. Amazon.com is an Equal Opportunity-Affirmative Action Employer – Minority / Female / Disability / Veteran / Gender Identity / Sexual Orientation. 40 hours / week, 8:00am-5:00pm, Salary Range $175,100/year to $236,900/year. Amazon is a total compensation company. Dependent on the position offered, equity, sign-on payments, and other forms of compensation may be provided as part of a total compensation package, in addition to a full range of medical, financial, and/or other benefits. For more information, visit: https://www.aboutamazon.com/workplace/employee-benefits.#0000 Data Scientist III - AMZ10563850 US, NY, New York MULTIPLE POSITIONS AVAILABLE Employer: AMAZON.COM SERVICES LLC Offered Position: Data Scientist III Job Location: New York, New York Job Number: AMZ10563850 Position Responsibilities: Own the data science elements of various products to help with data based decision making, product performance optimization, and product performance tracking. Work directly with product managers to help drive the design of the product. Work with Technical Product Managers to help drive the build planning. Translate business problems and products into data requirements and metrics. Initiate the design, development, and implementation of scientific analysis projects or deliverables. Own the analysis, modelling, system design, and development of data science solutions for products. Write documents and make presentations that explain model/analysis results to the business. Bridge the degree of uncertainty in both problem definition and data scientific solution approaches. Build consensus on data, metrics, and analysis to drive business and system strategy. Position Requirements: Bachelor&#x27;s degree or foreign equivalent degree in Statistics, Applied Mathematics, Economics, Engineering, Computer Science or a related field and three years of experience in the job offered or a related occupation. Must have three years of experience in the following skills: (1) building statistical models and machine learning models using large datasets from multiple resources; (2) building complex data analyses by leveraging scripting languages including Python, Java, or related scripting language; and (3) communicating with users, technical teams, and management to collect requirements, evaluate alternatives, and develop processes and tools to support the organization. Amazon.com is an Equal Opportunity-Affirmative Action Employer – Minority / Female / Disability / Veteran / Gender Identity / Sexual Orientation. 40 hours / week, 8:00am-5:00pm, Salary Range $175,100/year to $236,900/year. Amazon is a total compensation company. Dependent on the position offered, equity, sign-on payments, and other forms of compensation may be provided as part of a total compensation package, in addition to a full range of medical, financial, and/or other benefits. For more information, visit: https://www.aboutamazon.com/workplace/employee-benefits.#0000 See more jobs 
+About 
+Research areas 
+Blog 
+Publications 
+Conferences 
+Code and datasets 
+Academia 
+Amazon News 
+Amazon Developer 
+Amazon Web Services 
+Awards and recognitions 
+Newsletter 
+Careers 
+FAQs Get more from Amazon Science Subscribe to our newsletter 
+Amazon.com | Conditions of Use | Privacy | © 1996-2026 Amazon.com, Inc. or its affiliates Social 
+bluesky 
+threads 
+twitter 
+instagram 
+youtube 
+facebook 
+linkedin 
+github 
+rss</pre><button id="atlas-theme-toggle" type="button" aria-label="切换为浅色主题" aria-pressed="false">☀️ 浅色</button>
+<script id="atlas-theme-script">
+(()=>{
+  const root=document.documentElement;
+  const button=document.getElementById('atlas-theme-toggle');
+  button.addEventListener('click',()=>{
+    const light=root.dataset.theme!=='light';
+    root.dataset.theme=light?'light':'dark';
+    button.textContent=light?'🌙 深色':'☀️ 浅色';
+    button.setAttribute('aria-pressed',String(light));
+    button.setAttribute('aria-label',light?'切换为深色主题':'切换为浅色主题');
+    window.dispatchEvent(new Event('atlas-theme-change'));
+  });
+})();
+</script></body></html>
