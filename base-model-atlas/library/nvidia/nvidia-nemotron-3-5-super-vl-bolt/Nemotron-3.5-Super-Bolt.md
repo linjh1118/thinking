@@ -8,6 +8,10 @@ release_date: 2026-10-15
 url: "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16"
 ---
 
+> [!note] 2026-12-05同族阶段补充
+> [[Nemotron-Bolt-E2B|12月4日开放尺寸的详细笔记]]与[[nemotron_bolt_e2b_poster_zh.html|中文Poster]]已补；保留本族原始首发与旧服务合同，不按新尺寸、BF16/量化SKU另计通用新代。
+
+
 # Nemotron 3.5 Super VL / Bolt
 
 > [!tldr] 核心判断

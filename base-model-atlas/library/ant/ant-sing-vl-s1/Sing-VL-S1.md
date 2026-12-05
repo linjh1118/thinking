@@ -8,6 +8,10 @@ updated: 2026-12-02
 tags: [model-note, base-model, singvl]
 ---
 
+> [!note] 2026-12-05官方数值修订
+> 当前27B卡Vision Index从84.496改为84.2976，12,210完成/0错误不变。本文采用新值，旧src原卡保留历史；GGUF只是同权重量化格式，不加新模型或日级事件。
+
+
 > [!important] 2026-12-02 当前资料修订
 > 27B版本沿用同一类型化决策家族，底座为Qwen3.5-27B；不另算正代或首发事件。4B历史结果不与27B当前结果混用，首发日仍待核。
 
@@ -165,7 +169,7 @@ HTTP示例通过`/v1/systemone`提供决策，`/health`暴露attention/context�
 
 27B每问题一次完整前向，full-attention双向而GDN仍causal，最后输入位置读取候选token logits；不生成解释文本。Choice/Noul/Score和最多4图沿用，Score期望仍用零起始等级，不是校准置信度。当前公共协议Scheme1v2、BF16 SDPA、原始顺序、T1；文本65536/带图10000 tokens，单图面积65536–1806336。这与4B旧像素上限分别记录。
 
-Decision Index 0.3：Text **74.50**，140178完成/0错误；Vision **84.496**，12210完成/0错误。零错误指执行覆盖，不是答案全对。完整表含11视觉/43文本行，七项†独立报告且排除Text Index，不能把全部43项简单平均。HLE13.17、其Skill0.00，MMMU-Pro61.39、R-BenchM63.16说明弱项仍存在。训练loss/详细数据及独立复测仍缺。
+Decision Index 0.3：Text **74.50**，140178完成/0错误；Vision **84.2976**，12210完成/0错误。零错误指执行覆盖，不是答案全对。完整表含11视觉/43文本行，七项†独立报告且排除Text Index，不能把全部43项简单平均。HLE13.17、其Skill0.00，MMMU-Pro61.39、R-BenchM63.16说明弱项仍存在。训练loss/详细数据及独立复测仍缺。
 
 文本可按question batching，图像顺序与标记一一对应；无标记时前插。80GB是短示例建议，不能保证65K长输入显存。量化分发和27B不同尺寸都合并原家族。候选softmax随候选定义改变，不直接等于现实事件概率。
 
@@ -174,7 +178,7 @@ Decision Index 0.3：Text **74.50**，140178完成/0错误；Vision **84.496**�
 | Panel | Public Index | Completed requests | Inference errors |
 | --- | ---: | ---: | ---: |
 | Text | **74.50** | 140,178 | 0 |
-| Vision | **84.496** | 12,210 | 0 |
+| Vision | **84.2976** | 12,210 | 0 |
 
 
 

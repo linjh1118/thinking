@@ -8,6 +8,10 @@ release_date: 2026-10-28
 url: "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B"
 ---
 
+> [!note] 2026-12-05评测提示模板补充，非新模型
+> 当前卡增加multispeaker-sot.dai-masr：逐字包含fillers、数字写口语、无标点大小写、稳定spk标签、thinking=false。新增模板不证明重新训练或40语种全面提升；保留10月原族日期与旧评测边界。
+
+
 # Nemotron 3.5 Transcribe
 
 > [!tldr] 我的判断
