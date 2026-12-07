@@ -9,7 +9,7 @@ topic: "13_base_model"
 status: reading
 html_tabs: true
 created: 2026-12-06
-updated: 2026-12-06
+updated: 2026-12-07
 ---
 
 # WeMM-Decision：多模态一次前向决策与受限证据边界
@@ -60,6 +60,10 @@ WeMM-Ecom、WeMM-Video与本族任务接口不同，保留各自专项分支；�
 “deterministic structured decisions”和“calibrated”都是官方卡用词，当前没有跨运行一致性、ECE/Brier、置信度可靠性图或校准集披露，不能写成已验证结论。score的连续期望不等于整数等级，也不等于confidence；对阈值或等级的业务映射应固定在评测协议中，不能事后选择最优解释。
 
 受限源码使我们不能把LemonDecider的末token线性读出、非因果attention或每题独立forward直接套到这里。两者同样叫system-one，也不证明实现相同。HF文件列表有`readout.safetensors`、engine/runtime/fast/kernels/server及OCR目录，只能证明这些名称出现在仓库清单，不能替代源码阅读。
+
+
+> [!note] 2026-12-07安装说明修订，非新模型
+> 四份当前官方卡只补充安装路径：CUDA12.8/12.9主机可先装cu128的PyTorch2.11.0/torchvision0.26.0；CUDA13.0+主机按卡称可用默认PyPI cu130。requirements之后单独安装causal-conv1d1.7.0，原命令临时移除三个pip/NVIDIA环境约束并使用no-build-isolation/no-deps。这里只归档官方说明，不在用户环境执行、不修改训练依赖；未证实新权重、校准或能力变化，12/5官方publish日与四尺寸合族不变。原卡与新卡分别保留，manual gated及源码/原图缺口继续保留。
 
 ## 四个尺寸与资源建议
 
