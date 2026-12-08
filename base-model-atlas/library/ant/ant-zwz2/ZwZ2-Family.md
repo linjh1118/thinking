@@ -124,3 +124,9 @@ MMLongBench带星号，是V-RAG、ImageMM-NIAH、VH-Multi等视觉核心的25个
 新卡沿用EvidenceConnect约20k、3–7相关区域构造，privileged crops仅用于构造，推理给整图和区域轮廓，不需要zoom工具；GRPO前没有额外SFT。新变体没有独立成绩表，不能把旧27B分数写成Qwen3.8测得。Transformers5.13.1示例沿用Qwen3_5ForConditionalGeneration，需官方chat template、enable_thinking=False、greedy与2048输出预算，答案格式<answer>。改变系统提示可能破坏格式；本轮未运行模型。
 
 官方原卡保存在src/updates/20261201/；[新基座模型卡](https://huggingface.co/inclusionAI/ZwZ2-27B-Qwen3.8)。对比不同底座必须保持图像、区域、解码和评价一致，当前没有单变量因果结论。
+
+
+## 2026-12-08 官方资料修订（非新正代）
+
+> [!note]
+> 当前27B卡补充25基准结果原图与AgentVista口径：完整209题，API失败计错，Qwen3.8-27B 11.96%、ZwZ2 21.05%；MMLongBench仅visual-core 25个非Counting子任务。官方新图已保存，属于资料补充，无新权重或首发证据。

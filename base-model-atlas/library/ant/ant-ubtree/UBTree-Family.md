@@ -155,3 +155,9 @@ JSON里每方法670请求（除AIME30外其余各128），每数据集一次run�
 | `docs/` | Installation, serving, training, validation, and release guides |
 | `index.html`, `static/` | Website, diagrams, logos, and demos |
 
+
+
+## 2026-12-08 官方资料修订（非新正代）
+
+> [!note]
+> 当前卡补充 temperature=1 的670题加权汇总：UBTree有效接受长度4.943、626.90 TPS，对照DFlash2为3.931、565.67 TPS，即1.108×。原greedy六数据集算术均值845.18/660.99仍为另一口径，不能混比。共同TP8、并发1、BF16、xhigh、8192输出cap，包含prefill/thinking/answer；单次运行，未本地复测，不作为新模型。

@@ -9,13 +9,13 @@ topic: "13_base_model"
 status: reading
 html_tabs: true
 created: 2026-12-06
-updated: 2026-12-07
+updated: 2026-12-08
 ---
 
 # WeMM-Decision：多模态一次前向决策与受限证据边界
 
 > [!tldr]
-> 腾讯公开了一族面向文本、图像和视频的类型化决策模型：给定状态与问题，直接返回选择概率、肯定概率或有序评分，模型卡声明一次前向、不生成自由文本。4B、9B、27B、35B-A3B是同一个专项 family，合并成一个支线节点。当前最值得研究的是“把多模态判断变成稳定的类型化接口”，公开资料尚不足以证明校准、速度或任务准确率优势。
+> 腾讯公开了一族类型化决策模型，12/8 当前卡的输入声明为文本和图像（原卡的视频声明已撤回）：给定状态与问题，直接返回选择概率、肯定概率或有序评分，模型卡声明一次前向、不生成自由文本。4B、9B、27B、35B-A3B是同一个专项 family，合并成一个支线节点。当前最值得研究的是“把多模态判断变成稳定的类型化接口”，公开资料尚不足以证明校准、速度或任务准确率优势。
 
 > [!warning] 资料不足：卡可读，代码与示例图未取得
 > 四份官方卡已逐份阅读，主要差异是尺寸、骨干、资源建议和定位。HF metadata显示四仓均为manual gated；推理README、建模源码、发票图片和commit历史返回401。本轮没有申请访问、下载权重、执行trust_remote_code或实测模型。未取得技术报告、训练数据、损失、校准方法、基准表、上下文长度与同机延迟；下文将模型卡声明与可核验证据分开。两张图是本人根据卡片制作的手绘示意，不能冒充官方实验图。
@@ -43,27 +43,31 @@ WeMM-Ecom、WeMM-Video与本族任务接口不同，保留各自专项分支；�
 > [!tldr]
 > 三种输出是不同合同：choice在候选中选，noul输出肯定概率，score按有序rubric给期望分。输出token为0并不消除长输入、视觉编码、运行时处理和传输成本。
 
-![手绘机制：多模态状态与问题经一次前向返回三种决策；仅为官方卡声明示意](src/assets/handdrawn-method.png)
+![手绘机制：多模态状态与问题经一次前向返回三种决策；仅为官方卡声明示意](src/assets/method_20261208.png)
 
 官方Python入口为`AutoModel.from_pretrained(..., trust_remote_code=True, dtype=torch.bfloat16, attn_implementation="sdpa", device="cuda:0")`，随后调用`model.system_one(state=..., questions=..., images=...)`并用`model.close()`释放资源。这里仅转录接口，不执行这些命令。与普通聊天不同，示例没有messages往返、逐token答案或回答文字解析。
 
 |字段或输出|官方卡明确内容|仍未核实的内容|
 |---|---|---|
 |state|自由文本或结构化JSON状态|序列化、截断与最大长度规则|
-|images / videos|声称支持单图、多图、视频；发票示例使用images列表|视觉分辨率、帧采样、OCR处理、视频参数格式|
+|images|当前卡声明文本和图像；max_pixels=1,638,400，默认 PP-OCRv6_small|原视频声明已撤回；源码/视觉处理执行未核|
 |questions|按问题名组织；每题指定type和instructions|多题是否共享骨干前向、批处理与调度方式|
-|choice|最多255个自定义选项；返回所选项、概率分布、confidence|读出位置、head结构、并列概率处理、校准温度|
+|choice|最多255选项；当前卡声明FP32 255-way code readout|读出位置、并列处理、校准温度与代码实现仍未核|
 |noul|肯定答案概率，范围[0,1]|业务阈值、拒绝区间、未知情况如何表达|
 |score|2–10级有序rubric；期望连续分、每级分布、confidence|等级索引与分数范围、confidence计算公式|
 |single pass|卡片称一次forward，output_tokens=0，无自由文本生成|准确的前向边界、图像编码次数、吞吐与端到端延迟|
 
 “deterministic structured decisions”和“calibrated”都是官方卡用词，当前没有跨运行一致性、ECE/Brier、置信度可靠性图或校准集披露，不能写成已验证结论。score的连续期望不等于整数等级，也不等于confidence；对阈值或等级的业务映射应固定在评测协议中，不能事后选择最优解释。
 
-受限源码使我们不能把LemonDecider的末token线性读出、非因果attention或每题独立forward直接套到这里。两者同样叫system-one，也不证明实现相同。HF文件列表有`readout.safetensors`、engine/runtime/fast/kernels/server及OCR目录，只能证明这些名称出现在仓库清单，不能替代源码阅读。
+12/8 当前官方卡已明确 BF16 骨干、noncausal_full_attention 与 FP32 255路读出，相关证据从“文件名线索”升级为卡片明确声明；源码仍受限，末token位置、每题独立forward和实际执行逻辑不能照搬LemonDecider。HF文件列表有`readout.safetensors`、engine/runtime/fast/kernels/server及OCR目录，只能证明这些名称出现在仓库清单，不能替代源码阅读。
 
 
 > [!note] 2026-12-07安装说明修订，非新模型
 > 四份当前官方卡只补充安装路径：CUDA12.8/12.9主机可先装cu128的PyTorch2.11.0/torchvision0.26.0；CUDA13.0+主机按卡称可用默认PyPI cu130。requirements之后单独安装causal-conv1d1.7.0，原命令临时移除三个pip/NVIDIA环境约束并使用no-build-isolation/no-deps。这里只归档官方说明，不在用户环境执行、不修改训练依赖；未证实新权重、校准或能力变化，12/5官方publish日与四尺寸合族不变。原卡与新卡分别保留，manual gated及源码/原图缺口继续保留。
+
+
+> [!note] 2026-12-08：架构披露修订，不推断新 checkpoint
+> 最新四卡明确默认 OCR 在 PyTorch/Transformers 进程内运行，图像上限 1,638,400 pixels，chars≥100 且 alnum≥4 时将 OCR 文本注入提示；不需要安装 PaddlePaddle。27B 默认 Depth-Recurrent Loop 将64个物理层执行为88次层调用，重复[24,36)与[36,48)两段，alpha=0.25，可开关；“一次forward”因此不意味着每个物理层只调用一次。四尺寸默认batch分别8/8/8/4，Decision Index引擎声明max_batch_tokens8192。当前只核对卡片，未取得loop/OCR源码、校准与基准结果；不能把这些新披露当作已证权重更新或性能提升，不新增发布事件。12/5首次公开阶段保持。
 
 ## 四个尺寸与资源建议
 
@@ -79,7 +83,7 @@ WeMM-Ecom、WeMM-Video与本族任务接口不同，保留各自专项分支；�
 
 4B定位低延迟高吞吐，9B强调精度效率平衡，27B定位高精度dense，35B-A3B强调大容量与稀疏活跃计算。这些定位不是四尺寸实测排名。HF公开参数计数分别为4,539,265,536、8,392,695,024、26,085,330,160、34,598,622,576；与名称里的4/9/27/35B并不完全一致，分母组成未披露，保留两种口径，不自行补齐视觉/OCR/readout归因。
 
-依赖声明为Python3.10+，在Python3.12/CUDA12.x测试。卡片举例4B可用L4/A10/4090，9B可用L4/4090，27B与35B举A800/H20/H100。不能据此断言某张卡在任意多图/视频或高并发下都不OOM。官方推荐的`inference/quickstart.sh`、`run_infer.py --demo`及HTTP/CLI完整用法链接目前401；没有为跑通它们修改用户机器环境。
+依赖声明为Python3.10+，在Python3.12/CUDA12.x测试。卡片举例4B可用L4/A10/4090，9B可用L4/4090，27B与35B举A800/H20/H100。不能据此断言某张卡在任意多图或高并发下都不OOM。官方推荐的`inference/quickstart.sh`、`run_infer.py --demo`及HTTP/CLI完整用法链接目前401；没有为跑通它们修改用户机器环境。
 
 ## 三个官方示例与使用场景
 
