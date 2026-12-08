@@ -142,3 +142,9 @@ Preview可用于探索typed决策接口，但评分模型与业务效益要分�
 关联：[[Topics/13_base_model/Ant_Ling/Variants/2610_LemonDecider/LemonDecider-Preview|LemonDecider Preview]] · [[Topics/13_base_model/Google_Gemini/Variants/261204_MedGemma_2/MedGemma-2|MedGemma 2]]。比较的是证据边界与工作流，不把不同任务的分数直接相减。
 
 > 📊 相关可视化: [[Topics/13_base_model/Ant_Ling/Variants/2610_LemonDecider/lemondecider_preview_poster_zh.html|中文 Poster]]
+
+
+## 2026-12-08 官方资料修订（非新正代）
+
+> [!note]
+> 当前原卡删除两处“public-evaluation-derived / benchmark-track”解释文字，不能据此证明 checkpoint 或训练语料变干净。原11/4、12/6归档证据及评测污染边界继续保留；不补写clean-data结论，不新建发布事件。
