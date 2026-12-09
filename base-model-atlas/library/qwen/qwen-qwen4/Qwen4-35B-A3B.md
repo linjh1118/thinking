@@ -6,7 +6,7 @@ topic: "13_base_model"
 status: reading
 html_tabs: true
 created: 2026-12-05
-updated: 2026-12-05
+updated: 2026-12-09
 release-date: "2026-12-04（同族开放阶段）"
 url: "https://huggingface.co/Qwen/Qwen4-35B-A3B"
 tags: [model-note, base-model, official-source, agent-training]
@@ -97,3 +97,7 @@ HF合作文的H200141GB、BF16＋低精度KV/MTP两草稿设置：vLLM单请求�
 
 > [!note]
 > 两份35B-A3B BF16/FP8卡声明仅更新MTP辅助模块改善生成速度，主模型权重不变、质量预期不受影响；本轮无独立速度实测，不增正代或尺寸叶。百炼全球部署/缓存价/限流是服务变化；HappyWan仅证实12/7百炼上新，其底层族与原始首发待核，暂不当作新基座发布。
+
+## 2026-12-09资料修订：MTP更新明确日期
+
+12/9复核BF16/FP8卡，为既有MTP说明补上Update(2026/12/07)。卡仍明确主模型权重不变、只更新辅助预测模块；不新增12/7正代，也不把速度更新写成输出质量实测提升。

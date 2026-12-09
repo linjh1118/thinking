@@ -1,0 +1,119 @@
+Magenta RealTime 3: A Full-Duplex Live Accompaniment Model
+Plugins
+Demos
+Blog
+Research
+Plugins
+Demos
+Blog
+Research
+Magenta RealTime 3: A Full-Duplex Live Accompaniment Model
+Dec 8, 2026
+App (MacOS)
+Code
+Model
+Today, we’re introducing Magenta RealTime 3 (MRT3), an open-weights, local music model for
+live accompaniment
+. MRT3 continuously processes an incoming audio stream and plays along, dynamically adapting to changes in harmony and rhythm while also
+following style and role steering
+.
+Made for Playing
+Part of the joy of playing music is finding that flow state of simultaneously listening and responding to what you hear. This has been the motivation behind our work on
+live music models
+: cutting-edge generative models that let you play music while staying in the flow.
+Our previous models focused on style and MIDI controls. With MRT3, we take this even further, allowing any live audio stream to become the control. Plug in an instrument, hum a melody, or feed in your DAW output, and MRT3 responds in real time. It supports everything from live accompaniment to layering to rapid musical exploration.
+Magenta RealTime
+Magenta RealTime 2
+Magenta RealTime 3
+Live music generation
+✅
+✅
+✅
+Control modalities
+Text / audio prompts
+MIDI
+🎹, Text / audio
+Live audio 🎙️
+, Text / audio
+Hardware required
+TPU / GPU
+MacBook
+MacBook
+Frame size
+2 s
+40 ms
+40 ms
+Model sizes
+760M / 220M
+2.4B / 230M
+2.3B
+Artist in the loop
+One of Magenta’s guiding principles has always been developing models with direct feedback from artists and musicians. For MRT3, we had the pleasure of working with virtuoso improviser, Grammy award-winning violinist and composer
+Charles Yang
+.
+In a series of sessions, we explored how a virtuoso like Charles could use MRT3 to bring a different dimension to violin performance. We tested how far we could push the model to respond to Charles’ playing, keeping the surprise and magic of improvisation, while also giving us the reliability needed to take this on stage.
+Much of what we discovered through this process directly informed the final design. When early prototypes of the model leaned too much into simple imitation, we pushed the model to encourage more musical dialogue and back and forth, leading to richer musical outcomes.
+This process of balancing the model between following and leading became the theme for a live performance at
+Google Zeitgeist
+, which opened with an improvised contrapuntal duet and evolved into accompaniment by waves of layered textures. While our initial research laid the technical foundations for this new A2A approach, working with Charles helped us develop MRT3 into a rich tool for musical exploration.
+How does it work?
+MRT3 is a full-duplex audio-to-audio model
+: it continuously processes an incoming audio stream and adaptively plays along with it, predicting 320 ms into the future in order to stay in
+sync with the input
+, while also
+following live style and role steering
+.
+Like MRT2, it has a fully causal architecture operating over discrete
+SpectroStream
+tokens and uses a
+hierarchical temporal-depth decoder
+with sliding-window self-attention and attention sinks for unbounded streaming. To handle continuous audio input, MRT3 adds a causal conditioning encoder that processes the incoming audio stream, concatenated at each frame with role and
+MusicCoCa
+style embeddings, and injects it into the temporal decoder via streaming cross-attention.
+Keeping Time Inside the Model
+Playing music with a partner and synchronizing requires being simultaneously aware of both your own rhythmic timing and that of your partner. This phenomenon of entrainment has been studied extensively in humans, but does a model trained only for next token prediction possess such relational awareness?
+We conducted a mechanistic interpretability study on MRT3 and were surprised to find that the model does in fact explicitly track the separate timing of both itself and its partner. The visualization above shows this beat tracking as the model (blue) plays drums along with a piano (red) that slowly speeds up over time. Note how the model’s clock speed for its own playing cuts in half when it starts to play a half-time feel, while the clock tracking the piano keeps at the original speed.
+The model’s residual stream (3072 dimensions) contains two 2-dimensional subspaces whose activations form internal clocks that circularly oscillate in time with the music. One subspace tracks the input and is driven by cross-attention from the encoder (red) and the other tracks the output and is driven by self-attention in the decoder (blue). These subspaces are nearly orthogonal to each other, so the model can separately keep track of itself and its partner without interference.
+These are just some of the emergent phenomena we’ve found so far, along with beat-locked attention heads and similar harmonic subspaces. We look forward to continuing this research and shedding more light on how MRT3 understands and adapts to music.
+Technical Details
+Predicting ahead to stay in sync.
+In full-duplex audio, every stage of the pipeline adds delay: frame collection, codec encoding, model inference, codec decoding, and hardware audio I/O. A model that generates output for the frame it just heard would therefore always trail the player. Instead, MRT3 is trained with an 8-frame (320 ms) causal offset: at step
+i
+, it generates output frame
+x
+i
+conditioned only on live audio up to frame
+i
+− 8. Predicting 320 ms ahead turns that observation lag into a fixed latency budget, allowing the decoded output to land in phase with the incoming audio without a click track or external tempo clock.
+Balancing listening and playing.
+Autoregressive (AR) A2A training admits two opposing shortcuts: following the input too literally, or ignoring it altogether. Similar to prior accompaniment work, we train on disjoint stem pairs, but add an explicit target-role token to ensure the model learns to generate complementary parts.
+The harder causal AR problem is exposure bias: under teacher forcing, the model’s own past output
+x
+<
+i
+already carries strong cues for tempo, harmony, and timbre, so temporal self-attention can dominate next-token prediction, leaving cross-attention to the live input underutilized. Prior live systems sidestep this by injecting an external oracle clock or dropping autoregressive modeling altogether. We instead address it directly at training time through two mechanisms: decoder noise injection and
+Distance-Aware Dropout
+(DAD). During training, DAD stochastically drops temporal self-attention to past generated frames with a probability that grows with distance, while leaving cross-attention to the live input untouched. Forced to rely on the input for musical structure during training, the model stays responsive at inference, even with dropout disabled.
+Local real-time inference.
+MRT3 runs locally on Apple Silicon through our
+open-source C++/MLX streaming engine
+, sustaining a throughput of one frame every 40 ms (RTF < 1). This is made possible by a fixed-size sliding-window KV cache, 8-bit quantization, and single-pass CFG distillation (collapsing four guidance passes into one). Finally, each frame passes through four pipelined stages, collecting input audio, codec encoding, running the model, and decoding back to audio, using 160 ms of the 320 ms anticipation window. The remaining 160 ms absorbs variable I/O round-trip across microphones, headphones, and interfaces, tuned via an
+offset calibration knob
+, so MRT3’s output locks tightly to your hardware.
+What’s Next?
+While free improvisation can be rewarding, it is often useful to be able to lock in some aspects of musical structure ahead of time, so that not every change is spontaneous. Supporting this type of planning poses an interesting research challenge, as different genres exhibit different long-term structures and use different conventions for describing these musical forms. We look forward to developing intuitive and extensible song-level controls in the future.
+Citation
+Please cite our work as:
+Magenta Team. “Magenta RealTime 3: A Full-Duplex Live Accompaniment Model”. https://g.co/magenta/magenta-realtime-3. December 2026
+@article{mrt3,
+  title  = {Magenta RealTime 3: A Full-Duplex Live Accompaniment Model},
+  author = {Magenta Team},
+  year   = {2026},
+  note   = {https://g.co/magenta/magenta-realtime-3}
+}
+Discord
+Twitter
+Blog
+GitHub
+Privacy
+Terms

@@ -8,7 +8,7 @@ url: "https://huggingface.co/nvidia/Cosmos3-Nano"
 tags: [model-note, world-model, physical-ai, agent-training]
 status: read
 created: 2026-10-21
-updated: 2026-11-10
+updated: 2026-12-09
 ---
 
 # Cosmos3：把世界理解与多模态生成放进一个家族
@@ -290,3 +290,7 @@ vLLM 的 Reasoner、vLLM-Omni、Diffusers、SGLang 不能混为同一后端。�
 - [[Topics/13_base_model/NVIDIA_Nemotron/Variants/2610_Cosmos3_Nano_Sim_Bimanual/Cosmos3-Nano-Sim-Bimanual|双臂与相机交互]]
 
 > 📊 相关可视化：[[cosmos3_family_poster_zh.html|中文 Poster]]
+
+## 2026-12-09资料修订：官方代码仓链接迁移
+
+12/9六张Cosmos3卡将cosmos-framework/.agents/skills链接迁至NVIDIA/cosmos/skills；Auto卡还修订指令路径。属于源码导航/用法变化，未取得新checkpoint发布证据，不新增日期事件。已保存变动卡，不执行安装或示例。

@@ -4,7 +4,7 @@ type: model-note
 html_tabs: true
 status: reading
 created: 2026-11-20
-updated: 2026-11-20
+updated: 2026-12-09
 tags: [model-note, base-model, invoker]
 ---
 
@@ -92,3 +92,7 @@ Invoker分别对CWM130/8/2、Stream116/4/20、Solar88/2/50（胜/平/负）。�
 > 📊 相关可视化: [[invoker_render_poster_zh.html]]
 
 [[WeVisForensics]]
+
+## 2026-12-09资料修订：proxy视频分辨率勘误
+
+12/9官方CodeWorldModel仓说明把proxy视频从448×256修正为1344×768，24FPS不变，首图仍1344×768 RGB。这是当前示例/接口说明修订，不能据README改字断言更换模型权重。历史材料分别保存。

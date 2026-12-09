@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MRT3 Distance-Aware Dropout</title>
+<style>
+html, body { margin: 0; padding: 0; background: #FFFFFF; overflow: hidden; }
+.wrap {
+  max-width: 820px; margin: 0 auto; padding: 8px 10px 6px;
+  background: #FFFFFF;
+  font-family: "Google Sans", "Product Sans", "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  color: #202124;
+}
+canvas { display: block; width: 100%; }
+.controls {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 8px 14px; padding: 8px 18px 2px; margin-top: 4px;
+  border-top: 1px solid #ECEEF0; font-size: 13.5px; color: #5F6368;
+}
+.modes { display: flex; gap: 6px; align-items: center; }
+.pill {
+  font: inherit; font-weight: 500; font-size: 13px;
+  padding: 4px 14px; border-radius: 999px;
+  border: 1.2px solid #DADCE0; background: #FFFFFF; color: #3C4043;
+  cursor: pointer; transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+.pill:hover { border-color: #9AA0A6; }
+.pill.on { background: #202124; color: #FFFFFF; border-color: #202124; }
+.slider-wrap { display: flex; align-items: center; gap: 8px; }
+input[type=range] { accent-color: #4A7EE8; width: 130px; cursor: pointer; }
+.readout {
+  color: #202124; font-variant-numeric: tabular-nums;
+  min-width: 158px; font-size: 13px;
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <canvas id="c" role="img" aria-label="Interactive animation of Distance-Aware Dropout: output self-attention drops distant past frames with probability rho_alpha(d) during training and applies no dropout at inference."></canvas>
+  <div class="controls">
+    <div class="modes" id="modes"></div>
+    <label id="alab" class="slider-wrap">
+      <i>α</i>
+      <input id="alpha" type="range" min="0.85" max="0.95" step="0.005" value="0.90">
+      <span id="readout" class="readout"></span>
+    </label>
+  </div>
+</div>
+<script>
+const FONT = '"Google Sans", "Product Sans", "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+const R = 0.999, N = 50, STEP_MS = 450;
+
+const ICON = {
+  robot: '<path fill="COL" stroke="none" d="M17.5 15.5c0 1.11-.89 2-2 2s-2-.89-2-2 .9-2 2-2 2 .9 2 2m-9-2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.89 2-2-.89-2-2-2M23 15v3c0 .55-.45 1-1 1h-1v1c0 1.11-.89 2-2 2H5a2 2 0 0 1-2-2v-1H2c-.55 0-1-.45-1-1v-3c0-.55.45-1 1-1h1c0-3.87 3.13-7 7-7h1V5.73c-.6-.34-1-.99-1-1.73 0-1.1.9-2 2-2s2 .9 2 2c0 .74-.4 1.39-1 1.73V7h1c3.87 0 7 3.13 7 7h1c.55 0 1 .45 1 1m-2 1h-2v-2c0-2.76-2.24-5-5-5h-4c-2.76 0-5 2.24-5 5v2H3v1h2v3h14v-3h2z"/>',
+};
+const imgs = {};
+function drawIcon(ctx, n, col, x, y, s, a = 1) {
+  const k = n + col;
+  if (!imgs[k]) {
+    const im = new Image();
+    im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="${col}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[n].replace(/COL/g, col)}</svg>`
+    );
+    imgs[k] = im;
+  }
+  const im = imgs[k];
+  if (im.complete && im.naturalWidth) {
+    ctx.globalAlpha = a;
+    ctx.drawImage(im, x, y, s, s);
+    ctx.globalAlpha = 1;
+  }
+}
+
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d');
+const al = document.getElementById('alpha');
+const LW = 804, LH = 258;
+let lastW = 0, lastDpr = 0;
+function resize() {
+  const W = Math.round(cv.clientWidth || LW);
+  const dpr = window.devicePixelRatio || 1;
+  if (W === lastW && dpr === lastDpr) return;
+  lastW = W; lastDpr = dpr;
+  const H = Math.round(LH * W / LW);
+  cv.style.height = H + 'px';
+  cv.width = Math.round(W * dpr);
+  cv.height = Math.round(H * dpr);
+}
+window.addEventListener('resize', resize);
+resize();
+
+let mode = 'Training', kept = [], lastStep = 0;
+const rho = (d, a) => Math.max(0, R - Math.pow(a, d));
+
+['Training', 'Inference'].forEach(m => {
+  const b = document.createElement('button');
+  b.textContent = m; b.dataset.m = m; b.className = 'pill';
+  b.onclick = () => { mode = m; ui(); resample(); render(); };
+  document.getElementById('modes').appendChild(b);
+});
+function ui() {
+  document.querySelectorAll('[data-m]').forEach(b => b.classList.toggle('on', b.dataset.m === mode));
+  const tr = mode === 'Training';
+  al.disabled = !tr;
+  document.getElementById('alab').style.opacity = tr ? 1 : 0.45;
+  document.getElementById('readout').innerHTML = tr
+    ? '= ' + Number(al.value).toFixed(3) + ' &nbsp;·&nbsp; <i>ρ</i>(1 s) = ' + rho(25, Number(al.value)).toFixed(2)
+    : '= 1.0 &nbsp;·&nbsp; No dropout';
+}
+al.oninput = () => { ui(); resample(); render(); };
+
+function resample() {
+  const a = Number(al.value);
+  kept = Array.from({ length: N + 1 }, (_, d) => mode === 'Inference' || d === 0 || Math.random() >= rho(d, a));
+}
+ui(); resample();
+
+function dot(x, y, r, fill, alpha = 1) {
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = fill;
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.globalAlpha = 1;
+}
+function dashedDot(x, y, r, stroke, lw = 1.3) {
+  ctx.setLineDash([2.2, 2]);
+  ctx.strokeStyle = stroke;
+  ctx.lineWidth = lw;
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.lineWidth = 1;
+}
+
+function render() {
+  const s = cv.width / LW;
+  ctx.setTransform(s, 0, 0, s, 0, 0);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(0, 0, LW, LH);
+
+  const IN_DARK = '#202124', IN_MUTED = '#5F6368';
+  const OUT_DARK = '#1D429E', OUT_MID = '#4A7EE8', OUT_SOFT = '#95B8F6';
+  const DROPPED = '#D8DCE2';
+
+  const LX = 34;
+  const PX = 736;
+  const BARX = PX + 10;
+  const sp = (PX - LX) / N;
+  const X = d => PX - d * sp;
+  const r = 4.2;
+
+  const yOut = 102, th = 28, midOut = yOut + th / 2;
+  const cTop = 150, cH = 84;
+  const tr = mode === 'Training', a = Number(al.value);
+
+  // Subtle vertical Now guide
+  ctx.setLineDash([3, 3]);
+  ctx.strokeStyle = '#DADCE0';
+  ctx.lineWidth = 1.1;
+  ctx.beginPath();
+  ctx.moveTo(PX, 26);
+  ctx.lineTo(PX, cTop + cH);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Top headers
+  ctx.font = `500 14px ${FONT}`;
+  ctx.fillStyle = tr ? OUT_DARK : '#5F6368';
+  ctx.textAlign = 'left';
+  ctx.fillText('Distance-Aware Dropout', LX, 20);
+
+  ctx.font = `500 12.5px ${FONT}`;
+  ctx.fillStyle = IN_DARK;
+  ctx.textAlign = 'center';
+  ctx.fillText('Now', PX, 20);
+
+  // ---- Output self-attention arcs ----
+  ctx.strokeStyle = OUT_MID;
+  ctx.lineWidth = tr ? 1.25 : 0.85;
+  for (let d = 1; d <= N; d++) {
+    if (!kept[d]) continue;
+    const x = X(d);
+    const h = Math.min(76, 12 + d * 1.55);
+    ctx.globalAlpha = tr ? 0.55 : 0.24;
+    ctx.beginPath();
+    ctx.moveTo(PX, yOut - 1);
+    ctx.quadraticCurveTo((x + PX) / 2, yOut - 1 - h, x, yOut - 1);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  ctx.lineWidth = 1;
+
+  // ---- Output track (Lyria blue) ----
+  ctx.fillStyle = '#F1F3F4';
+  ctx.fillRect(LX - 6, yOut, BARX - (LX - 6), th);
+  ctx.fillStyle = OUT_SOFT;
+  ctx.fillRect(LX - 6, yOut, BARX - (LX - 6), 3);
+  ctx.fillRect(LX - 6, yOut + th - 3, BARX - (LX - 6), 3);
+
+  for (let d = N; d >= 1; d--) {
+    const shade = 0.42 + 0.58 * (1 - d / N);
+    if (kept[d]) dot(X(d), midOut, r, OUT_MID, shade);
+    else dot(X(d), midOut, r, DROPPED, 0.9);
+  }
+  dashedDot(PX, midOut, r + 2.5, OUT_DARK, 1.5);
+
+  ctx.strokeStyle = IN_DARK;
+  ctx.lineWidth = 2.4;
+  ctx.beginPath();
+  ctx.moveTo(BARX, yOut);
+  ctx.lineTo(BARX, yOut + th);
+  ctx.stroke();
+  drawIcon(ctx, 'robot', IN_DARK, BARX + 12, midOut - 14, 28, 0.92);
+
+  // ---- Drop-probability curve rho_alpha(d) ----
+  const Y = p => cTop + cH - p * cH;
+  const drawCurve = (al_, col, w) => {
+    ctx.strokeStyle = col;
+    ctx.lineWidth = w;
+    ctx.beginPath();
+    for (let d = 0; d <= N; d += 0.5) {
+      const x = X(d), y = Y(rho(d, al_));
+      if (d === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    ctx.lineWidth = 1;
+  };
+
+  [0.5, 1.0].forEach(p => {
+    ctx.strokeStyle = p === 0.5 ? '#E8EAED' : '#F3F4F6';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(LX, Y(p));
+    ctx.lineTo(PX, Y(p));
+    ctx.stroke();
+  });
+
+  if (tr) {
+    ctx.fillStyle = 'rgba(74, 126, 232, 0.13)';
+    ctx.beginPath();
+    for (let d = 0; d <= N; d += 0.5) ctx.lineTo(X(d), Y(rho(d, 0.85)));
+    for (let d = N; d >= 0; d -= 0.5) ctx.lineTo(X(d), Y(rho(d, 0.95)));
+    ctx.closePath();
+    ctx.fill();
+    drawCurve(0.85, '#95B8F6', 1.15);
+    drawCurve(0.95, '#95B8F6', 1.15);
+    drawCurve(a, OUT_DARK, 2.3);
+  } else {
+    ctx.strokeStyle = OUT_DARK;
+    ctx.lineWidth = 2.3;
+    ctx.beginPath();
+    ctx.moveTo(X(0), Y(0));
+    ctx.lineTo(X(N), Y(0));
+    ctx.stroke();
+    ctx.lineWidth = 1;
+  }
+
+  ctx.strokeStyle = '#5F6368';
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.moveTo(LX, Y(1));
+  ctx.lineTo(LX, Y(0));
+  ctx.lineTo(PX, Y(0));
+  ctx.stroke();
+  ctx.lineWidth = 1;
+
+  ctx.font = `400 11.5px ${FONT}`;
+  ctx.fillStyle = IN_MUTED;
+  ctx.textAlign = 'right';
+  ctx.fillText('1', LX - 7, Y(1) + 4);
+  ctx.fillText('0.5', LX - 7, Y(0.5) + 4);
+  ctx.fillText('0', LX - 7, Y(0) + 4);
+
+  // Bottom x-axis labels: only -2 s and -1 s ("Now" removed from bottom)
+  ctx.textAlign = 'center';
+  [[25, '−1 s'], [50, '−2 s']].forEach(([d, lbl]) => {
+    ctx.fillText(lbl, X(d), Y(0) + 17);
+  });
+
+  // Clean in-plot label
+  const ly = tr ? Y(0) - 16 : Y(1) + 22;
+  let rx = LX + 14;
+  ctx.textAlign = 'left';
+  ctx.fillStyle = IN_DARK;
+  ctx.font = `italic 500 14px ${FONT}`; ctx.fillText('ρ', rx, ly); rx += ctx.measureText('ρ').width + 0.5;
+  ctx.font = `italic 500 10px ${FONT}`; ctx.fillText('α', rx, ly + 4); rx += ctx.measureText('α').width + 1;
+  ctx.font = `400 14px ${FONT}`;        ctx.fillText('(', rx, ly); rx += ctx.measureText('(').width;
+  ctx.font = `italic 500 14px ${FONT}`; ctx.fillText('d', rx, ly); rx += ctx.measureText('d').width + 0.5;
+  ctx.font = `400 14px ${FONT}`;        ctx.fillText(')', rx, ly); rx += ctx.measureText(')').width + 8;
+
+  ctx.font = `400 12px ${FONT}`;
+  ctx.fillStyle = IN_MUTED;
+  ctx.fillText(tr ? 'Drop probability  ·  α ∈ [0.85, 0.95]' : 'Drop probability = 0  (α = 1.0)', rx, ly);
+}
+
+function loop(ts) {
+  if (ts - lastStep > STEP_MS) { lastStep = ts; resample(); }
+  render();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

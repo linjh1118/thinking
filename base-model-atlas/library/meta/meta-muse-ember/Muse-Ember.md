@@ -1,99 +1,88 @@
 ---
-title: "Muse Ember｜低成本Agent执行与测量边界"
+title: "Muse Ember家族｜1.1效率更新与同条件测量"
 type: model-note
 release: "2026-11-09"
 year: 2026
-url: "https://research.meta.ai/blog/muse-ember"
-tags: [model-note, base-model, ember, agent-training]
+url: "https://research.meta.ai/blog/muse-ember-1-1"
+tags: [model-note, base-model, agent-training]
 topic: "13_base_model"
 status: reading
 html_tabs: true
-created: 2026-11-10
-updated: 2026-11-10
+created: 2026-12-09
+updated: 2026-12-09
 ---
 
-# Muse Ember：为大量Agent子任务设计的低成本模型
+# Muse Ember 1.1：原家族中的能力与效率更新
 
 > [!tldr]
-> 2026年11月9日Meta发布Muse Ember，面向工具调用、代码子任务、路由、提取和长文档处理。它是使用Muse Wonder Full训练的专项效率模型，单列支线；1M上下文与低标价不能替代真实任务成本，长提示有更高费率，FrontierCode仍落后Haiku。
+> Meta于12月8日发布Muse Ember1.1，在原1.0家族上提高Agent、编码与多模态指标，同时降低输入/输出与缓存价格、取消长提示溢价。应把能力、服务算力效率和定价三件事分别评估；官方仍未给出可复现参数/架构与训练配方，不能只因任务更便宜就称通用能力全面领先。
 
-> [!warning] 当前是发布材料研读
-> 已读官方发布页、完整表格、成本曲线与脚注，并归档原始HTML/文本和原生SVG。Evaluation Report入口返回PDF，按现行约定仅保留链接，未保存、未阅读。参数、架构与蒸馏/训练方法未披露到可复现程度，无法达到GLM-5.3-Flash / Kimi-K3完整报告精读标准；没有实际调用服务或独立复测。
+> [!warning] 证据深度与历史保存
+> 已读完整官方发布页、所有表格/图注/脚注，原始HTML、文本和官方SVG已归档。Evaluation methodology指向PDF，现行只保留链接，不下载。没有调用API、运行模型或独立复测。原11/9首发不变，1.1只登记12/8同族事件；1.0旧笔记完整保存在[[Muse-Ember-1.0]]，旧评测不被新表覆盖冒充同次结果。
 
-## 产品定位、价格与来源
+## 发布、用途与成本口径
 
-> [!tldr]
-> 不是Muse Wonder的新代号，也不是一个尺寸SKU。官网将它定位独立效率模型，API名muse-ember-1.0；按专项支线展示，海外默认筛选保持不变。
+API模型名muse-ember-1.1；官方定位仍是高频工具、代码子任务、长文档和视觉细节。用Wonder规划、Ember执行大量子任务是建议用途，未公开固定路由实现或部署算法。1M上下文、最多512K输出；闭源API产品，没有HF开放权重卡，不造下载按钮。
 
-[S1官方博客](https://research.meta.ai/blog/muse-ember)显示November9,2026并称today introducing，作为首发日；HF当前未见对应权重卡，不伪造HF按钮。服务入口为Meta Model API / Muse Code；Google Cloud和Oracle可用是博客声明，未逐账号验收。
+| 每百万token | 1.0历史常规价格 | 1.1发布后价格 | 官方变化 |
+| --- | --- | --- | --- |
+| 新输入 | $0.10 | $0.07 | 降30% |
+| 输出 | $0.50 | $0.35 | 降30% |
+| 缓存输入 | $0.004 | $0.002 | 降50% |
+| 长提示 | 1.0超过200K有更高阶梯 | 1.1所有长度同价 | 取消premium |
 
-| 字段 | <=200K提示 | >200K提示 |
-| --- | --- | --- |
-| 输入 / 百万tokens | $0.10 | $0.30 |
-| 缓存输入 / 百万tokens | $0.004 | $0.012 |
-| 输出 / 百万tokens | $0.50 | $1.50 |
-| context / 最大输出 | 1M / 512K | 同一模型上限，不等于常规任务每次需要用满 |
+官方宣布免费到12/15，随后按表计价；这是12/8发布声明，未核验任意账号额度。不要把短期免费当永久价格。博客称每任务成本约减半，但精确AA点$0.077对1.0max$0.136约降43.4%，对xhigh$0.116约降33.6%；必须说明比较effort与任务集。
 
-模型原生理解文本、图片、音频、视频，支持Responses API。它被官方定位为大量重复的Agent执行工作；Wonder负责最难规划，Ember负责高频子任务是**建议工作流**，不是已公开的自动路由算法或固定部署图。
+![手绘：用途、效率与测量边界](src/assets/method_20261209.png)
 
-![官方原生SVG：成本与AA Intelligence Index，不改变几何和数据](src/assets/cost-frontier.svg)
+## 全部官方结果与比较条件
 
-图中Ember xhigh为33.9/$0.116，max为35.8/$0.136；Haiku medium24.6/$0.092、high29.6/$0.159、xhigh34.3/$0.248、max36.2/$0.411；Luna high21.4/$0.073、xhigh23.3/$0.104、max27.8/$0.152。博客概括“约三分之一成本匹配Haiku最好分”，但精确点35.8低于36.2；它是接近的成本曲线判断，不是逐分完全相等。页面图注仍称proposed pricing estimates，正文给出当日API价格；保留这项口径差异。
+下表为12/8发布页当前值，不替换11/9旧表。AA Index使用v5.0.2；图中1.1max40.8/$0.077、1.0xhigh34.2/$0.116、1.0max36.1/$0.136。历史AA版本与当前版本有差异，不能拿旧35.8直接计算本轮能力涨幅。
 
-## 全部量化结果与协议
-
-> [!tldr]
-> 同effort不代表同harness。最大effort下Ember在多数所列Agent指标较强，但FrontierCode低于Haiku，GDP.pdf与Luna打平，AA Index也和Haiku同为四舍五入36。
-
-| 指标 | Ember max | Haiku5.5 max | GPT6 Luna max | 解释 |
+| 指标 | Ember1.1max | Ember1.0max | Haiku5.5max | GPT6Lunamax |
 | --- | --- | --- | --- | --- |
-| AutomationBench-AA | 37.8 | 13.9 | 20.2 | AA；strict pass@1 |
-| Agents’ Last Exam | 61.6 | 57.0 | 57.1 | Meta内部，Linux子集 |
-| Personal Superintelligence Index | 46.8 | 36.1 | 37.0 | 内部8评估复合指标 |
-| Terminal-Bench4 | 40.9 | 39.2 | 16.4 | 各用最好公开harness；非统一harness |
-| Coding Agent Index-AA | 46 | 37 | 31 | AA，不能与单项百分比混为一谈 |
-| FrontierCode2-AA | 27.2 | 34.9 | 25.2 | **落后Haiku7.7个百分点** |
-| GDP.pdf-AA | 22.8 | 20.8 | 22.8 | 与Luna同分 |
-| OSWorld2.1 partial | 69.5 | 68.9 | 50.5 | 内部部分给分 |
-| OSWorld2.1 binary | 33.8 | 27.8 | 17.0 | 不同打分口径，另列 |
-| PerceptionBench w/tools | 80.6 | 78.6 | 62.8 | 内部、使用工具 |
-| AA Intelligence Index | 36 | 36 | 28 | 图精确Ember35.8、Haiku36.2 |
+| AutomationBench-AA | 42.2 | 37.8 | 13.9 | 20.2 |
+| Agents’ Last Exam | 66.4 | 61.6 | 57.0 | 57.1 |
+| Personal Superintelligence Index | 50.6 | 46.7 | 36.1 | 37.8 |
+| Agent Arena Index | 1125 | 1098 | 1103(high) | 1100 |
+| Terminal-Bench4.1-AA | 54.0 | 41.9 | 33.3 | 12.6 |
+| Coding Agent Index-AA | 46 | 40 | 30 | 26 |
+| FrontierCode2.0.1-AA | 29.7 | 27.0 | **34.9** | 25.2 |
+| Arena3D Elo | 1690 | 1577 | 1630(high) | 1586 |
+| GDP.pdf-AA | 27.4 | 22.8 | 20.8 | 22.8 |
+| OSWorld2.1partial | 75.7 | 69.5 | 68.9 | 50.5 |
+| OSWorld2.1binary | 39.1 | 33.8 | 27.8 | 17.0 |
+| AA Index（取整） | 41 | 36 | 37 | 28 |
+| Vals Index | 61.7 | 58.1 | 57.0 | 50.3 |
 
-AA结果为Intelligence Index v5、11月9日公布值，成本按标价估计；本次没有独立读取AA原站或重新计算。TB4分别是 mini-swe-agent（Ember）、Claude Code（Haiku）、Codex（Luna）；成绩同时反映harness差异，不能直接当纯模型能力消融。PSI包含ALE、AutomationBench、FocusBench、JobBench、OfficeQA Pro、GDP.pdf、GDP.xlsx、VBT，复合量尺不能解释成46.8%真实办公全流程成功率。
+TB4.1本轮都用mini-swe-agent；Coding Agent Index分别使用MuseCode、ClaudeCode、Codex。Haiku在AgentArena和Arena3D用high而非max。PSI由ALE、AutomationBench、FocusBench、JobBench、OfficeQAProV2、GDP.pdf、GDP.xlsx、VBT组成，不能把50.6当50.6%所有真实工作流成功率。OSWorldpartial与binary不同，39.1不能与其他模型partial成绩比较。FrontierCode仍低于Haiku5.2点，不能写全项领先。
 
-| 与Spark1.3的官方表 | Ember max | Muse Spark1.3 max |
-| --- | --- | --- |
-| AA Intelligence Index | 36 | 37 |
-| 每AA任务成本 | $0.14 | $2.39 |
-| 每百万输入/输出 | $0.10 / $0.50 | $1.25 / $4.25 |
+![官方12/8原生SVG：AA Intelligence Index与每任务成本](src/assets/official-ember11-cost-frontier.svg)
 
-2.39/0.14约17.1倍是按四舍五入表值的计算，不是任何任务17倍降本。图中的0.136与概括0.14不应当作矛盾，但$0.14也不是每一次真实业务请求固定价格。
+## 长上下文效率与架构披露边界
 
-## 训练线索、安全与Agent研究判断
+官方称1.1在256K上下文的每生成token成本约等于1.0在48K的成本；服务吞吐估算的相对成本曲线以1.0在32K＝1为基准，decode最高15ms/token，并非每个请求的端到端延迟或普遍SLA。
 
-> [!tldr]
-> “使用Wonder Full训练”没有交代完整蒸馏方法。公开资料主要证明定位和测量口径，后续实验应该验证任务路由、失败恢复及每个正确产物成本。
+| context | 1.0prefill | 1.1prefill | 1.0decode | 1.1decode |
+| --- | --- | --- | --- | --- |
+| 32K | 1.0 | 0.8 | 1.0 | 0.8 |
+| 48K | 1.2 | 0.9 | 1.2 | 0.8 |
+| 64K | 1.3 | 0.9 | 1.3 | 0.8 |
+| 128K | 2.1 | 0.9 | 2.2 | 0.9 |
+| 256K | 3.5 | 1.0 | 3.8 | 1.2 |
+| 512K | 6.6 | 1.2 | 6.9 | 2.2 |
+| 1M | 11.9 | 1.9 | 13.1 | 3.5 |
 
-官方只说明Ember是首个使用Muse Wonder Full训练的模型；未披露参数、dense/MoE、训练token、teacher/student loss、RL配方、数据混合与推理显存。不能自己补成某一种on-policy distillation，也不推测它是Spark的量化版。
+这是**每GPU服务吞吐推导的算力成本**，不是API美元费率，也不是cache hit后的完整业务账单。博客只说采用更高效架构；没有公布参数、层数、attention/state-space设计或蒸馏目标，不能将曲线拟合成某种确定的线性注意力实现。
 
-合作方引述分别涉及合同条款、子Agent代码检查、跨仓库调查和低延迟coding quests。Cloudflare“tail最高快30%”与You.com p95 2.2秒、相对部分开放模型4–13倍、输出token少36–48%来自各自早期测试，缺任务全集、硬件、并发和预算，不混成官方统一benchmark或普遍SLA。
+## 安全、研究判断与来源
 
-安全方面，Meta称按其Superintelligence Scaling Framework评估化学生物、网络与失控风险，所评类别低于高风险阈值；另测用户意图、敏感信息、网页/文档/工具提示注入与高影响操作前请求人类意见。没有报告细节就不能推出无提示注入风险，也不等于所有低成本模型都可自由执行外部写操作。
+Meta称按其Superintelligence Scaling Framework评估化学生物、网络与失控风险，经mitigation低于各类high-risk阈值，并沿用API系统guardrails。完整方法报告未读，不把这个声明扩成零风险、无提示注入或授权所有外部写操作。
 
 > [!insight]
-> 训练与部署都应把“路由正确”列为独立任务：简单提取交给Ember，复杂规划保留强模型，失败后明确升级，并按最终正确产物而非每token价格比较成本。路由标签不能泄露测试答案；相同文件、工具协议和harness下记录被升级的比例、恢复成本和误写次数，才能确认小模型减少的账单没有被返工吃掉。
+> 1.1有意义的实验是固定工具协议、任务集、上下文、缓存命中、effort和失败修复策略，记录每个正确产物成本；将路由正确率、升级到强模型比例和重复工具调用列为独立指标。公开表显示模型更便宜且多项变强，但具体训练机制和真实业务收益仍待同条件验证。
 
-### 可执行的验证设计
-
-| 变量 | 必须固定 | 验收 |
-| --- | --- | --- |
-| 大小模型路由 | 同任务集与总预算，先冻结路由规则 | 正确产物成本、升级率、失败修复时间 |
-| 长提示价格阶梯 | 输入长度与缓存命中分别记录 | <=200K / >200K真实账单与时延 |
-| 子任务执行 | 同工具schema、仓库revision与最大重试 | 测试通过、越权/误写、重复调用 |
-| 多模态理解 | 原始图片/音视频，未预做答案提示 | 细节提取、跨证据一致性、来源定位 |
-
-### 一手材料与关联
-
-- [S1 Tech Blog](https://research.meta.ai/blog/muse-ember)：本地src保存完整HTML/可读文本/原始表格；SVG保留官方几何与样式，未重画数据。
-- [S2 Evaluation Report（PDF，链接保留，未读）](https://research.meta.ai/static/muse-ember-evaluation-report)。
-- 相关：[[Topics/13_base_model/Anthropic/261109_Claude_Fable_Mythos_5_2/Claude-Fable-Mythos-5.2]]（更强能力与成本曲线）；中文Poster：[[muse_ember_poster_zh.html]]。
+- [S1 Tech Blog](https://research.meta.ai/blog/muse-ember-1-1)：12/8日期、全表、图注、价格与脚注。
+- [S2 Evaluation methodology（PDF仅链接，未读）](https://research.meta.ai/static/muse-ember-1-1-evaluation-methodology)。
+- [S3 原1.0发布](https://research.meta.ai/blog/muse-ember)；[[Muse-Ember-1.0]]保存历史价格、旧AA版本与原harness。
+- 中文Poster：[[muse_ember_poster_zh.html]]。
