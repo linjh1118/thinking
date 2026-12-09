@@ -5,7 +5,7 @@ html_tabs: true
 organization: NVIDIA
 status: reading
 created: 2026-11-18
-updated: 2026-11-18
+updated: 2026-12-09
 tags: [model-note, speculative-decoding, distillation, agent-training]
 ---
 
@@ -109,3 +109,7 @@ Llama→Qwen参考配置给8GPU、2epoch、seq12288、每设备batch1×accum2=ef
 - src中保留三卡/六配置、ModelOpt文档/recipe、publish证据；没有独立本family专属技术报告或官方机制图，手绘图是机制解释，不替代原始实验。
 - [[Topics/13_base_model/NVIDIA_Nemotron/Variants/2611_Sigma/Sigma]]、[[Topics/13_base_model/Alibaba_Qwen/2608_Qwen3_8/Qwen3.8-Family]]
 - 中文Poster：[[Topics/13_base_model/NVIDIA_Nemotron/Variants/261117_Qwen3_8_27B_External_Drafts/external_draft_poster_zh.html]]
+
+## 2026-12-09资料修订：概率草稿的服务配置
+
+12/9三张外部draft卡明确：需在vLLM speculative_config设置draft_sample_method="probabilistic"以复现其概率采样条件；默认greedy会降低文中接受率。temperature1.0/top-k20/top-p0.95及rejection sampling仍是既有口径。这是评测/部署条件澄清，不是新draft权重或新Qwen正代。

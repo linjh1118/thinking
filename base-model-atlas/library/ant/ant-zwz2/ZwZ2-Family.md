@@ -7,7 +7,7 @@ arxiv: "2610.37037"
 url: "https://huggingface.co/inclusionAI/ZwZ2-27B"
 tags: [model-note, ant, visual-reasoning, agent-training, rl, data-construction]
 created: 2026-10-30
-updated: 2026-10-30
+updated: 2026-12-09
 ---
 
 # ZwZ2：裁剪用于造题，策略仍然看整图
@@ -130,3 +130,7 @@ MMLongBench带星号，是V-RAG、ImageMM-NIAH、VH-Multi等视觉核心的25个
 
 > [!note]
 > 当前27B卡补充25基准结果原图与AgentVista口径：完整209题，API失败计错，Qwen3.8-27B 11.96%、ZwZ2 21.05%；MMLongBench仅visual-core 25个非Counting子任务。官方新图已保存，属于资料补充，无新权重或首发证据。
+
+## 2026-12-09资料修订：图表平均口径
+
+12/9当前27B卡补充：Domain averages为各域内不加权平均，Overall是25个benchmark的不加权平均。不是按样本数加权的总准确率；API失败计错的AgentVista209题和MMLongBench视觉子集口径保持。GGUF页面变动不另建家族。

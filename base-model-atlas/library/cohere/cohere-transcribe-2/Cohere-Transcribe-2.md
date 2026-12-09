@@ -104,3 +104,9 @@ RTFx 是处理音频时长与运行耗时的比值。H100 长音频服务表固�
 - [[Topics/13_base_model/NVIDIA_Nemotron/Variants/261028_Nemotron_3_5_Transcribe/Nemotron-3.5-Transcribe|Nemotron 3.5 Transcribe]]可作为语音大模型对照，实际入口由 Atlas 节点检索。
 
 > 📊 相关可视化: [[transcribe2_poster_zh.html|Cohere Transcribe 2 中文 Poster]]
+
+## 2026-12-09博客读取状态补充
+
+官方博客现可经网页文本提取读取，日期确认为12/7；本机与Linux正常TLS仍未取得原HTML，技术报告正文仍缺。博客七公开英语集WER4.39/5.22，与模型卡九集合计4.97/5.77分开，不构成结果矛盾。博客吞吐图H200离线与H100在线服务条件也分别保留。本次只补来源可读状态，不增加模型事件、不重测。
+
+[官方博客](https://cohere.com/blog/transcribe-2)。已读网页文本不冒称原始HTML归档；完整报告与独立复测缺口继续保留。

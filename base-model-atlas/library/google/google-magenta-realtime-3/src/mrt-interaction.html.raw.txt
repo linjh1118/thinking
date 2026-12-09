@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MRT3 Audio-to-Audio Interaction</title>
+<style>
+html, body { margin: 0; padding: 0; background: #FFFFFF; overflow: hidden; }
+.wrap {
+  max-width: 820px; margin: 0 auto; padding: 8px 10px 6px;
+  background: #FFFFFF;
+  font-family: "Google Sans", "Product Sans", "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  color: #202124;
+}
+canvas { display: block; width: 100%; touch-action: none; }
+.controls {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 8px 14px; padding: 7px 6px 2px; margin-top: 4px;
+  border-top: 1px solid #ECEEF0; font-size: 12.5px; color: #5F6368;
+}
+.pill {
+  font: inherit; font-weight: 500; font-size: 12.5px;
+  padding: 3px 13px; border-radius: 999px;
+  border: 1.2px solid #DADCE0; background: #FFFFFF; color: #3C4043;
+  cursor: pointer; transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+.pill:hover { border-color: #9AA0A6; }
+.pill.on { background: #202124; color: #FFFFFF; border-color: #202124; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <canvas id="c" role="img" aria-label="Interactive animated diagram of MRT3 audio-to-audio interaction: drag style sliders or click role pills on the right to steer MRT3 live."></canvas>
+  <div class="controls">
+    <span id="hint">Drag style sliders or click role pills to steer live</span>
+    <button id="autoBtn" class="pill on">Auto-demo</button>
+  </div>
+</div>
+<script>
+const FONT = '"Google Sans", "Product Sans", "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+const STYLES = [
+  { label: '“groovy”', type: 'text',  bg: '#95B8F6', trk: '#D6E6FD', hi: '#4A7EE8', bd: '#2A56C6', knob: '#1D429E', tx: '#173680', rgb: [139, 180, 248] },
+  { label: '“dreamy”', type: 'text',  bg: '#C898F8', trk: '#EAD8FD', hi: '#964EE8', bd: '#6B21A8', knob: '#581C87', tx: '#4A1475', rgb: [196, 144, 245] },
+  { label: 'audio',    type: 'audio', bg: '#E69384', trk: '#F6D6CF', hi: '#D4543D', bd: '#9A3412', knob: '#7C2D12', tx: '#6B1F0A', rgb: [228, 139, 123] },
+];
+const ROLES = ['Auto', 'Bass', 'Drums', 'Other'];
+const ICON = {
+  robot:  '<path fill="COL" stroke="none" d="M17.5 15.5c0 1.11-.89 2-2 2s-2-.89-2-2 .9-2 2-2 2 .9 2 2m-9-2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.89 2-2-.89-2-2-2M23 15v3c0 .55-.45 1-1 1h-1v1c0 1.11-.89 2-2 2H5a2 2 0 0 1-2-2v-1H2c-.55 0-1-.45-1-1v-3c0-.55.45-1 1-1h1c0-3.87 3.13-7 7-7h1V5.73c-.6-.34-1-.99-1-1.73 0-1.1.9-2 2-2s2 .9 2 2c0 .74-.4 1.39-1 1.73V7h1c3.87 0 7 3.13 7 7h1c.55 0 1 .45 1 1m-2 1h-2v-2c0-2.76-2.24-5-5-5h-4c-2.76 0-5 2.24-5 5v2H3v1h2v3h14v-3h2z"/>',
+  player: '<path fill="COL" stroke="none" d="M11 4a4 4 0 0 1 4 4 4 4 0 0 1-4 4 4 4 0 0 1-4-4 4 4 0 0 1 4-4m0 2a2 2 0 0 0-2 2 2 2 0 0 0 2 2 2 2 0 0 0 2-2 2 2 0 0 0-2-2m0 7c1.1 0 2.66.23 4.11.69-.61.38-1.11.91-1.5 1.54-.82-.2-1.72-.33-2.61-.33-2.97 0-6.1 1.46-6.1 2.1v1.1h8.14c.09.7.34 1.34.72 1.9H3v-3c0-2.66 5.33-4 8-4m7.5-3H22v2h-2v5.5a2.5 2.5 0 0 1-2.5 2.5 2.5 2.5 0 0 1-2.5-2.5 2.5 2.5 0 0 1 2.5-2.5c.36 0 .69.07 1 .21z"/>',
+  Auto:   '<path d="M11 3l1.9 5.1L18 10l-5.1 1.9L11 17l-1.9-5.1L4 10l5.1-1.9z"/><path d="M18.5 14.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>',
+  Bass:   '<path fill="COL" fill-rule="evenodd" stroke="none" d="M21.8 2.2c.6.6.4 1.6-.2 2.2l-1.3 1.3c-.4.4-1 .5-1.4.3l-5.6 5.6c.8-.3 1.7-.1 2.1.6.5.8.1 1.9-.7 2.4l-1.4.8c-.6.4-.8 1.2-.5 1.8.4.8.2 1.9-.5 2.6l-1.1 1.1c-1.8 1.8-4.7 1.8-6.5 0l-.6-.6c-1.8-1.8-1.8-4.7 0-6.5l1.1-1.1c.7-.7 1.8-.9 2.6-.5.6.3 1.4.1 1.8-.5l.8-1.4c.5-.8 1.6-1.2 2.4-.7.7.4.9 1.3.6 2.1l5.6-5.6c-.2-.4-.1-1 .3-1.4l1.3-1.3c.6-.6 1.6-.8 2.2-.2zM7.6 15.2l-.9.9 2.2 2.2.9-.9-2.2-2.2zm2.2-2.2l-.9.9 2.2 2.2.9-.9-2.2-2.2z"/>',
+  Drums:  '<ellipse cx="12" cy="11" rx="8" ry="3"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/><path d="M6 3l5 6M18 3l-5 6"/>',
+  Other:  '<path d="M9 18V6l10-2.5v12"/><circle cx="6.5" cy="18" r="2.5" fill="COL" stroke="none"/><circle cx="16.5" cy="15.5" r="2.5" fill="COL" stroke="none"/>',
+};
+const imgs = {};
+function drawIcon(ctx, n, col, x, y, s, a = 1) {
+  const k = n + col;
+  if (!imgs[k]) {
+    const im = new Image();
+    im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="${col}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[n].replace(/COL/g, col)}</svg>`
+    );
+    imgs[k] = im;
+  }
+  const im = imgs[k];
+  if (im.complete && im.naturalWidth) { ctx.globalAlpha = a; ctx.drawImage(im, x, y, s, s); ctx.globalAlpha = 1; }
+}
+
+const LOOP = 20.0;
+const PHASES = [
+  { t: 0,  w: [0.90, 0.10, 0.00], roles: ['Drums'] },
+  { t: 5,  w: [0.85, 0.15, 0.00], roles: ['Bass'] },
+  { t: 10, w: [0.10, 0.90, 0.00], roles: ['Bass', 'Drums'] },
+  { t: 15, w: [0.00, 0.10, 0.90], roles: ['Auto'] },
+];
+const fr = x => x - Math.floor(x);
+const hash = n => fr(Math.sin(n * 127.1 + 311.7) * 43758.5453);
+const smoothstep = u => u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u);
+
+function demoWeightsAt(m) {
+  const u = ((m % LOOP) + LOOP) % LOOP;
+  const idx = Math.floor(u / 5), next = (idx + 1) % 4, local = u - idx * 5;
+  const blend = smoothstep((local - 3.8) / 1.2);
+  return [0, 1, 2].map(i => PHASES[idx].w[i] * (1 - blend) + PHASES[next].w[i] * blend);
+}
+function demoRolesAt(m) {
+  const u = ((m % LOOP) + LOOP) % LOOP;
+  return PHASES[Math.floor(u / 5)].roles;
+}
+
+// Interactive state + rolling history so Output track reflects live user edits smoothly
+let autoDemo = true;
+let curT = 0;
+let userW = [0.90, 0.10, 0.00];
+let userRoles = ['Drums'];
+const hist = []; // { t, w: [...], roles: [...], roleChanged: bool }
+function pushHist(t, w, roles, roleChanged = false) {
+  hist.push({ t, w: w.slice(), roles: roles.slice(), roleChanged });
+  while (hist.length > 600 && hist[0].t < t - 12) hist.shift();
+}
+function stateAt(m) {
+  if (!hist.length || m < hist[0].t) {
+    return { w: demoWeightsAt(m), roles: demoRolesAt(m) };
+  }
+  // Binary search latest entry <= m
+  let lo = 0, hi = hist.length - 1;
+  while (lo < hi) {
+    const mid = (lo + hi + 1) >> 1;
+    if (hist[mid].t <= m) lo = mid; else hi = mid - 1;
+  }
+  return hist[lo];
+}
+function styleWeightsAt(m) { return autoDemo && !hist.length ? demoWeightsAt(m) : stateAt(m).w; }
+function rolesAt(m) { return autoDemo && !hist.length ? demoRolesAt(m) : stateAt(m).roles; }
+
+function styleColor(w) {
+  const sum = w[0] + w[1] + w[2];
+  if (sum < 0.01) return 'rgb(180,185,194)';
+  let r = 0, g = 0, b = 0;
+  for (let i = 0; i < 3; i++) { const p = w[i] / sum; r += STYLES[i].rgb[0] * p; g += STYLES[i].rgb[1] * p; b += STYLES[i].rgb[2] * p; }
+  return `rgb(${Math.round(r)},${Math.round(g)},${Math.round(b)})`;
+}
+
+const BPM = 100;
+function envIn(m, k) {
+  const b = m * BPM / 60, bb = fr(b / 4) * 4;
+  const tex = 0.62 + 0.38 * hash(k * 1.37);
+  const hits = [[0, 0.95], [0.75, 0.55], [1.5, 0.78], [2.0, 0.88], [3.0, 0.70], [3.5, 0.48]];
+  let v = 0.06;
+  hits.forEach(([h, amp]) => { const dt = bb - h; if (dt >= 0 && dt < 0.7) v = Math.max(v, amp * Math.exp(-dt * 4.2)); });
+  return Math.min(1, v * tex);
+}
+function envOut(m, k, roles) {
+  const b = m * BPM / 60, beat = ((Math.floor(b) % 4) + 4) % 4, ph = fr(b), bb = fr(b / 4) * 4;
+  const tex = 0.55 + 0.45 * hash(k * 2.13 + 9.1);
+  const tex2 = 0.72 + 0.28 * hash(k * 0.77 + 3.4);
+  const isAuto = roles.includes('Auto');
+  const hasD = isAuto || roles.includes('Drums');
+  const hasB = isAuto || roles.includes('Bass');
+  const hasO = isAuto || roles.includes('Other');
+
+  let d = 0;
+  if (hasD) {
+    const ks = (beat % 2 === 0 ? 1.0 : 0.88) * Math.exp(-ph * 20) * (0.75 + 0.25 * hash(k * 3.1));
+    const hat = 0.32 * Math.exp(-fr(b * 2) * 26) * tex;
+    const ghost = (beat === 1 || beat === 3) ? 0.24 * Math.exp(-fr(b + 0.25) * 22) : 0;
+    d = Math.min(1, ks + hat + ghost);
+  }
+  let ba = 0;
+  if (hasB) {
+    [[0, 0.76, 0.9], [1.5, 0.64, 0.75], [2.5, 0.72, 1.05]].forEach(([h, amp, len]) => {
+      const dt = bb - h;
+      if (dt >= 0 && dt < len) {
+        const att = Math.min(1, dt / 0.09);
+        const rel = 1 - 0.42 * (dt / len);
+        ba = Math.max(ba, amp * att * rel * tex2);
+      }
+    });
+  }
+  let o = 0;
+  if (hasO) o = (0.30 + 0.18 * Math.sin(m * 2.3) + 0.12 * Math.cos(m * 5.7)) * tex;
+  if (isAuto) return Math.min(1, 0.58 * d + 0.55 * ba + 0.48 * o);
+  return Math.min(1, Math.max(d, ba, o) + 0.25 * (d * (ba > 0 ? 1 : 0)));
+}
+
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d');
+const autoBtn = document.getElementById('autoBtn');
+const LW = 804, LH = 286;
+let lastW = 0, lastDpr = 0;
+
+function resize() {
+  const W = Math.round(cv.clientWidth || LW);
+  const dpr = window.devicePixelRatio || 1;
+  if (W === lastW && dpr === lastDpr) return;
+  lastW = W; lastDpr = dpr;
+  const H = Math.round(LH * W / LW);
+  cv.style.height = H + 'px';
+  cv.width = Math.round(W * dpr);
+  cv.height = Math.round(H * dpr);
+}
+window.addEventListener('resize', resize);
+resize();
+
+// Hitbox constants (match draw() geometry)
+const sy0 = 22, pillW = 200, pillH = 28, pillGap = 7, pillX = 598;
+const sliderX = pillX + 104, sliderW = 86;
+const ry0 = 166, rpW = 104, rpH = 22, rpGy = 6, roleX = pillX + pillW - rpW;
+
+function setAuto(on) {
+  autoDemo = on;
+  autoBtn.classList.toggle('on', on);
+  if (on) {
+    userW = demoWeightsAt(curT).slice();
+    userRoles = demoRolesAt(curT).slice();
+    pushHist(curT, userW, userRoles, true);
+  }
+}
+autoBtn.onclick = () => setAuto(!autoDemo);
+
+function canvasPt(e) {
+  const r = cv.getBoundingClientRect();
+  return [(e.clientX - r.left) * (LW / r.width), (e.clientY - r.top) * (LH / r.height)];
+}
+function hitStyleSlider(x, y) {
+  for (let i = 0; i < STYLES.length; i++) {
+    const py = sy0 + i * (pillH + pillGap);
+    if (x >= sliderX - 8 && x <= pillX + pillW && y >= py && y <= py + pillH) return i;
+  }
+  return -1;
+}
+function hitRolePill(x, y) {
+  for (let i = 0; i < ROLES.length; i++) {
+    const py = ry0 + i * (rpH + rpGy);
+    if (x >= roleX && x <= roleX + rpW && y >= py && y <= py + rpH) return i;
+  }
+  return -1;
+}
+function updateSlider(idx, x) {
+  const v = Math.max(0, Math.min(1, (x - (sliderX + 0.08 * sliderW)) / (0.84 * sliderW)));
+  if (autoDemo) {
+    userW = demoWeightsAt(curT).slice();
+    userRoles = demoRolesAt(curT).slice();
+    setAuto(false);
+  }
+  userW[idx] = v;
+  pushHist(curT, userW, userRoles, false);
+}
+
+let dragSlider = -1;
+cv.addEventListener('pointerdown', e => {
+  const [x, y] = canvasPt(e);
+  const si = hitStyleSlider(x, y);
+  if (si >= 0) {
+    dragSlider = si;
+    cv.setPointerCapture(e.pointerId);
+    updateSlider(si, x);
+    return;
+  }
+  const ri = hitRolePill(x, y);
+  if (ri >= 0) {
+    if (autoDemo) {
+      userW = demoWeightsAt(curT).slice();
+      userRoles = demoRolesAt(curT).slice();
+      setAuto(false);
+    }
+    const rn = ROLES[ri];
+    if (rn === 'Auto') {
+      userRoles = ['Auto'];
+    } else {
+      let next = userRoles.filter(r => r !== 'Auto');
+      if (next.includes(rn)) next = next.filter(r => r !== rn);
+      else next.push(rn);
+      userRoles = next.length ? next : ['Auto'];
+    }
+    pushHist(curT, userW, userRoles, true);
+  }
+});
+cv.addEventListener('pointermove', e => {
+  const [x, y] = canvasPt(e);
+  if (dragSlider >= 0) { updateSlider(dragSlider, x); return; }
+  if (hitStyleSlider(x, y) >= 0) cv.style.cursor = 'ew-resize';
+  else if (hitRolePill(x, y) >= 0) cv.style.cursor = 'pointer';
+  else cv.style.cursor = 'default';
+});
+cv.addEventListener('pointerup', () => { dragSlider = -1; });
+cv.addEventListener('pointercancel', () => { dragSlider = -1; });
+
+function ortho(pts, r = 8) {
+  ctx.beginPath();
+  ctx.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 1; i < pts.length - 1; i++) {
+    const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], [x2, y2] = pts[i + 1];
+    const d1 = Math.hypot(x1 - x0, y1 - y0), d2 = Math.hypot(x2 - x1, y2 - y1);
+    const rad = Math.min(r, d1 / 2, d2 / 2);
+    const ax = x1 - (x1 - x0) / d1 * rad, ay = y1 - (y1 - y0) / d1 * rad;
+    const bx = x1 + (x2 - x1) / d2 * rad, by = y1 + (y2 - y1) / d2 * rad;
+    ctx.lineTo(ax, ay);
+    ctx.quadraticCurveTo(x1, y1, bx, by);
+  }
+  ctx.lineTo(pts[pts.length - 1][0], pts[pts.length - 1][1]);
+  ctx.stroke();
+}
+function arrowHead(x, y, dir) {
+  ctx.fillStyle = '#3C4043'; ctx.beginPath();
+  if (dir === 'left') { ctx.moveTo(x, y); ctx.lineTo(x + 7, y - 4); ctx.lineTo(x + 7, y + 4); }
+  else if (dir === 'down') { ctx.moveTo(x, y); ctx.lineTo(x - 4, y - 7); ctx.lineTo(x + 4, y - 7); }
+  ctx.fill();
+}
+
+let lastDemoPhase = -1;
+function draw(ts) {
+  const s = lastW / LW;
+  ctx.setTransform(lastDpr * s, 0, 0, lastDpr * s, 0, 0);
+  ctx.clearRect(0, 0, LW, LH);
+
+  const t = ts / 1000;
+  curT = t;
+  if (autoDemo) {
+    const wD = demoWeightsAt(t), rD = demoRolesAt(t);
+    const pIdx = Math.floor((((t % LOOP) + LOOP) % LOOP) / 5);
+    if (hist.length) {
+      pushHist(t, wD, rD, pIdx !== lastDemoPhase);
+    }
+    lastDemoPhase = pIdx;
+  }
+  const wNow = autoDemo ? demoWeightsAt(t) : userW;
+  const rNow = autoDemo ? demoRolesAt(t) : userRoles;
+  const curCol = styleColor(wNow);
+
+  const BAND = 6, WAVE_H = 44, pps = 72;
+  const BAR_DT = 3.5 / pps;
+
+  // ================= LEFT SIDE: Input (top) & Output (bottom), stacked and beat-aligned =================
+  const WL = 4, PX = 362, WIN = (PX - WL) / pps;
+  const tapX = PX - 46;
+  const k0 = Math.floor((t - WIN) / BAR_DT) - 1, k1 = Math.floor(t / BAR_DT) + 1;
+
+  // --- Top-left: Input ---
+  const y1 = 22, mid1 = y1 + BAND + WAVE_H / 2;
+  ctx.font = `500 14.5px ${FONT}`; ctx.fillStyle = '#5F6368';
+  ctx.fillText('Input', WL, y1 - 8);
+
+  ctx.fillStyle = '#D8DBE0'; ctx.fillRect(WL, y1, PX - WL, BAND);
+  ctx.fillStyle = '#F1F3F4'; ctx.fillRect(WL, y1 + BAND, PX - WL, WAVE_H);
+  ctx.fillStyle = '#D8DBE0'; ctx.fillRect(WL, y1 + BAND + WAVE_H, PX - WL, BAND);
+
+  ctx.save();
+  ctx.beginPath(); ctx.rect(WL, y1 + BAND, PX - WL, WAVE_H); ctx.clip();
+  ctx.fillStyle = '#000000';
+  for (let k = k0; k <= k1; k++) {
+    const m = k * BAR_DT, x = PX + (m - t) * pps;
+    const a = Math.max(1.2, envIn(m, k) * (WAVE_H / 2 - 4));
+    ctx.fillRect(x, mid1 - a, 2.0, 2 * a);
+  }
+  ctx.restore();
+
+  ctx.fillStyle = 'rgba(255,255,255,0.55)';
+  ctx.fillRect(tapX, y1, PX - tapX, 2 * BAND + WAVE_H);
+  ctx.strokeStyle = '#5F6368'; ctx.lineWidth = 1.2; ctx.setLineDash([3, 2.5]);
+  ctx.beginPath(); ctx.moveTo(tapX, y1); ctx.lineTo(tapX, y1 + 2 * BAND + WAVE_H); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.strokeStyle = '#202124'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(PX, y1); ctx.lineTo(PX, y1 + 2 * BAND + WAVE_H); ctx.stroke();
+  ctx.lineWidth = 1;
+  drawIcon(ctx, 'player', '#202124', PX + 10, mid1 - 15, 30);
+
+  // --- Bottom-left: Output ---
+  const y2 = 212, mid2 = y2 + BAND + WAVE_H / 2;
+  ctx.font = `500 14.5px ${FONT}`; ctx.fillStyle = '#5F6368';
+  ctx.fillText('Output', WL, y2 - 8);
+  ctx.fillStyle = '#F1F3F4'; ctx.fillRect(WL, y2 + BAND, PX - WL, WAVE_H);
+
+  const gStyle = ctx.createLinearGradient(WL, 0, PX, 0);
+  for (let i = 0; i <= 32; i++) {
+    const frac = i / 32;
+    gStyle.addColorStop(frac, styleColor(styleWeightsAt(t - (1 - frac) * WIN)));
+  }
+  ctx.fillStyle = gStyle;
+  ctx.fillRect(WL, y2, PX - WL, BAND);
+  ctx.fillRect(WL, y2 + BAND + WAVE_H, PX - WL, BAND);
+
+  ctx.save();
+  ctx.beginPath(); ctx.rect(WL, y2 + BAND, PX - WL, WAVE_H); ctx.clip();
+  ctx.fillStyle = '#000000';
+  for (let k = k0; k <= k1; k++) {
+    const m = k * BAR_DT, x = PX + (m - t) * pps;
+    const a = Math.max(1.2, envOut(m, k, rolesAt(m)) * (WAVE_H / 2 - 3));
+    ctx.fillRect(x, mid2 - a, 2.0, 2 * a);
+  }
+  ctx.restore();
+
+  // Role-transition ticks + monochrome icon badges on Output
+  const markers = [];
+  if (!hist.length) {
+    for (let k = Math.floor((t - WIN) / 5); k * 5 <= t; k++) {
+      markers.push({ tm: k * 5, rs: demoRolesAt(k * 5 + 0.01) });
+    }
+  } else {
+    for (let k = Math.floor((t - WIN) / 5); k * 5 < hist[0].t; k++) {
+      markers.push({ tm: k * 5, rs: demoRolesAt(k * 5 + 0.01) });
+    }
+    for (const h of hist) {
+      if (h.roleChanged && h.t >= t - WIN && h.t <= t) markers.push({ tm: h.t, rs: h.roles });
+    }
+  }
+  for (const mk of markers) {
+    const tx = PX + (mk.tm - t) * pps;
+    if (tx <= WL + 4 || tx >= PX - 4) continue;
+    ctx.strokeStyle = 'rgba(32,33,36,0.25)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(tx, y2); ctx.lineTo(tx, y2 + 2 * BAND + WAVE_H); ctx.stroke();
+    const rs = mk.rs;
+    const badgeW = rs.length * 16 + 6;
+    const bx = Math.min(tx + 4, PX - badgeW - 6);
+    if (bx > WL + 48) {
+      ctx.fillStyle = '#FFFFFF'; ctx.strokeStyle = '#DADCE0'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.roundRect(bx, y2 - 20, badgeW, 17, 5); ctx.fill(); ctx.stroke();
+      rs.forEach((rn, j) => drawIcon(ctx, rn, '#3C4043', bx + 3 + j * 16, y2 - 18.5, 14));
+    }
+  }
+  ctx.strokeStyle = '#202124'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(PX, y2); ctx.lineTo(PX, y2 + 2 * BAND + WAVE_H); ctx.stroke();
+  ctx.lineWidth = 1;
+  drawIcon(ctx, 'robot', '#202124', PX + 11, mid2 - 14, 28);
+
+  // ================= CENTER: MRT3 box =================
+  const midY = 144;
+  const mrt = { x: tapX - 43, y: midY - 24, w: 86, h: 48 };
+  ctx.fillStyle = '#FFFFFF'; ctx.strokeStyle = '#202124'; ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.roundRect(mrt.x, mrt.y, mrt.w, mrt.h, 12); ctx.fill(); ctx.stroke();
+  ctx.lineWidth = 1;
+  ctx.font = `500 18px ${FONT}`; ctx.fillStyle = '#202124'; ctx.textAlign = 'center';
+  ctx.fillText('MRT3', mrt.x + mrt.w / 2, mrt.y + mrt.h / 2 + 6.5);
+  ctx.textAlign = 'left';
+
+  const mrtCX = mrt.x + mrt.w / 2;
+  ctx.strokeStyle = '#3C4043'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(tapX, y1 + 2 * BAND + WAVE_H); ctx.lineTo(tapX, mrt.y - 4); ctx.stroke();
+  arrowHead(mrtCX, mrt.y, 'down');
+  ortho([[mrtCX, mrt.y + mrt.h], [mrtCX, y2 - 22], [PX, y2 - 22], [PX, y2 - 4]]);
+  arrowHead(PX, y2, 'down');
+
+  // ================= RIGHT SIDE: Style (top) + Role (bottom) =================
+  ctx.font = `500 14.5px ${FONT}`; ctx.fillStyle = '#5F6368'; ctx.textAlign = 'right';
+  ctx.fillText('Style', pillX + pillW, sy0 - 8); ctx.textAlign = 'left';
+
+  STYLES.forEach((st, i) => {
+    const py = sy0 + i * (pillH + pillGap);
+    ctx.fillStyle = st.bg; ctx.strokeStyle = st.bd; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.roundRect(pillX, py, pillW, pillH, 9); ctx.fill(); ctx.stroke();
+
+    if (st.type === 'audio') {
+      const wx = pillX + 8, wy = py + 4.5, ww = 88, wh = 19;
+      ctx.fillStyle = st.trk; ctx.strokeStyle = st.bd; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.roundRect(wx, wy, ww, wh, 5); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = st.tx;
+      for (let j = 0; j < 24; j++) {
+        const bh = 2.5 + 11.5 * Math.abs(Math.sin(j * 0.72 + 0.4) * Math.cos(j * 0.29));
+        ctx.fillRect(wx + 4.5 + j * 3.3, wy + (wh - bh) / 2, 1.8, bh);
+      }
+    } else {
+      ctx.fillStyle = st.trk; ctx.strokeStyle = st.bd; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.roundRect(pillX + 8, py + 5.5, 16, 17, 4); ctx.fill(); ctx.stroke();
+      ctx.font = `600 10px ${FONT}`; ctx.fillStyle = st.tx; ctx.textAlign = 'center';
+      ctx.fillText('T', pillX + 16, py + 17.5); ctx.textAlign = 'left';
+      ctx.font = `500 13.5px ${FONT}`; ctx.fillStyle = st.tx;
+      ctx.fillText(st.label, pillX + 28, py + 19);
+    }
+
+    const sx = sliderX, sw = sliderW, sh = 14, sy = py + (pillH - sh) / 2;
+    ctx.fillStyle = st.trk; ctx.strokeStyle = st.bd; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.roundRect(sx, sy, sw, sh, 7); ctx.fill();
+    const fillW = Math.max(12, (0.08 + wNow[i] * 0.84) * sw);
+    ctx.fillStyle = st.hi;
+    ctx.beginPath(); ctx.roundRect(sx, sy, fillW, sh, 7); ctx.fill();
+    ctx.strokeStyle = st.bd; ctx.beginPath(); ctx.roundRect(sx, sy, sw, sh, 7); ctx.stroke();
+    const kx = sx + (0.08 + wNow[i] * 0.84) * sw;
+    ctx.fillStyle = st.knob; ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.arc(kx, sy + sh / 2, 5.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+    const ex = pillX - 20, ey = py - 0.5;
+    for (let c = 0; c < 3; c++) {
+      ctx.fillStyle = st.bg; ctx.strokeStyle = '#202124'; ctx.lineWidth = 1.2;
+      ctx.fillRect(ex, ey + c * 9.6, 10, 9.6); ctx.strokeRect(ex, ey + c * 9.6, 10, 9.6);
+    }
+  });
+
+  const sbx0 = pillX - 25, sbxMid = sbx0 - 13, combX = sbxMid - 25, combY = sy0 + 30;
+  ctx.strokeStyle = '#3C4043'; ctx.lineWidth = 1.4;
+  ortho([[sbx0, sy0 + 14], [sbxMid, sy0 + 14], [sbxMid, sy0 + 84], [sbx0, sy0 + 84]], 6);
+  ctx.beginPath(); ctx.moveTo(sbx0, sy0 + 49); ctx.lineTo(combX + 13, sy0 + 49); ctx.stroke();
+
+  for (let c = 0; c < 3; c++) {
+    ctx.fillStyle = curCol; ctx.strokeStyle = '#202124'; ctx.lineWidth = 1.3;
+    ctx.fillRect(combX, combY + c * 12.5, 11, 12.5); ctx.strokeRect(combX, combY + c * 12.5, 11, 12.5);
+  }
+
+  // Bottom-right: Role
+  ctx.font = `500 14.5px ${FONT}`; ctx.fillStyle = '#5F6368'; ctx.textAlign = 'right';
+  ctx.fillText('Role', pillX + pillW, ry0 - 8); ctx.textAlign = 'left';
+
+  ROLES.forEach((rn, idx) => {
+    const x = roleX, y = ry0 + idx * (rpH + rpGy);
+    const active = rNow.includes(rn);
+    ctx.fillStyle = active ? '#202124' : '#FFFFFF';
+    ctx.strokeStyle = active ? '#202124' : '#DADCE0';
+    ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.roundRect(x, y, rpW, rpH, 7); ctx.fill(); ctx.stroke();
+    drawIcon(ctx, rn, active ? '#FFFFFF' : '#5F6368', x + 9, y + 4, 14);
+    ctx.font = `500 13px ${FONT}`; ctx.fillStyle = active ? '#FFFFFF' : '#5F6368';
+    ctx.fillText(rn, x + 28, y + 15.5);
+  });
+
+  const rbx0 = roleX - 10, rbxMid = roleX - 24;
+  const rtokW = 26, rtokH = 38, rtokX = combX - 7, rtokY = ry0 + 34;
+  ctx.strokeStyle = '#3C4043'; ctx.lineWidth = 1.4;
+  ortho([[rbx0, ry0 + rpH / 2], [rbxMid, ry0 + rpH / 2], [rbxMid, ry0 + 3 * (rpH + rpGy) + rpH / 2], [rbx0, ry0 + 3 * (rpH + rpGy) + rpH / 2]], 6);
+  ctx.beginPath(); ctx.moveTo(rbxMid, rtokY + rtokH / 2); ctx.lineTo(rtokX + rtokW + 2, rtokY + rtokH / 2); ctx.stroke();
+
+  ctx.fillStyle = '#F1F3F4'; ctx.strokeStyle = '#202124'; ctx.lineWidth = 1.3;
+  ctx.beginPath(); ctx.roundRect(rtokX, rtokY, rtokW, rtokH, 6); ctx.fill(); ctx.stroke();
+  if (rNow.length === 1) {
+    drawIcon(ctx, rNow[0], '#202124', rtokX + 5.5, rtokY + 11.5, 15);
+  } else if (rNow.length === 2) {
+    drawIcon(ctx, rNow[0], '#202124', rtokX + 6.5, rtokY + 3, 13);
+    drawIcon(ctx, rNow[1], '#202124', rtokX + 6.5, rtokY + 21, 13);
+  } else {
+    drawIcon(ctx, rNow[0], '#202124', rtokX + 7.5, rtokY + 1.5, 11);
+    drawIcon(ctx, rNow[1], '#202124', rtokX + 7.5, rtokY + 13.5, 11);
+    drawIcon(ctx, rNow[2], '#202124', rtokX + 7.5, rtokY + 25.5, 11);
+  }
+
+  // Merged conditioning wire -> LEFT into MRT3
+  const joinX = 516;
+  ctx.strokeStyle = '#3C4043'; ctx.lineWidth = 1.4;
+  ortho([[combX - 2, combY + 19], [joinX, combY + 19], [joinX, midY]]);
+  ortho([[rtokX - 2, rtokY + rtokH / 2], [joinX, rtokY + rtokH / 2], [joinX, midY]]);
+  ctx.fillStyle = '#3C4043'; ctx.beginPath(); ctx.arc(joinX, midY, 3, 0, Math.PI * 2); ctx.fill();
+
+  ctx.beginPath(); ctx.moveTo(joinX, midY); ctx.lineTo(mrt.x + mrt.w + 4, midY); ctx.stroke();
+  arrowHead(mrt.x + mrt.w, midY, 'left');
+
+  // Marching miniature [3-cell Style | Role icon] packets gliding LEFT into MRT3
+  const sw = 8, ch = 6, ph = ch * 3;
+  const rw = rNow.length === 1 ? 18 : rNow.length === 2 ? 30 : 40;
+  const gap = 3, totW = sw + gap + rw;
+  const startX = joinX - totW / 2 - 8, endX = mrt.x + mrt.w + totW / 2 + 12;
+  const span = Math.max(20, startX - endX);
+  const PACKETS = 2, speed = 46;
+  for (let p = 0; p < PACKETS; p++) {
+    const dist = (t * speed + (p / PACKETS) * span) % span;
+    const px = startX - dist, py = midY;
+    const alpha = smoothstep(dist / 14) * smoothstep((span - dist) / 14);
+    const x0 = px - totW / 2, y0 = py - ph / 2;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath(); ctx.roundRect(x0 - 2.5, y0 - 2.5, totW + 5, ph + 5, 5); ctx.fill();
+    for (let c = 0; c < 3; c++) {
+      ctx.fillStyle = curCol; ctx.strokeStyle = '#202124'; ctx.lineWidth = 1.1;
+      ctx.fillRect(x0, y0 + c * ch, sw, ch); ctx.strokeRect(x0, y0 + c * ch, sw, ch);
+    }
+    ctx.fillStyle = '#F1F3F4'; ctx.strokeStyle = '#202124'; ctx.lineWidth = 1.1;
+    ctx.beginPath(); ctx.roundRect(x0 + sw + gap, y0, rw, ph, 4); ctx.fill(); ctx.stroke();
+    if (rNow.length === 1) {
+      drawIcon(ctx, rNow[0], '#202124', x0 + sw + gap + 3, y0 + 3, 12, alpha);
+    } else if (rNow.length === 2) {
+      drawIcon(ctx, rNow[0], '#202124', x0 + sw + gap + 2.5, y0 + 3, 12, alpha);
+      drawIcon(ctx, rNow[1], '#202124', x0 + sw + gap + 15.5, y0 + 3, 12, alpha);
+    } else {
+      drawIcon(ctx, rNow[0], '#202124', x0 + sw + gap + 2, y0 + 3.5, 11, alpha);
+      drawIcon(ctx, rNow[1], '#202124', x0 + sw + gap + 14.5, y0 + 3.5, 11, alpha);
+      drawIcon(ctx, rNow[2], '#202124', x0 + sw + gap + 27, y0 + 3.5, 11, alpha);
+    }
+    ctx.restore();
+  }
+
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+</script>
+</body>
+</html>

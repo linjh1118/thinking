@@ -1,0 +1,104 @@
+<!doctype html><html lang="zh-CN" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nano Banana 3｜可迭代图像编辑与测量边界 · BrainHao</title><style>
+:root{--bg:#0b0d12;--panel:#11151d;--line:#283244;--text:#e8edf6;--muted:#8d99ad;--accent:#a78bfa}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(circle at 70% -15%,#4338ca2b,transparent 34%),var(--bg);color:var(--text);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}.app{max-width:1320px;margin:auto;display:grid;grid-template-columns:290px minmax(0,820px);gap:56px;padding:42px 28px 100px}.rail{position:sticky;top:24px;align-self:start;max-height:calc(100vh - 48px);overflow:auto;padding:24px;border:1px solid var(--line);border-radius:20px;background:#11151dcc}.back,.rail nav a{display:block;color:#aeb9ca;text-decoration:none}.vault{font-size:10px;letter-spacing:.18em;color:#8ab4ff;margin:34px 0 12px}.rail h2{font-size:20px;line-height:1.3;margin:0 0 12px}.meta{font-size:11px;line-height:1.7;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:16px}.rail nav a{font-size:12px;padding:6px 0}.rail nav .toc-l3{padding-left:12px;color:#748096}.note{min-width:0;font-family:ui-serif,"Source Han Serif SC","Noto Serif CJK SC",Georgia,serif;font-size:17px;line-height:1.86}.note h1,.note h2,.note h3,.note h4{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:-.025em;scroll-margin-top:24px}.note h1{font-size:clamp(42px,7vw,72px);line-height:1.05;margin:16px 0 42px}.note h2{font-size:30px;margin:58px 0 18px;padding-bottom:10px;border-bottom:1px solid var(--line)}.note h3{font-size:22px;margin:38px 0 12px}.note p{margin:16px 0}.note a{color:#9db7ff;text-decoration:none;border-bottom:1px solid #9db7ff55}.wikilink{font-family:Inter,sans-serif;color:#b9a4ff!important}.unresolved{opacity:.72}.callout{margin:24px 0;padding:18px 20px;border-left:4px solid var(--accent);border-radius:0 14px 14px 0;background:#a78bfa12;font-family:Inter,sans-serif;font-size:15px}.callout-title{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#c4b5fd;margin-bottom:8px}.callout.insight{--accent:#2dd4bf;background:#2dd4bf12}.callout.tldr{--accent:#60a5fa;background:#60a5fa12}blockquote{margin:20px 0;padding:8px 20px;color:#b9c2d1;border-left:2px solid #475569}pre{position:relative;background:#0a0d13;border:1px solid #252e3e;border-radius:14px;padding:38px 18px 18px;overflow:auto;font-size:13px;line-height:1.65}.code-lang{position:absolute;top:10px;right:14px;color:#68758a;font-family:Inter,sans-serif;font-size:10px;text-transform:uppercase}.note code{font-family:"SFMono-Regular",Consolas,monospace}.note p code,.note li code{background:#202737;padding:2px 6px;border-radius:5px;font-size:.84em}.note img{max-width:100%;height:auto;border-radius:14px;border:1px solid var(--line)}.table-wrap{overflow:auto;margin:24px 0;border:1px solid var(--line);border-radius:14px}table{border-collapse:collapse;width:100%;font-family:Inter,sans-serif;font-size:13px}th,td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{background:#171d28;color:#cdd6e5}tr:last-child td{border-bottom:0}li{margin:7px 0}@media(max-width:900px){.app{grid-template-columns:1fr;padding:20px;gap:28px}.rail{position:relative;top:0;max-height:none}.rail nav{display:none}.note{font-size:16px}}
+</style><style id="atlas-theme-style">
+html{color-scheme:dark}
+#atlas-theme-toggle{position:fixed;top:14px;right:18px;z-index:10000;display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:9px 14px;border:1px solid #53617b;border-radius:999px;background:#182234;color:#f1f5ff;box-shadow:0 4px 18px #0003;font:600 13px/1.2 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;cursor:pointer}
+#atlas-theme-toggle:hover{border-color:#a2b8ee}
+#atlas-theme-toggle:focus-visible{outline:3px solid #79b7ff;outline-offset:3px}
+.topbar,.crumb{padding-right:136px}
+html[data-theme="light"]{color-scheme:light;--bg:#f5f7fb;--panel:#ffffff;--panel2:#edf1f8;--line:#cbd5e1;--text:#172338;--muted:#4b5d75;--accent:#6243b5}
+html[data-theme="light"] body{background:radial-gradient(circle at 55% -10%,#dce5ff88,transparent 34%),#f5f7fb;color:#172338}
+html[data-theme="light"] #atlas-theme-toggle{background:#fff;color:#172338;border-color:#8090aa}
+html[data-theme="light"] :is(.rail,.stat,.doc,.card2,.datecard,.box,.recent-releases,.branch,.repo,.next,.control,.panel,.panel-head,.toolbar){background:#fff;color:#172338;border-color:#cbd5e1}
+html[data-theme="light"] .controls{background:#f5f7fbf2}
+html[data-theme="light"] :is(.search,.chip,.button,.ghost,.variant,select){background:#edf1f8;color:#253b5a;border-color:#bdc9da}
+html[data-theme="light"] :is(.chip.active,.button.primary){background:#304b8b;color:#fff;border-color:#304b8b}
+html[data-theme="light"] :is(.brand,.hero p,.lead,.lead2,.footnote,.team p,.meta,.stat span,.leaf time,.leaf .status,.branch-pack>summary,.lane-title,.empty,.legend,.recent-note,.recent-head p,.recent-releases details,.recent-scroll small,.rail nav a,.back,.crumb a,blockquote){color:#4b5d75}
+html[data-theme="light"] :is(.kicker,.vault,.callout-title,.recent-head h2){color:#315aa3}
+html[data-theme="light"] :is(.note a,.recent-scroll a,.recent-links a,.box a,.open){color:#2455ad}
+html[data-theme="light"] .wikilink{color:#6741a5!important}
+html[data-theme="light"] .recent-links .recent-note{color:#136344}
+html[data-theme="light"] :is(th,.recent-scroll th){background:#e5ecf6;color:#2a4162}
+html[data-theme="light"] :is(th,td,.recent-scroll th,.recent-scroll td,.branch-pack,.branch-lane){border-color:#cbd5e1}
+html[data-theme="light"] pre{background:#e9eef6;color:#25334a;border-color:#bdc9da}
+html[data-theme="light"] :is(.note p code,.note li code,code){background:#e9eef6;color:#25334a}
+html[data-theme="light"] .code-lang{color:#53657e}
+html[data-theme="light"] .callout{background:#ede7fa}
+html[data-theme="light"] .callout.tldr{background:#e1edfc}
+html[data-theme="light"] .callout.insight{background:#dcf3ee}
+html[data-theme="light"] .badge{background:#e0e9f8;color:#304b76}
+html[data-theme="light"] .leaf:before{border-color:#fff}
+html[data-theme="light"] :is(.branch-name,.team h2,.leaf:hover b){color:color-mix(in srgb,var(--team),#172338 58%)}
+html[data-theme="light"] .branch-scroll .leaf b{color:#172338}
+/* Survey tree originally used a paper palette; use a true dark first view. */
+html[data-theme="dark"] body:has(.forest){background:#0f1117;color:#e8edf6;background-image:none}
+html[data-theme="dark"] .forest :is(.team-box,.trunk a,.twig a){background:#171d28;color:#e8edf6;border-color:#3c485e}
+html[data-theme="dark"] .forest :is(.trunk,.twig){border-color:#3c485e}
+html[data-theme="dark"] body:has(.forest) .nav a{background:#171d28;color:#aec8ff;border-color:#4a5870}
+html[data-theme="light"] :is(.team-box,.grid>article,.trunk a,.twig a,.audit-main a,.audit-branch a){background:#fff;color:#253b5a;border-color:#bdc9da}
+html[data-theme="light"] :is(.lead,.lead2,.sub,.recent-releases p,.recent-status,.recent-heading>span,.lane-title,.branch-label){color:#4b5d75!important}
+html[data-theme="light"] :is(.card,.doc-card){background:#fff;color:#172338;border-color:#cbd5e1}
+html[data-theme="light"] :is(.card p,.doc-card p,.card h2,.doc-card h2){color:#253b5a}
+/* Preserve the original AgentScaler dimensions/type; only alternate colors. */
+html[data-theme="light"] .poster{background:#faf8f4;color:#30251e}
+html[data-theme="light"] .poster :is(.bottom-strip,.fig-cap){background:#f0e9df}
+html[data-theme="light"] .poster :is(p.body,.gap-box p,.stage-item p,.trick-box p,.bstrip p,.rtable td,.ood-table td,.abl-card .adesc){color:#463c34}
+html[data-theme="light"] .poster :is(.sec-head h2,.gap-box .title,.stitle,.flabel,.trick-title,.hl,.rtable td.left,.ood-table td.left,.abl-card .aname){color:#785011}
+html[data-theme="light"] .poster :is(.rtable .ours td,.ood-table .ours td,.rtable .cat td){background:#fff0cb;color:#624209}
+html[data-theme="light"] .poster :is(.rtable th,.ood-table th){background:#eadac2;color:#543a17}
+html[data-theme="light"] .poster :is(.abl-card,.formula-box){background:#f4ede3;border-color:#d8c5aa}
+html[data-theme="light"] .poster :is(.fig-cap,.bhead){color:#65584c}
+html[data-theme="light"] .poster :is(.hl,.stitle,.trick-title,.flabel){color:#785011!important}
+html[data-theme="light"] .quality-warning .callout-title{color:#805000!important}
+html[data-theme="light"] .poster :is(.backlinks a,.adelta){color:#9b5108}
+html[data-theme="light"] .poster .score-box .sub{color:#e7d9c8}
+html[data-theme="light"] .poster .score-box .num{color:#fbbf24}
+html[data-theme="light"] mjx-container,html[data-theme="light"] mjx-container *{color:#3d3026!important}
+html[data-theme="light"] mjx-container svg,html[data-theme="light"] mjx-container svg *{fill:#3d3026!important}
+@media(max-width:700px){#atlas-theme-toggle{top:10px;right:10px}.topbar{padding-top:42px;padding-right:0}.crumb{padding-top:42px;padding-right:0}}
+</style></head><body><div class="app"><aside class="rail"><a class="back" href="../../../library.html">← 资料馆</a><div class="vault">BRAINHAO / NOTE</div><h2>Nano Banana 3｜可迭代图像编辑与测量边界</h2><div class="meta">model-note · 2026<br>model-note, base-model, agent-training</div><nav><a class="toc-l1" href="#nano-banana-3">Nano Banana 3：图像可以拆层、局部编辑与继续修改</a><a class="toc-l2" href="#section-2">首发、依赖与输入输出</a><a class="toc-l2" href="#section-3">交互编辑到底增加了什么</a><a class="toc-l2" href="#section-4">官方完整能力结果与落后项</a><a class="toc-l2" href="#section-5">官方案例、限制与安全信息</a><a class="toc-l2" href="#section-6">对研究与交付的判断</a></nav></aside><main class="note"><h1 id="nano-banana-3">Nano Banana 3：图像可以拆层、局部编辑与继续修改</h1><aside class="callout tldr"><div class="callout-title">TLDR</div><div>12月8日发布的Nano Banana3强调对设计对象的持续控制：局部选中/涂画/拖动、拆层、文字与色彩控制，以及API/Flow的可编辑分层SVG。它是基于Gemini3.6 Flash的图像专项模型，某些扩展能力还由其他Gemini模型支持；不能把整套产品工作流都归因于一个已公开的内部网络。</div></aside><aside class="callout warning"><div class="callout-title">当前材料深度</div><div>已读官方HTML模型卡、具体产品页、全部能力表与限制，归档网页和官方示例图。没有公开权重、参数、完整训练/后训练配方、评测集和标注协议；没有调用API或独立复测。PDF版本仅保留官方链接，不下载。案例图是Google的生成展示，不能当真实物理现象或本地测试。</div></aside><style id="note-tabs-style">[data-note-panel][hidden]{display:none!important}.note-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:24px 0;padding:6px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}.note-tabs button{font:inherit;font-family:Inter,sans-serif;font-size:13px;color:var(--muted);border:1px solid transparent;background:transparent;border-radius:9px;padding:10px 13px;cursor:pointer}.note-tabs button[aria-selected="true"]{background:#223d66;color:#eaf2ff;border-color:#6689ba}.note-tabs button:focus-visible{outline:3px solid #70d9ff}.note [data-note-panel]>h2:first-child{margin-top:20px}html[data-theme="light"] .note-tabs button[aria-selected="true"]{background:#dceaff;color:#15375e;border-color:#7ca1ce}</style><nav class="note-tabs" role="tablist" aria-label="研读板块"><button type="button" role="tab" id="note-tab-0" aria-controls="note-panel-0" aria-selected="true" tabindex="0" data-note-tab="0">首发、依赖与输入输出</button><button type="button" role="tab" id="note-tab-1" aria-controls="note-panel-1" aria-selected="false" tabindex="-1" data-note-tab="1">交互编辑到底增加了什么</button><button type="button" role="tab" id="note-tab-2" aria-controls="note-panel-2" aria-selected="false" tabindex="-1" data-note-tab="2">官方完整能力结果与落后项</button><button type="button" role="tab" id="note-tab-3" aria-controls="note-panel-3" aria-selected="false" tabindex="-1" data-note-tab="3">官方案例、限制与安全信息</button><button type="button" role="tab" id="note-tab-4" aria-controls="note-panel-4" aria-selected="false" tabindex="-1" data-note-tab="4">对研究与交付的判断</button></nav><section role="tabpanel" id="note-panel-0" aria-labelledby="note-tab-0" data-note-panel="0"><h2 id="section-2">首发、依赖与输入输出</h2><p>模型卡明确写<strong>Published8December2026</strong>，且完整模型专页已出现；这比聚合目录的Updated时间有更直接的首发依据。沿独立图像支线收录Nano Banana3，保留2.1旧节点，不将其当Gemini通用旗舰新正代。没有把API功能菜单或上线地域另建节点。</p><div class="table-wrap"><table><thead><tr><th>项目</th><th>官方披露</th><th>应如何理解</th></tr></thead><tbody><tr><td>基础依赖</td><td>adapted from Gemini3.6 Flash</td><td>不推测参数/内部attention或diffusion结构</td></tr><tr><td>扩展能力</td><td>例如Gemini4 Hydrogen支持部分新能力</td><td>产品能力不一定单模型独立完成</td></tr><tr><td>输入</td><td>text64K tokens＋images，context最高1M</td><td>64K文本限制与总context分别记录</td></tr><tr><td>输出</td><td>image4K tokens；text64K tokens</td><td>图像token预算不等于4K像素分辨率</td></tr><tr><td>产品页分辨率</td><td>2K /4K /8K输出</td><td>分辨率选择与token预算不是同一单位</td></tr><tr><td>分发</td><td>Gemini、AI Studio/API、Flow等</td><td>渠道可用是官方声明，非逐账号验收</td></tr></tbody></table></div><p><img src="src/assets/method_20261209.png" alt="手绘能力与边界；没有虚构内部架构"></p></section><section role="tabpanel" id="note-panel-1" aria-labelledby="note-tab-1" data-note-panel="1" hidden><h2 id="section-3">交互编辑到底增加了什么</h2><p>局部编辑允许用户选中、划线或拖动目标，避免每次重新生成整图；拆层把背景、主体与文字分别暴露为可操作对象，支持透明背景导出。API与Google Flow还可请求分层SVG，文字可继续编辑，图层可调整前后关系、光照、反射/折射、阴影与表面贴图。</p><p>这些是<strong>官方功能/工作流描述</strong>，不是对光学规律准确模拟、任意复杂设计文件语义或全部图层永久一致性的证明。SVG产出也不等于公开了模型的可编辑权重。普通raster图、模型产出SVG、产品交互系统三层应分别验收。</p><div class="table-wrap"><table><thead><tr><th>场景</th><th>具体控制</th><th>验证重点</th></tr></thead><tbody><tr><td>海报迭代</td><td>只改标题/局部，保留排版</td><td>未选区域是否变化、长文本错误</td></tr><tr><td>品牌视觉</td><td>hex颜色、字体风格、参考图</td><td>色值与字形是否精确而非“像”</td></tr><tr><td>产品/角色一致性</td><td>多角度、多次修改保持细节</td><td>稳定身份、logo、材质与部件</td></tr><tr><td>分层素材</td><td>背景/主体/文字独立导出</td><td>alpha边缘、遮挡、可编辑文本</td></tr><tr><td>场景控制</td><td>草图/深度/分割、光照和布局</td><td>几何与左右空间关系</td></tr></tbody></table></div></section><section role="tabpanel" id="note-panel-2" aria-labelledby="note-tab-2" data-note-panel="2" hidden><h2 id="section-4">官方完整能力结果与落后项</h2><p>T2I与editing使用内部多能力集合。Elo来自side-by-side人评，factuality/text/transparency等来自单侧AutoRater；多轮与回归测试另有集合。以下照录模型卡2026年12月表值，<strong>未把Elo、比例、AutoRater汇总为一个总分，也未获得完整prompt/样本量</strong>。</p><div class="table-wrap"><table><thead><tr><th>T2I指标</th><th>Nano Banana3 Thinking</th><th>2.1 Thinking</th><th>GPT-Image2.5 Sunburst</th></tr></thead><tbody><tr><td>Visual Design</td><td>1015±19.5</td><td>993±13.0</td><td>1012±13.0</td></tr><tr><td>Color Control</td><td>1033±20.5</td><td>879±14.5</td><td><strong>1146±17.0</strong></td></tr><tr><td>Font Control</td><td>1034±19.5</td><td>926±15.0</td><td><strong>1045±14.0</strong></td></tr><tr><td>World Knowledge</td><td>0.776</td><td>0.600</td><td>0.738</td></tr><tr><td>Text Rendering</td><td>0.716</td><td>0.592</td><td>0.652</td></tr><tr><td>Transparency</td><td>0.930</td><td>0.429</td><td>0.922</td></tr><tr><td>Agentic Thinking</td><td>0.601</td><td>0.201</td><td>0.450</td></tr><tr><td>Layered SVG</td><td>1093±14</td><td>未列</td><td>994±18</td></tr></tbody></table></div><div class="table-wrap"><table><thead><tr><th>Editing指标</th><th>Nano Banana3 Thinking</th><th>2.1 Thinking</th><th>GPT-Image2.5 Sunburst</th></tr></thead><tbody><tr><td>Character Consistency</td><td>1053±14</td><td>960±20</td><td>1016±9</td></tr><tr><td>Mask/Ink-Based Editing</td><td>1072±16</td><td>972±14</td><td>1065±16</td></tr><tr><td>Layer Decomposition</td><td>1109±24</td><td>未列</td><td>997±17</td></tr><tr><td>Product Consistency</td><td>1053±15</td><td>979±12</td><td>1003±11</td></tr><tr><td>Stylization</td><td>1040±17.5</td><td><strong>1098±13.0</strong></td><td>970±11.5</td></tr><tr><td>Precise Edit</td><td>0.824</td><td>0.701</td><td>0.794</td></tr></tbody></table></div><p>有些误差区间明显重叠，不能只因点估计略高就宣布统计显著胜出。新模型在Color/Font Control仍低于Sunburst，Stylization低于旧2.1；“全部设计能力提升”“所有任务第一”都不成立。1.0基准回归检查也只是官方所列使用集合，不是全场景无回归保证。</p></section><section role="tabpanel" id="note-panel-3" aria-labelledby="note-tab-3" data-note-panel="3" hidden><h2 id="section-5">官方案例、限制与安全信息</h2><p><img src="src/assets/banana-official-example-3.jpg" alt="官方产品页的折射生成示例，非真实照片验证集"></p><p><img src="src/assets/banana-official-example-4.jpg" alt="官方产品页的磁场生成示例；图像逼真不替代科学正确性检查"></p><p>产品页把真实世界知识、微观图像与信息图用于演示；这些图应看作生成案例，不能把看起来像实验照片解释为模型验证了物理定律。把“准确事实”与“准确渲染”分开测：内容审校、文字逐字对照、局部未编辑区差分、图层可编辑性与透明边缘应分别打分。</p><p>已知限制包括1K输出中的小字模糊、长段落/整页文字、角色一致性偶发漂移、mask/ink指令不完全遵循、编辑时原始姿态残留、左右定位混淆、复杂世界知识/3D推理/事实错误，以及慢响应或超时。API返回图像不代表每次都满足字数、分辨率与复杂布局要求。</p><p>模型卡依赖多个版本的安全材料：架构和训练指向3.6Flash；部分frontier风险论证引用3.1Pro/3.7Flash，扩展能力引用4Hydrogen。这里保留原文交叉引用，不能自行统一版本，也不能把间接风险评估说成本模型所有能力均被独立完整重测。官方使用生产过滤、红队、SynthID与C2PA，仍不是无越狱、无幻觉或可用于任意高风险决策的证明。</p></section><section role="tabpanel" id="note-panel-4" aria-labelledby="note-tab-4" data-note-panel="4" hidden><h2 id="section-6">对研究与交付的判断</h2><aside class="callout insight"><div class="callout-title">INSIGHT</div><div>这次更值得研究的是“反复修改时保留正确部分”的能力，而不是只比较一张图是否好看。可以固定起始素材与编辑序列，分别测局部指令满足、非目标区域稳定、文字准确率、分层文件有效性和每个正确交付物的成本。单张成图偏好不能替代整个设计工作流成功率。</div></aside><ul><li><a href="https://deepmind.google/models/model-cards/nano-banana-3/" target="_blank" rel="noopener">S1 Official Model Card</a>：首发、完整结果表、依赖与限制；PDF版本只保留链接。</li><li><a href="https://deepmind.google/models/nano-banana/nano-banana-3/" target="_blank" rel="noopener">S2 Official Model Page</a>：编辑、分层SVG与示例。</li><li><a href="https://deepmind.google/models/nano-banana/" target="_blank" rel="noopener">S3 Family Page</a>：3/2.1/2Lite分别保留，不重复尺寸与渠道。</li><li>中文Poster：<a class="wikilink" href="nano_banana3_poster_zh.html">nano_banana3_poster_zh.html</a>；相关：<a class="wikilink" href="../google-nano-banana-2-1/Nano-Banana-2.1.html">Nano-Banana-2.1</a>。</li></ul></section><script id="note-tabs-script">(() => {
+const tabs = [...document.querySelectorAll('[data-note-tab]')];
+function select(index) {
+    tabs.forEach(tab => {
+        const active = tab.dataset.noteTab === String(index);
+        tab.setAttribute('aria-selected', String(active));
+        tab.tabIndex = active ? 0 : -1;
+        document.getElementById(tab.getAttribute('aria-controls')).hidden = !active;
+    });
+}
+function reveal() {
+    const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    const panel = target?.closest('[data-note-panel]');
+    if (panel) { select(panel.dataset.notePanel); requestAnimationFrame(() => target.scrollIntoView({block:'start'})); }
+}
+tabs.forEach((tab,index) => {
+    tab.onclick = () => select(tab.dataset.noteTab);
+    tab.onkeydown = event => {
+        if (!['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
+        event.preventDefault();
+        const next = event.key==='Home' ? 0 : event.key==='End' ? tabs.length-1 : (index+(event.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;
+        tabs[next].click(); tabs[next].focus();
+    };
+});
+document.addEventListener('click',event => {
+    const link = event.target.closest('a[href^="#"]');
+    const target = link && document.getElementById(decodeURIComponent(link.hash.slice(1)));
+    const panel = target?.closest('[data-note-panel]');
+    if (panel) select(panel.dataset.notePanel);
+});
+window.addEventListener('hashchange',reveal); reveal();
+})();</script></main></div><button id="atlas-theme-toggle" type="button" aria-label="切换为浅色主题" aria-pressed="false">☀️ 浅色</button>
+<script id="atlas-theme-script">
+(()=>{
+  const root=document.documentElement;
+  const button=document.getElementById('atlas-theme-toggle');
+  button.addEventListener('click',()=>{
+    const light=root.dataset.theme!=='light';
+    root.dataset.theme=light?'light':'dark';
+    button.textContent=light?'🌙 深色':'☀️ 浅色';
+    button.setAttribute('aria-pressed',String(light));
+    button.setAttribute('aria-label',light?'切换为深色主题':'切换为浅色主题');
+    window.dispatchEvent(new Event('atlas-theme-change'));
+  });
+})();
+</script></body></html>

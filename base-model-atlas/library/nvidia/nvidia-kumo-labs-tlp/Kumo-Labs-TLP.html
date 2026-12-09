@@ -1,0 +1,104 @@
+<!doctype html><html lang="zh-CN" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kumo Labs TLP｜把表格统计压缩为语言模型条件 · BrainHao</title><style>
+:root{--bg:#0b0d12;--panel:#11151d;--line:#283244;--text:#e8edf6;--muted:#8d99ad;--accent:#a78bfa}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(circle at 70% -15%,#4338ca2b,transparent 34%),var(--bg);color:var(--text);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}.app{max-width:1320px;margin:auto;display:grid;grid-template-columns:290px minmax(0,820px);gap:56px;padding:42px 28px 100px}.rail{position:sticky;top:24px;align-self:start;max-height:calc(100vh - 48px);overflow:auto;padding:24px;border:1px solid var(--line);border-radius:20px;background:#11151dcc}.back,.rail nav a{display:block;color:#aeb9ca;text-decoration:none}.vault{font-size:10px;letter-spacing:.18em;color:#8ab4ff;margin:34px 0 12px}.rail h2{font-size:20px;line-height:1.3;margin:0 0 12px}.meta{font-size:11px;line-height:1.7;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:16px}.rail nav a{font-size:12px;padding:6px 0}.rail nav .toc-l3{padding-left:12px;color:#748096}.note{min-width:0;font-family:ui-serif,"Source Han Serif SC","Noto Serif CJK SC",Georgia,serif;font-size:17px;line-height:1.86}.note h1,.note h2,.note h3,.note h4{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:-.025em;scroll-margin-top:24px}.note h1{font-size:clamp(42px,7vw,72px);line-height:1.05;margin:16px 0 42px}.note h2{font-size:30px;margin:58px 0 18px;padding-bottom:10px;border-bottom:1px solid var(--line)}.note h3{font-size:22px;margin:38px 0 12px}.note p{margin:16px 0}.note a{color:#9db7ff;text-decoration:none;border-bottom:1px solid #9db7ff55}.wikilink{font-family:Inter,sans-serif;color:#b9a4ff!important}.unresolved{opacity:.72}.callout{margin:24px 0;padding:18px 20px;border-left:4px solid var(--accent);border-radius:0 14px 14px 0;background:#a78bfa12;font-family:Inter,sans-serif;font-size:15px}.callout-title{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#c4b5fd;margin-bottom:8px}.callout.insight{--accent:#2dd4bf;background:#2dd4bf12}.callout.tldr{--accent:#60a5fa;background:#60a5fa12}blockquote{margin:20px 0;padding:8px 20px;color:#b9c2d1;border-left:2px solid #475569}pre{position:relative;background:#0a0d13;border:1px solid #252e3e;border-radius:14px;padding:38px 18px 18px;overflow:auto;font-size:13px;line-height:1.65}.code-lang{position:absolute;top:10px;right:14px;color:#68758a;font-family:Inter,sans-serif;font-size:10px;text-transform:uppercase}.note code{font-family:"SFMono-Regular",Consolas,monospace}.note p code,.note li code{background:#202737;padding:2px 6px;border-radius:5px;font-size:.84em}.note img{max-width:100%;height:auto;border-radius:14px;border:1px solid var(--line)}.table-wrap{overflow:auto;margin:24px 0;border:1px solid var(--line);border-radius:14px}table{border-collapse:collapse;width:100%;font-family:Inter,sans-serif;font-size:13px}th,td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{background:#171d28;color:#cdd6e5}tr:last-child td{border-bottom:0}li{margin:7px 0}@media(max-width:900px){.app{grid-template-columns:1fr;padding:20px;gap:28px}.rail{position:relative;top:0;max-height:none}.rail nav{display:none}.note{font-size:16px}}
+</style><style id="atlas-theme-style">
+html{color-scheme:dark}
+#atlas-theme-toggle{position:fixed;top:14px;right:18px;z-index:10000;display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:9px 14px;border:1px solid #53617b;border-radius:999px;background:#182234;color:#f1f5ff;box-shadow:0 4px 18px #0003;font:600 13px/1.2 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;cursor:pointer}
+#atlas-theme-toggle:hover{border-color:#a2b8ee}
+#atlas-theme-toggle:focus-visible{outline:3px solid #79b7ff;outline-offset:3px}
+.topbar,.crumb{padding-right:136px}
+html[data-theme="light"]{color-scheme:light;--bg:#f5f7fb;--panel:#ffffff;--panel2:#edf1f8;--line:#cbd5e1;--text:#172338;--muted:#4b5d75;--accent:#6243b5}
+html[data-theme="light"] body{background:radial-gradient(circle at 55% -10%,#dce5ff88,transparent 34%),#f5f7fb;color:#172338}
+html[data-theme="light"] #atlas-theme-toggle{background:#fff;color:#172338;border-color:#8090aa}
+html[data-theme="light"] :is(.rail,.stat,.doc,.card2,.datecard,.box,.recent-releases,.branch,.repo,.next,.control,.panel,.panel-head,.toolbar){background:#fff;color:#172338;border-color:#cbd5e1}
+html[data-theme="light"] .controls{background:#f5f7fbf2}
+html[data-theme="light"] :is(.search,.chip,.button,.ghost,.variant,select){background:#edf1f8;color:#253b5a;border-color:#bdc9da}
+html[data-theme="light"] :is(.chip.active,.button.primary){background:#304b8b;color:#fff;border-color:#304b8b}
+html[data-theme="light"] :is(.brand,.hero p,.lead,.lead2,.footnote,.team p,.meta,.stat span,.leaf time,.leaf .status,.branch-pack>summary,.lane-title,.empty,.legend,.recent-note,.recent-head p,.recent-releases details,.recent-scroll small,.rail nav a,.back,.crumb a,blockquote){color:#4b5d75}
+html[data-theme="light"] :is(.kicker,.vault,.callout-title,.recent-head h2){color:#315aa3}
+html[data-theme="light"] :is(.note a,.recent-scroll a,.recent-links a,.box a,.open){color:#2455ad}
+html[data-theme="light"] .wikilink{color:#6741a5!important}
+html[data-theme="light"] .recent-links .recent-note{color:#136344}
+html[data-theme="light"] :is(th,.recent-scroll th){background:#e5ecf6;color:#2a4162}
+html[data-theme="light"] :is(th,td,.recent-scroll th,.recent-scroll td,.branch-pack,.branch-lane){border-color:#cbd5e1}
+html[data-theme="light"] pre{background:#e9eef6;color:#25334a;border-color:#bdc9da}
+html[data-theme="light"] :is(.note p code,.note li code,code){background:#e9eef6;color:#25334a}
+html[data-theme="light"] .code-lang{color:#53657e}
+html[data-theme="light"] .callout{background:#ede7fa}
+html[data-theme="light"] .callout.tldr{background:#e1edfc}
+html[data-theme="light"] .callout.insight{background:#dcf3ee}
+html[data-theme="light"] .badge{background:#e0e9f8;color:#304b76}
+html[data-theme="light"] .leaf:before{border-color:#fff}
+html[data-theme="light"] :is(.branch-name,.team h2,.leaf:hover b){color:color-mix(in srgb,var(--team),#172338 58%)}
+html[data-theme="light"] .branch-scroll .leaf b{color:#172338}
+/* Survey tree originally used a paper palette; use a true dark first view. */
+html[data-theme="dark"] body:has(.forest){background:#0f1117;color:#e8edf6;background-image:none}
+html[data-theme="dark"] .forest :is(.team-box,.trunk a,.twig a){background:#171d28;color:#e8edf6;border-color:#3c485e}
+html[data-theme="dark"] .forest :is(.trunk,.twig){border-color:#3c485e}
+html[data-theme="dark"] body:has(.forest) .nav a{background:#171d28;color:#aec8ff;border-color:#4a5870}
+html[data-theme="light"] :is(.team-box,.grid>article,.trunk a,.twig a,.audit-main a,.audit-branch a){background:#fff;color:#253b5a;border-color:#bdc9da}
+html[data-theme="light"] :is(.lead,.lead2,.sub,.recent-releases p,.recent-status,.recent-heading>span,.lane-title,.branch-label){color:#4b5d75!important}
+html[data-theme="light"] :is(.card,.doc-card){background:#fff;color:#172338;border-color:#cbd5e1}
+html[data-theme="light"] :is(.card p,.doc-card p,.card h2,.doc-card h2){color:#253b5a}
+/* Preserve the original AgentScaler dimensions/type; only alternate colors. */
+html[data-theme="light"] .poster{background:#faf8f4;color:#30251e}
+html[data-theme="light"] .poster :is(.bottom-strip,.fig-cap){background:#f0e9df}
+html[data-theme="light"] .poster :is(p.body,.gap-box p,.stage-item p,.trick-box p,.bstrip p,.rtable td,.ood-table td,.abl-card .adesc){color:#463c34}
+html[data-theme="light"] .poster :is(.sec-head h2,.gap-box .title,.stitle,.flabel,.trick-title,.hl,.rtable td.left,.ood-table td.left,.abl-card .aname){color:#785011}
+html[data-theme="light"] .poster :is(.rtable .ours td,.ood-table .ours td,.rtable .cat td){background:#fff0cb;color:#624209}
+html[data-theme="light"] .poster :is(.rtable th,.ood-table th){background:#eadac2;color:#543a17}
+html[data-theme="light"] .poster :is(.abl-card,.formula-box){background:#f4ede3;border-color:#d8c5aa}
+html[data-theme="light"] .poster :is(.fig-cap,.bhead){color:#65584c}
+html[data-theme="light"] .poster :is(.hl,.stitle,.trick-title,.flabel){color:#785011!important}
+html[data-theme="light"] .quality-warning .callout-title{color:#805000!important}
+html[data-theme="light"] .poster :is(.backlinks a,.adelta){color:#9b5108}
+html[data-theme="light"] .poster .score-box .sub{color:#e7d9c8}
+html[data-theme="light"] .poster .score-box .num{color:#fbbf24}
+html[data-theme="light"] mjx-container,html[data-theme="light"] mjx-container *{color:#3d3026!important}
+html[data-theme="light"] mjx-container svg,html[data-theme="light"] mjx-container svg *{fill:#3d3026!important}
+@media(max-width:700px){#atlas-theme-toggle{top:10px;right:10px}.topbar{padding-top:42px;padding-right:0}.crumb{padding-top:42px;padding-right:0}}
+</style></head><body><div class="app"><aside class="rail"><a class="back" href="../../../library.html">← 资料馆</a><div class="vault">BRAINHAO / NOTE</div><h2>Kumo Labs TLP｜把表格统计压缩为语言模型条件</h2><div class="meta">model-note · 2026<br>model-note, base-model, agent-training</div><nav><a class="toc-l1" href="#kumo-labs-tabular-language-predictor">Kumo Labs Tabular-Language Predictor：行统计与领域文字在同一预测中相遇</a><a class="toc-l2" href="#section-2">问题、专项定位与实现合同</a><a class="toc-l2" href="#token">架构：固定统计token不等于固定总成本</a><a class="toc-l2" href="#section-4">合成对齐训练：统计、语义和规则冲突各有角色</a><a class="toc-l2" href="#section-5">完整评测口径与结果取舍</a><a class="toc-l2" href="#section-6">拓展能力、复现边界与研究判断</a></nav></aside><main class="note"><h1 id="kumo-labs-tabular-language-predictor">Kumo Labs Tabular-Language Predictor：行统计与领域文字在同一预测中相遇</h1><aside class="callout tldr"><div class="callout-title">TLDR</div><div>TLP先用表格基础模型从带标签历史行中提取查询表示，再投影成最多8个LLM输入token，与表格说明、列含义、查询事实和规则一起预测类别概率。贡献不在把整张表转成更长的文字，而在<strong>以联合对齐训练，让语言模型利用表格统计并服从文字提供的新信息</strong>。</div></aside><aside class="callout warning"><div class="callout-title">日期与证据</div><div>公开HF发布事件2026-12-08T16:57:23.512Z＝北京<strong>12/9 00:57</strong>。arXiv v1标注12/7提交，分别保存；提交时间、11/11私仓创建、12/8 squash/lastModified都不冒称权重首发。已读当前模型卡、配置、源码及论文HTML主要方法/实验/实现，未下载PDF/权重、执行模型或独立复现。论文两种骨干、拓展训练与公开Kumo checkpoint分别记录。</div></aside><style id="note-tabs-style">[data-note-panel][hidden]{display:none!important}.note-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:24px 0;padding:6px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}.note-tabs button{font:inherit;font-family:Inter,sans-serif;font-size:13px;color:var(--muted);border:1px solid transparent;background:transparent;border-radius:9px;padding:10px 13px;cursor:pointer}.note-tabs button[aria-selected="true"]{background:#223d66;color:#eaf2ff;border-color:#6689ba}.note-tabs button:focus-visible{outline:3px solid #70d9ff}.note [data-note-panel]>h2:first-child{margin-top:20px}html[data-theme="light"] .note-tabs button[aria-selected="true"]{background:#dceaff;color:#15375e;border-color:#7ca1ce}</style><nav class="note-tabs" role="tablist" aria-label="研读板块"><button type="button" role="tab" id="note-tab-0" aria-controls="note-panel-0" aria-selected="true" tabindex="0" data-note-tab="0">问题、专项定位与实现合同</button><button type="button" role="tab" id="note-tab-1" aria-controls="note-panel-1" aria-selected="false" tabindex="-1" data-note-tab="1">架构：固定统计token不等于固定总成本</button><button type="button" role="tab" id="note-tab-2" aria-controls="note-panel-2" aria-selected="false" tabindex="-1" data-note-tab="2">合成对齐训练：统计、语义和规则冲突各有角色</button><button type="button" role="tab" id="note-tab-3" aria-controls="note-panel-3" aria-selected="false" tabindex="-1" data-note-tab="3">完整评测口径与结果取舍</button><button type="button" role="tab" id="note-tab-4" aria-controls="note-panel-4" aria-selected="false" tabindex="-1" data-note-tab="4">拓展能力、复现边界与研究判断</button></nav><section role="tabpanel" id="note-panel-0" aria-labelledby="note-tab-0" data-note-panel="0"><h2 id="section-2">问题、专项定位与实现合同</h2><p>TFM善于从许多标签行推断统计，却通常不读“这张表记什么”“字段意味着什么”和新规则；LLM能读这些文字，但将每个单元格展开会耗尽窗口，也未必学会可靠的表格统计。TLP把两者接在一起，作为Nemotron下的独立表格/语言预测支线，不新增通用Nemotron正代。</p><div class="table-wrap"><table><thead><tr><th>公开权重组件</th><th>配置证据</th></tr></thead><tbody><tr><td>表格编码器</td><td>Kumo Tabular large，固定base revision</td></tr><tr><td>语言骨干</td><td>NVIDIA Nemotron3 Nano4B BF16，固定base revision</td></tr><tr><td>视图与类别</td><td>num_views=8；max_classes=8</td></tr><tr><td>两骨干LoRA</td><td>rank8、alpha16，当前权重已merged</td></tr><tr><td>LLM配置</td><td>hidden3136，42层混合block，max_position_embeddings262144</td></tr><tr><td>主要输出</td><td>查询行的类别概率，非长推理链</td></tr></tbody></table></div><p>论文另有TabICLv2＋Qwen3-4B-Instruct-2507；那一组的结果不能全部贴到当前Kumo公开权重上。模型卡的base_model_relation=merge描述资产关系，不意味着只做免训练权重平均。</p><p><img src="src/assets/method_20261209.png" alt="手绘机制：表格统计token与文字规则合流"></p></section><section role="tabpanel" id="note-panel-1" aria-labelledby="note-tab-1" data-note-panel="1" hidden><h2 id="token">架构：固定统计token不等于固定总成本</h2><p>编码器去掉TFM的分类头，保留在带标签上下文条件下的查询行表征。不同view改变预处理和列序，但<strong>必须与LLM使用同一类别顺序</strong>。共享MLP把每个view映射为一个token，再加view embedding；查询行之间不相互attend，不能用另一条测试查询帮助预测。</p><p>prompt按次序放表格说明、4个共享table软token、行数、每列名称/类型/说明与4个共享column软token，再放查询值、类别字母映射/上下文频率及统计token。数值还携带相对于有限上下文值的百分位，缺失值显式保留。LLM在一个答案位置对各类对应的单token字母做softmax，概率归一化；它没有生成一段可审计思维链。</p><p>若C为包含目标在内的列数，连续软token为4(C+1)+V，V≤8。<strong>随历史行数k基本不增长的是LLM统计token部分</strong>；编码器仍随k增长，schema文字随列数增加，row count/频率/百分位也仍有文本。不能将其称为整套预测O(1)。</p><p><img src="src/assets/tlp-architecture_nvidia_encoder.svg" alt="官方论文Fig.2架构原图"></p></section><section role="tabpanel" id="note-panel-2" aria-labelledby="note-tab-2" data-note-panel="2" hidden><h2 id="section-4">合成对齐训练：统计、语义和规则冲突各有角色</h2><div class="table-wrap"><table><thead><tr><th>训练构造</th><th>只有文字能告诉模型什么</th><th>训练目的</th></tr></thead><tbody><tr><td>RandomSCM</td><td>没有可依赖的领域语义</td><td>靠历史行，避免语言先验过度主导</td></tr><tr><td>WorldSCM</td><td>行实体、列/类别含义与独立研究摘要</td><td>结合统计证据和领域背景</td></tr><tr><td>query-time notice</td><td>历史标签生成后规则改变</td><td>查询按新文字规则标注，历史标签保持旧值</td></tr><tr><td>paired table</td><td>哪个数值特征的阈值决定全表标签</td><td>少行时从独立研究文字推断关系</td></tr></tbody></table></div><p>WorldSCM先由LLM Agent撰写与审查5790个schema，再采样因果机制参数和表；RandomSCM没有语义名称。部分表含重复实体，部分研究摘要不匹配或无关，使模型学会折扣弱文字证据。论文明确不复制公开数据集的列、编码与目标，这是作者的构造原则，尚不是本次独立完成的数据污染审计。</p><p>优化目标为正确类别字母和end-of-turn两个token的平均交叉熵，不是verifier RL。投影与软token全量训练，两骨干以LoRA适配；主实验10000步，数据配方消融只训练3000步。Kumo/Nemotron组新增可训练参数58,723,456，TabICLv2/Qwen组44,562,432，<strong>不包含冻结骨干</strong>，不能把约59M说成全模型规模。</p><p><img src="src/assets/tlp-training_nvidia.svg" alt="官方论文Fig.3合成语料原图"></p></section><section role="tabpanel" id="note-panel-3" aria-labelledby="note-tab-3" data-note-panel="3" hidden><h2 id="section-5">完整评测口径与结果取舍</h2><p>主实验从TabArena、BeyondArena、STRABLE筛出上下文池大于8192行、至多8类与100特征的31表：22二分类、9多分类。固定一次分层/分组/时序切分，各上下文大小抽3个seed，方法共享行样本；<strong>切分与原benchmark官方协议不同，不能当原排行榜成绩</strong>。二分类看AUROC，多分类看NLL，context从2行或能覆盖类别的最小2次幂到8192行。</p><div class="table-wrap"><table><thead><tr><th>证据</th><th>论文/卡的具体声明</th><th>限定</th></tr></thead><tbody><tr><td>二分类2行</td><td>Kumo/Nemotron较TFM平均AUROC相对提高19%；另一骨干22%</td><td>相对增幅，不是百分点</td></tr><tr><td>多分类8行</td><td>两组NLL分别降低0.109与0.398</td><td>不与引言其他汇总值混为一项</td></tr><tr><td>更多历史行</td><td>TLP趋近TFM，文字增益变小</td><td>并非任何数据量都保持相同优势</td></tr><tr><td>57表消融</td><td>8–1024行，扩大到38二分类/19多分类</td><td>与31表长上下文主实验分开</td></tr><tr><td>STRABLE文字移除</td><td>8行时完整prompt领先0.157 AUROC；去文字只余约三分之一增益</td><td>特定骨干与表集</td></tr><tr><td>时间</td><td>模型卡称最高15×；论文Qwen组Fig.1最高49×对冻结LLM</td><td>不同骨干，不是对TFM普遍加速</td></tr></tbody></table></div><p>当前HF卡概括对TFM“up to22%”；正文给Kumo在2行处19%、另骨干22%，因此保留原卡/论文并列而不抹掉口径差异。官方卡图是组件对照，不是对所有AutoML/树模型的完整SOTA证明。</p><p><img src="src/assets/official-card-results.png" alt="官方模型卡结果图"></p><p>推理计时在一张A100 80GB上批处理100个查询、一次warm-up后清prefix cache、报告三次中位数；表是Diabetes130US，变化列宽与历史行数。约7.1万行时Kumo组耗时约为TFM1.01–1.03倍，但16行时额外LLM开销明显。随着行数增多接近TFM成本，不代表数据准备、说明生成、部署内存和并发成本免费。</p></section><section role="tabpanel" id="note-panel-4" aria-labelledby="note-tab-4" data-note-panel="4" hidden><h2 id="section-6">拓展能力、复现边界与研究判断</h2><p>未见类预测需要专门加入“历史context缺1/2类”的WorldSCM训练；普通TLP无此训练时几乎不选缺失类。论文明确把GZSL定位未来方向，4B的zero-shot语义能力仍弱且跨表波动大。当前模型卡/配置未证明公开权重就是该拓展checkpoint，不把拓展实验直接算成当前模型保证。</p><p>风暴断电案例把查询专属预警文字交给预测器，不证明它已能做可靠实时风险决策。描述由Agent从资料与验证切分编写，提示生成本身是评估管线的一部分；迁移到其他数据时应冻结文字生成及验证流程，隔离测试标签。</p><p>OpenMDW1.1覆盖编码器/投影/软prompt，lm与tokenizer继承Nemotron Open Model License，源码Apache2.0。不能把三者统称无条件Apache2。公开仓提供sdm接口，description、column_descriptions、class_descriptions与逐查询query_descriptions分别传入；源码固定取v1，只支持数值/类别特征与至多8类分类，不支持多目标、关系表。源码说明每条查询约占40MB状态，大批查询应切batch；这不是本机内存实测。没有执行pip、拉取模型或调用推理。</p><aside class="callout insight"><div class="callout-title">INSIGHT</div><div>对Agent Training，TLP有价值的训练思想是<strong>让外部文字改变当前正确答案，同时保留有用但过时的历史证据</strong>，并通过构造控制何时该信哪一边。它比泛泛混合“结构化＋文本”更可实验：去掉notice、paired table或语义字段，检查外部规则使用与错误覆盖。这里的分类训练不自动等价于多步工具Agent能力。</div></aside><ul><li><a href="https://huggingface.co/nvidia/Kumo-Labs-Tabular-Language-Predictor" target="_blank" rel="noopener">S1 HF Model Card / 权重发布</a></li><li><a href="https://arxiv.org/html/2612.11190v1" target="_blank" rel="noopener">S2 Tech Report HTML</a>；<a href="https://arxiv.org/abs/2612.11190" target="_blank" rel="noopener">报告入口与提交记录</a>，不抓PDF。</li><li><a href="https://github.com/NVIDIA/structured-data-models/tree/main/sdm/models/kumo/tlp" target="_blank" rel="noopener">S3 Official Source</a>：代码仅阅读，配置与原始图已归档。</li><li>中文Poster：<a class="wikilink" href="kumo_tlp_poster_zh.html">kumo_tlp_poster_zh.html</a>；相关：<a class="wikilink" href="../nvidia-halos-safety-reasoner/Halos-Safety-Reasoner.html">Halos-Safety-Reasoner</a>。</li></ul></section><script id="note-tabs-script">(() => {
+const tabs = [...document.querySelectorAll('[data-note-tab]')];
+function select(index) {
+    tabs.forEach(tab => {
+        const active = tab.dataset.noteTab === String(index);
+        tab.setAttribute('aria-selected', String(active));
+        tab.tabIndex = active ? 0 : -1;
+        document.getElementById(tab.getAttribute('aria-controls')).hidden = !active;
+    });
+}
+function reveal() {
+    const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    const panel = target?.closest('[data-note-panel]');
+    if (panel) { select(panel.dataset.notePanel); requestAnimationFrame(() => target.scrollIntoView({block:'start'})); }
+}
+tabs.forEach((tab,index) => {
+    tab.onclick = () => select(tab.dataset.noteTab);
+    tab.onkeydown = event => {
+        if (!['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
+        event.preventDefault();
+        const next = event.key==='Home' ? 0 : event.key==='End' ? tabs.length-1 : (index+(event.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;
+        tabs[next].click(); tabs[next].focus();
+    };
+});
+document.addEventListener('click',event => {
+    const link = event.target.closest('a[href^="#"]');
+    const target = link && document.getElementById(decodeURIComponent(link.hash.slice(1)));
+    const panel = target?.closest('[data-note-panel]');
+    if (panel) select(panel.dataset.notePanel);
+});
+window.addEventListener('hashchange',reveal); reveal();
+})();</script></main></div><button id="atlas-theme-toggle" type="button" aria-label="切换为浅色主题" aria-pressed="false">☀️ 浅色</button>
+<script id="atlas-theme-script">
+(()=>{
+  const root=document.documentElement;
+  const button=document.getElementById('atlas-theme-toggle');
+  button.addEventListener('click',()=>{
+    const light=root.dataset.theme!=='light';
+    root.dataset.theme=light?'light':'dark';
+    button.textContent=light?'🌙 深色':'☀️ 浅色';
+    button.setAttribute('aria-pressed',String(light));
+    button.setAttribute('aria-label',light?'切换为深色主题':'切换为浅色主题');
+    window.dispatchEvent(new Event('atlas-theme-change'));
+  });
+})();
+</script></body></html>

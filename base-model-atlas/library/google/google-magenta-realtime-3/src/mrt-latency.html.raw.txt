@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MRT3 On-Device Inference &amp; Offset Calibration</title>
+<style>
+html, body { margin: 0; padding: 0; background: #FFFFFF; overflow: hidden; }
+.wrap {
+  max-width: 820px; margin: 0 auto; padding: 8px 10px 6px;
+  background: #FFFFFF;
+  font-family: "Google Sans", "Product Sans", "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  color: #202124;
+}
+canvas { display: block; width: 100%; }
+.controls {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 8px 14px; padding: 8px 18px 2px; margin-top: 4px;
+  border-top: 1px solid #ECEEF0; font-size: 13px; color: #5F6368;
+}
+.grp { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.val {
+  color: #202124; font-variant-numeric: tabular-nums;
+  min-width: 46px; font-weight: 500;
+}
+.pill {
+  font: inherit; font-weight: 500; font-size: 12.5px;
+  padding: 4px 13px; border-radius: 999px;
+  border: 1.2px solid #DADCE0; background: #FFFFFF; color: #3C4043;
+  cursor: pointer; transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+.pill:hover { background: #202124; color: #FFFFFF; border-color: #202124; }
+input[type=range] { accent-color: #4A7EE8; width: 120px; cursor: pointer; }
+.knob {
+  width: 44px; height: 44px; cursor: ns-resize;
+  user-select: none; touch-action: none; outline: none; display: block;
+}
+.knob:focus-visible .dial { stroke: #202124; stroke-width: 2; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <canvas id="c" role="img" aria-label="Interactive diagram of MRT3 real-time 25 Hz frame pipeline and offset calibration knob."></canvas>
+  <div class="controls">
+    <label class="grp">
+      <span>Model compute / frame</span>
+      <input id="cp" type="range" min="10" max="60" value="28">
+      <span id="cpv" class="val"></span>
+    </label>
+    <span id="st" style="color:#202124;font-variant-numeric:tabular-nums"></span>
+  </div>
+  <div class="controls" style="margin-top:4px">
+    <label class="grp">
+      <span>Audio I/O round-trip</span>
+      <input id="dev" type="range" min="10" max="200" value="90">
+      <span id="devv" class="val"></span>
+    </label>
+    <div class="grp">
+      <span>Offset</span>
+      <svg id="knob" class="knob" viewBox="0 0 48 48" tabindex="0" role="slider" aria-label="Offset in milliseconds" aria-valuemin="0" aria-valuemax="200" aria-valuenow="20" title="Drag up/down or scroll to turn">
+        <g id="ticks" stroke="#DADCE0" stroke-width="1.2" stroke-linecap="round"></g>
+        <path id="track" fill="none" stroke="#ECEEF0" stroke-width="3" stroke-linecap="round"/>
+        <path id="arc" fill="none" stroke="#4A7EE8" stroke-width="3" stroke-linecap="round"/>
+        <circle class="dial" cx="24" cy="24" r="13.5" fill="#F8F9FA" stroke="#5F6368" stroke-width="1.4"/>
+        <line id="ptr" x1="24" y1="24" x2="24" y2="13" stroke="#202124" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <span id="offv" class="val" style="min-width:42px"></span>
+      <button class="pill" id="auto">Auto</button>
+    </div>
+  </div>
+</div>
+<script>
+const FONT = '"Google Sans", "Product Sans", "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+const C = {
+  inDark: '#202124', inMid: '#3C4043', inMuted: '#5F6368', inBg: '#F1F3F4', inBd: '#BDC1C6',
+  outDark: '#1D429E', outMid: '#4A7EE8', outSoft: '#95B8F6', outBg: '#EEF4FE',
+  warn: '#D4543D', warnDark: '#9A3412', warnBg: '#FCEBE8',
+  grid: '#F1F3F4', div: '#ECEEF0', muted: '#80868B',
+};
+
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d');
+const cp = document.getElementById('cp');
+const dev = document.getElementById('dev');
+const LW = 804, LH = 364;
+let lastW = 0, lastDpr = 0;
+function resize() {
+  const W = Math.round(cv.clientWidth || LW);
+  const dpr = window.devicePixelRatio || 1;
+  if (W === lastW && dpr === lastDpr) return;
+  lastW = W; lastDpr = dpr;
+  const H = Math.round(LH * W / LW);
+  cv.style.height = H + 'px';
+  cv.width = Math.round(W * dpr);
+  cv.height = Math.round(H * dpr);
+}
+window.addEventListener('resize', resize);
+resize();
+
+function rr(x, y, w, h, r, fill, stroke, lw = 1.2, dash = null) {
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, r);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) {
+    ctx.setLineDash(dash || []);
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = lw;
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.lineWidth = 1;
+  }
+}
+function line(x1, y1, x2, y2, col, lw = 1.2, dash = null) {
+  ctx.setLineDash(dash || []);
+  ctx.strokeStyle = col;
+  ctx.lineWidth = lw;
+  ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(x2, y2);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.lineWidth = 1;
+}
+function txt(s, x, y, sz, col, o = {}) {
+  ctx.font = `${o.it ? 'italic ' : ''}${o.w || 400} ${sz}px ${FONT}`;
+  ctx.fillStyle = col;
+  ctx.textAlign = o.al || 'left';
+  ctx.fillText(s, x, y);
+  ctx.textAlign = 'left';
+}
+
+const SLOW = 10, NEED = 80, FIXED = 160, TARGET = 320, MIN_O = 0, MAX_O = 200;
+let last = null, tau = 560, frames = [], nextK = 0, sweep = 0, offVal = 20;
+let lastUiKey = '';
+
+const knob = document.getElementById('knob');
+const kTrack = document.getElementById('track');
+const kArc = document.getElementById('arc');
+const kPtr = document.getElementById('ptr');
+const kTicks = document.getElementById('ticks');
+const pt = (r, deg) => { const a = (deg - 90) * Math.PI / 180; return [24 + r * Math.cos(a), 24 + r * Math.sin(a)]; };
+const arcPath = (r, a0, a1) => {
+  const [x0, y0] = pt(r, a0), [x1, y1] = pt(r, a1), lg = (a1 - a0) > 180 ? 1 : 0;
+  return `M ${x0.toFixed(2)} ${y0.toFixed(2)} A ${r} ${r} 0 ${lg} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`;
+};
+kTrack.setAttribute('d', arcPath(19, -135, 135));
+for (let i = 0; i <= 4; i++) {
+  const deg = -135 + i * 67.5;
+  const [x0, y0] = pt(21.5, deg), [x1, y1] = pt(23.5, deg);
+  const l = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+  l.setAttribute('x1', x0); l.setAttribute('y1', y0); l.setAttribute('x2', x1); l.setAttribute('y2', y1);
+  kTicks.appendChild(l);
+}
+function setOff(v) {
+  offVal = Math.round(Math.max(MIN_O, Math.min(MAX_O, v)));
+  knob.setAttribute('aria-valuenow', offVal);
+}
+function drawKnob(aligned) {
+  const deg = -135 + (offVal - MIN_O) / (MAX_O - MIN_O) * 270;
+  kArc.setAttribute('d', offVal > 0 ? arcPath(19, -135, deg) : '');
+  kArc.setAttribute('stroke', aligned ? C.outMid : C.inMid);
+  const [x1, y1] = pt(10.5, deg), [x0, y0] = pt(3.5, deg);
+  kPtr.setAttribute('x1', x0); kPtr.setAttribute('y1', y0); kPtr.setAttribute('x2', x1); kPtr.setAttribute('y2', y1);
+}
+let drag = null;
+knob.addEventListener('pointerdown', e => { drag = { y: e.clientY, x: e.clientX, v: offVal }; knob.setPointerCapture(e.pointerId); knob.focus(); });
+knob.addEventListener('pointermove', e => { if (!drag) return; setOff(drag.v + (drag.y - e.clientY) + (e.clientX - drag.x) * 0.5); });
+knob.addEventListener('pointerup', () => { drag = null; });
+knob.addEventListener('pointercancel', () => { drag = null; });
+knob.addEventListener('wheel', e => { e.preventDefault(); setOff(offVal + (e.deltaY < 0 ? 4 : -4)); }, { passive: false });
+knob.addEventListener('dblclick', () => setOff(TARGET - FIXED - Number(dev.value)));
+knob.addEventListener('keydown', e => {
+  if (e.key === 'ArrowUp' || e.key === 'ArrowRight') { e.preventDefault(); setOff(offVal + 2); }
+  if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') { e.preventDefault(); setOff(offVal - 2); }
+});
+cp.oninput = () => { frames = frames.filter(f => f.end <= tau); nextK = Math.floor(tau / 40); };
+document.getElementById('auto').onclick = () => { setOff(TARGET - FIXED - Number(dev.value)); };
+
+function loop(ts) {
+  const t = ts / 1000;
+  if (last === null) last = t;
+  const dt = Math.min(0.1, t - last); last = t;
+  tau += dt * 1000 / SLOW;
+  sweep = (sweep + dt / 2.6) % 1;
+
+  const c = Number(cp.value), d = Number(dev.value), o = offVal;
+  const aligned = FIXED + d <= TARGET && Math.abs(FIXED + d + o - TARGET) <= 5;
+
+  while ((nextK + 1) * 40 <= tau) {
+    const avail = (nextK + 1) * 40;
+    const prev = frames.length ? frames[frames.length - 1].end : 0;
+    const s0 = Math.max(avail, prev);
+    frames.push({ k: nextK, avail, start: s0, end: s0 + c });
+    nextK++;
+  }
+  frames = frames.filter(f => f.end > tau - 700);
+  const lastF = frames[frames.length - 1];
+  const backlog = lastF ? Math.max(0, lastF.start - lastF.avail) : 0;
+
+  const uiKey = `${c}|${d}|${o}|${aligned ? 1 : 0}|${c > 40 ? Math.round(backlog) : 0}`;
+  if (uiKey !== lastUiKey) {
+    lastUiKey = uiKey;
+    drawKnob(aligned);
+    document.getElementById('cpv').textContent = c + ' ms';
+    document.getElementById('devv').textContent = d + ' ms';
+    document.getElementById('offv').textContent = o + ' ms';
+    document.getElementById('st').innerHTML =
+      `<i>RTF</i> = ${(c / 40).toFixed(2)} &nbsp;·&nbsp; <span style="color:${c <= 40 ? C.outDark : C.warnDark};font-weight:500">${c <= 40 ? 'Real-time' : 'Falling behind (' + Math.round(backlog) + ' ms backlog)'}</span>`;
+  }
+
+  const sc = cv.width / LW;
+  ctx.setTransform(sc, 0, 0, sc, 0, 0);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(0, 0, LW, LH);
+
+  // ================= TOP: Real-time 25 Hz frame pipeline =================
+  const L = 18, R = 786;
+  const X = v => L + (v - (tau - 520)) * (R - L) / 600;
+
+  for (let g = Math.ceil((tau - 520) / 40) * 40; g <= tau + 80; g += 40) {
+    line(X(g), 28, X(g), 156, C.grid, 1);
+  }
+
+  function headWithNote(title, note, x, y, sz, col) {
+    txt(title, x, y, sz, col, { w: 500 });
+    ctx.font = `500 ${sz}px ${FONT}`;
+    const w = ctx.measureText(title).width;
+    txt('  ·  ' + note, x + w, y, 12.5, C.muted);
+  }
+  headWithNote('Input frames', '40 ms (25 Hz)', L, 22, 14, C.inMuted);
+  txt('Now', X(tau), 22, 12.5, C.inDark, { al: 'center', w: 500 });
+
+  ctx.save();
+  ctx.beginPath(); ctx.rect(L, 30, R - L, 128); ctx.clip();
+  for (let k = Math.floor((tau - 560) / 40); k * 40 < tau; k++) {
+    const a = Math.max(L, X(k * 40));
+    const b = X(Math.min((k + 1) * 40, tau));
+    if (b > a + 2) rr(a + 1, 34, b - a - 2, 22, 5, C.inBg, C.inBd, 1.1);
+  }
+
+  txt('Model step', L, 84, 14, C.inMuted, { w: 500 });
+  frames.forEach(f => {
+    const e = Math.min(f.end, tau);
+    if (e > f.start && X(e) > L) {
+      const late = f.end > f.avail + NEED;
+      const x0 = Math.max(L, X(f.start)) + 1;
+      const w0 = X(e) - Math.max(L, X(f.start)) - 2;
+      if (w0 > 1) rr(x0, 94, w0, 22, 5, late ? C.warn : C.outMid, null);
+    }
+  });
+  ctx.restore();
+
+  line(X(tau), 28, X(tau), 124, C.inDark, 2.2);
+
+  rr(L, 138, 11, 11, 3, C.outMid, null);
+  txt('Met deadline', L + 17, 147.5, 12, C.inMuted);
+  rr(L + 114, 138, 11, 11, 3, C.warn, null);
+  txt('Missed deadline (buffer underrun)', L + 131, 147.5, 12, C.inMuted);
+
+  line(L, 168, R, 168, C.div, 1);
+
+  // ================= BOTTOM: Latency budget =================
+  txt('Latency budget', L, 194, 14.5, C.inDark, { w: 500 });
+
+  const T0 = 18, T1 = 786;
+  const TX = v => T0 + v * (T1 - T0) / 380;
+  const by = 220, bh = 32;
+
+  const segs = [
+    ['Collect + encode + model + decode (160 ms)', 0, FIXED, '#E8EAED', '#5F6368', false],
+    ['Audio I/O round-trip', FIXED, FIXED + d, '#F8F9FA', '#9AA0A6', false],
+    ['Offset', FIXED + d, FIXED + d + o, '#EEF4FE', C.outMid, true],
+  ];
+  segs.forEach(([lab, a, b, fill, stroke, hatch]) => {
+    if (b - a < 1) return;
+    const x = TX(a) + 1, w = TX(Math.min(b, 380)) - TX(a) - 2;
+    if (w <= 0) return;
+    rr(x, by, w, bh, 7, fill, stroke, 1.3);
+    if (hatch) {
+      ctx.save();
+      ctx.beginPath(); ctx.roundRect(x, by, w, bh, 7); ctx.clip();
+      ctx.strokeStyle = C.outSoft; ctx.lineWidth = 1.1;
+      for (let xx = x - bh; xx < x + w; xx += 7) {
+        ctx.beginPath(); ctx.moveTo(xx, by + bh); ctx.lineTo(xx + bh, by); ctx.stroke();
+      }
+      ctx.restore();
+    }
+    ctx.font = `500 12px ${FONT}`;
+    const tw = ctx.measureText(lab).width;
+    if (tw < w - 10) {
+      if (hatch) rr(x + w / 2 - tw / 2 - 5, by + 8, tw + 10, 16, 4, '#FFFFFF', null);
+      txt(lab, x + w / 2, by + 20.5, 12, hatch ? C.outDark : C.inDark, { al: 'center', w: 500 });
+    }
+  });
+
+  line(TX(TARGET), by - 9, TX(TARGET), by + bh + 9, C.outDark, 1.6, [4, 3]);
+  txt('320 ms', TX(TARGET), by - 13, 12, C.outDark, { al: 'center', w: 600 });
+
+  const total = FIXED + d + o;
+  const ly = by + bh + 46;
+  const diff = total - TARGET;
+  txt('Alignment', T0, ly + 4, 12.5, C.inMuted, { w: 500 });
+  line(T0 + 70, ly, T1, ly, '#DADCE0', 1.1);
+
+  const ps = sweep * 380;
+  const pulse = at => { const k = ps - at; return k >= 0 && k < 60 ? 1 - k / 60 : 0; };
+  const yourX = TX(TARGET), mrtX = TX(Math.min(total, 378));
+  const pY = pulse(TARGET), pM = pulse(total);
+
+  ctx.strokeStyle = C.inDark; ctx.lineWidth = 2; ctx.globalAlpha = 0.25 + 0.75 * pY;
+  ctx.beginPath(); ctx.arc(yourX, ly, 6 + 10 * (1 - pY) * (pY > 0), 0, Math.PI * 2); ctx.stroke();
+  ctx.strokeStyle = aligned ? C.outMid : C.warn; ctx.globalAlpha = 0.25 + 0.75 * pM;
+  ctx.beginPath(); ctx.arc(mrtX, ly, 4.5 + 10 * (1 - pM) * (pM > 0), 0, Math.PI * 2); ctx.stroke();
+  ctx.globalAlpha = 1; ctx.lineWidth = 1;
+
+  ctx.fillStyle = C.inDark; ctx.beginPath(); ctx.arc(yourX, ly, 3.2, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = aligned ? C.outMid : C.warn; ctx.beginPath(); ctx.arc(mrtX, ly, 3.2, 0, Math.PI * 2); ctx.fill();
+
+  if (Math.abs(mrtX - yourX) < 46) {
+    txt('Aligned', yourX, ly - 14, 12, C.outDark, { al: 'center', w: 500 });
+  } else {
+    txt('Input', yourX, ly - 14, 12, C.inDark, { al: 'center', w: 500 });
+    txt('MRT3', mrtX, ly - 14, 12, aligned ? C.outDark : C.warnDark, { al: 'center', w: 500 });
+  }
+
+  let msg, col;
+  if (FIXED + d > TARGET) {
+    msg = 'Audio I/O exceeds budget — output lags input';
+    col = C.warnDark;
+  } else if (aligned) {
+    msg = 'Synchronized';
+    col = C.outDark;
+  } else {
+    msg = (diff < 0 ? 'Early' : 'Late') + ' by ' + Math.abs(diff) + ' ms — ' + (diff < 0 ? 'increase' : 'decrease') + ' offset';
+    col = C.warnDark;
+  }
+  txt(msg, T1, ly + 28, 12.5, col, { al: 'right', w: aligned ? 600 : 500 });
+
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
