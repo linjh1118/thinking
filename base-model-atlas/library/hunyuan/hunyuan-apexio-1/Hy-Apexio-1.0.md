@@ -9,8 +9,11 @@ topic: "13_base_model"
 status: reading
 html_tabs: true
 created: 2026-12-04
-updated: 2026-12-04
+updated: 2026-12-11
 ---
+
+> [!important] 2026-12-11 当前状态
+> 正式报告HTML现已取得，文末补读方法/训练主要章节；下文旧“报告未取得”描述仅保留为历史。完整附录精读与独立复现仍待补。
 
 # Hy-Apexio 1.0：事件驱动认知与持续感知行动预测
 
@@ -98,3 +101,14 @@ RoboTwin50仅Clean训练，C2C与C2R分别测试。Sys2使用gemini-nano-banana2
 关联：[[Topics/13_base_model/Ant_Ling/Variants/2610_LemonDecider/LemonDecider-Preview|LemonDecider Preview]] · [[Topics/13_base_model/Google_Gemini/Variants/261204_MedGemma_2/MedGemma-2|MedGemma 2]]。比较的是证据边界与工作流，不把不同任务的分数直接相减。
 
 > 📊 相关可视化: [[Topics/13_base_model/Tencent_Hunyuan/Variants/261203_Apexio_1_0/hy_apexio_poster_zh.html|中文 Poster]]
+
+
+## 2026-12-11 报告HTML与训练主要章节补读
+
+[arXiv2612.13810v1](https://arxiv.org/html/2612.13810v1)已取得并补读方法、数据训练及主要评测设置，取代“只有PDF入口”的现状；12/3原始模型发布日不变。完整附录消融与跨tier诊断尚未逐项复核，未运行机器人。
+
+PerAction从零训练，17源2,934,783episodes，40448原始小时→34531去idle→30585有效小时。有效人类/机器人/仿真69.1%/21.2%/9.7%，按小时平方根采样后44.0%/35.7%/20.3%，不能把有效时长占比当batch配方。100维state/action语义slots、15Hz/1秒chunk、active mask；每源29条DataDoctor规则、局部有效片段筛选，不是简单丢掉整条有暂停的演示。
+
+阶段1 BF16/ZeRO2、AdamW、1epoch、峰LR2.8e−4/5%warmup；action loss1、intent/visual/state .5、progress .1，subgoal0。正式真机器人pretrain全30.6kh，RoboTwin及受控Sys1实验用10k kept robot-hour；不同规模数据实验不能合成一个统一训练量。阶段2提高intent/vis至1.5、subgoal .05，RoboTwin20ksteps峰1.4e−4；AgiBotG2用1183条/6.95h微调6epochs峰1e−4。
+
+茶室系统比较三调度×20trials，共用GPT6Astra low Sys2，但baseline executor为π0.5，Apexio为其自身policy；调用/token率较直接反映调度，成功率还混入执行器差异。95%成功及−74%Sys2输入token率不能独立归因于event trigger。30分钟连续实验每方法n3；真机器人6技能×40日夜扰动，每模型240trials。RoboTwin79.4/clean-to-random71.3包含Sys2高层指导，不能和无指导checkpoint裸policy混排。
