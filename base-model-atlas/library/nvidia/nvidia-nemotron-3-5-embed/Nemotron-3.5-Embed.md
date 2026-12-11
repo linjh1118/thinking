@@ -3,8 +3,11 @@ title: "Nemotron 3.5 Embed — 冻结文本空间，补上视觉文档检索"
 type: model-note
 tags: [model, nvidia, embedding, multimodal-retrieval]
 created: 2026-10-20
-updated: 2026-10-21
+updated: 2026-12-11
 ---
+
+> [!important] 2026-12-11 当前状态
+> 正式报告HTML现已取得，文末补读方法/训练主要章节；下文旧“报告未取得”描述仅保留为历史。完整附录精读与独立复现仍待补。
 
 # Nemotron 3.5 Embed：冻结文本空间，补上视觉文档检索
 
@@ -116,3 +119,14 @@ NVFP4同时量化视觉与文本encoder；在GB200上documents/s从101.3到128.8
 - [[Topics/13_base_model/NVIDIA_Nemotron/Variants/261020_Nemotron_3_5_Rerank/Nemotron-3.5-Rerank|Nemotron 3.5 Rerank]]：召回后的 query–document 联合排序。
 - [[Topics/13_base_model/NVIDIA_Nemotron/Variants/261017_Nemotron_3_5_Parse/Nemotron-3.5-Parse|Nemotron 3.5 Parse]]：页面解析与视觉检索不是同一任务。
 - 📊 中文 Poster：[[nemotron_3_5_embed_poster_zh.html]]。
+
+
+## 2026-12-11 补读正式技术报告
+
+新取得[报告HTML](https://arxiv.org/html/2612.02850v1)（v1提交12/1），属于既有10月family的资料补齐，非模型首发。已读架构、训练主要章节和Agentic评测；附录全量超参/逐基准审计仍待补，不声称完整复现。
+
+3 Embed先从Ministral3 8B做双向编码，InfoNCE预训练每query一正两hardneg+inbatch，精调增为四hardneg。1B从3B检索器经3→2→1B迭代结构剪枝、8B教师蒸馏，NAS在双向attention下收集统计，以parent/candidate两两相似度排序Spearman筛选，避免按causal LM perplexity选择检索模型。最终16层、hidden2048、24heads/8KV、FFN6144，文本总1.14B。
+
+3.5加入410M Pixtral视觉编码器和projector，冻结对应语言骨干、只适配视觉组件，从而与同尺寸3 Embed的旧文本索引兼容；不是任意版本索引可互换。多模态1B/8B总参1.55/8.38B，2048/4096维、32768输入。Rerank用query+document双向crossencoder、meanpool+随机初始化linearhead输出单logit，非归一化概率。8B从Ministral初始化，1B从3.5Embed初始化，以KL+listwise CE跟随8B教师；不混称embedding cosine readout。
+
+Agentic检索用Nemotron3Ultra ReAct，禁think工具；retrieval-only直接取10，rerank先50候选再返回10。ViDoRev3.1、BRIGHT、BCP三基准等权；token cost统一假设prompt$5/M、completion$30/M、无cache折扣，排除索引/embedding/rerank计算，不是真实托管总成本。8B rerank令8B与1B retrieval均约+2.1 nDCG、token成本约−14%/−13%；1B+1B约+1.8、−9%。公开报告与本地实测分开。

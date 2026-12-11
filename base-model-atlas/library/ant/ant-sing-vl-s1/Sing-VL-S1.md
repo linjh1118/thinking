@@ -4,12 +4,12 @@ type: model-note
 html_tabs: true
 status: reading
 created: 2026-11-11
-updated: 2026-12-02
+updated: 2026-12-11
 tags: [model-note, base-model, singvl]
 ---
 
-> [!note] 2026-12-05官方数值修订
-> 当前27B卡Vision Index从84.496改为84.2976，12,210完成/0错误不变。本文采用新值，旧src原卡保留历史；GGUF只是同权重量化格式，不加新模型或日级事件。
+> [!note] 2026-12-11 官方协议与结果修订
+> 27B当前Text75.76、Vision84.5116；图像预算提高到64–2304 tokens / 65536–2359296 pixels。旧1806336默认值仍是adapter默认，复现新Vision需显式image_max_pixels=2359296。此前74.50/84.2976为旧协议快照，不与新结果合并。权重更新未证，不加新模型/首发事件。
 
 
 > [!important] 2026-12-02 当前资料修订
@@ -165,82 +165,75 @@ HTTP示例通过`/v1/systemone`提供决策，`/health`暴露attention/context�
 - [[sing_vl_s1_poster_zh.html|中文Poster]]
 
 
-## 2026-12-02 本轮核验与更新
+## 2026-12-11 当前完整公开成绩
 
-27B每问题一次完整前向，full-attention双向而GDN仍causal，最后输入位置读取候选token logits；不生成解释文本。Choice/Noul/Score和最多4图沿用，Score期望仍用零起始等级，不是校准置信度。当前公共协议Scheme1v2、BF16 SDPA、原始顺序、T1；文本65536/带图10000 tokens，单图面积65536–1806336。这与4B旧像素上限分别记录。
+Scheme1 v2、BF16 SDPA、每问题一次前向、原候选顺序、温度1；Text65536/ Vision10000 tokens。当前Vision改为64–2304图像tokens，对应65536–2359296像素（32像素merge grid），adapter默认仍1806336，必须显式传image_max_pixels=2359296。协议变动伴随结果重报，不据README改字断言新检查点。
 
-Decision Index 0.3：Text **74.50**，140178完成/0错误；Vision **84.2976**，12210完成/0错误。零错误指执行覆盖，不是答案全对。完整表含11视觉/43文本行，七项†独立报告且排除Text Index，不能把全部43项简单平均。HLE13.17、其Skill0.00，MMMU-Pro61.39、R-BenchM63.16说明弱项仍存在。训练loss/详细数据及独立复测仍缺。
+Text75.76 / Vision84.5116，140178 / 12210请求全部完成、0执行错误；不表示答案全对。43文本项中的†单独报告且不进入Text Index，不能简单平均43项。HLE17.17仍只有Skill.91；SimpleBench70→60、BLINK89.18→88.66等回落保留在旧快照，不把新协议称逐项胜出。训练配方、loss、许可声明与首发认证仍缺，未本地跑测。
 
-文本可按question batching，图像顺序与标记一一对应；无标记时前插。80GB是短示例建议，不能保证65K长输入显存。量化分发和27B不同尺寸都合并原家族。候选softmax随候选定义改变，不直接等于现实事件概率。
-
-关联 [[singvl_27b_poster_zh.html|27B中文Poster]]。以下是本轮原卡完整表，**列名与Skill列原样保留**：
+下列全部原卡表保留指标名、Skill、排除标记和所有行；12/2旧表已保存为src中的历史阅读快照。
 
 | Panel | Public Index | Completed requests | Inference errors |
 | --- | ---: | ---: | ---: |
-| Text | **74.50** | 140,178 | 0 |
-| Vision | **84.2976** | 12,210 | 0 |
-
-
+| Text | **75.76** | 140,178 | 0 |
+| Vision | **84.5116** | 12,210 | 0 |
 
 | Benchmark | Accuracy | Skill |
 | --- | ---: | ---: |
-| CV-Bench | 90.09 | 83.65 |
-| BLINK | 89.18 | 83.25 |
-| RealWorldQA | 88.62 | 81.41 |
-| CharXiv | 88.91 | 85.21 |
-| InfographicVQA | 99.18 | 98.91 |
-| Mind2Web | 95.68 | 94.24 |
-| Winoground | 95.50 | 91.00 |
-| KIE (CORD+FUNSD) | 96.47 | 94.19 |
-| Moderation (Hateful Memes) | 85.08 | 70.16 |
+| CV-Bench | 90.33 | 84.05 |
+| BLINK | 88.66 | 82.44 |
+| RealWorldQA | 87.78 | 80.02 |
+| CharXiv | 88.53 | 84.71 |
+| InfographicVQA | 99.59 | 99.45 |
+| Mind2Web | 96.20 | 94.93 |
+| Winoground | 95.75 | 91.50 |
+| KIE (CORD+FUNSD) | 96.43 | 94.12 |
+| Moderation (Hateful Memes) | 85.33 | 70.65 |
 | R-Bench-M | 63.16 | 55.78 |
-| MMMU-Pro vision | 61.39 | 55.71 |
-
-
+| MMMU-Pro vision | 62.37 | 56.84 |
 
 | Benchmark | Original metric | Raw | Skill |
 | --- | --- | ---: | ---: |
-| BFCL | case exact accuracy | 97.40 | 96.49 |
-| ToolRet | nDCG@10 | 73.01 | 68.84 |
-| API-Bank | accuracy | 86.81 | 86.56 |
-| BANKING77 | macro-F1 | 94.79 | 94.72 |
-| CLINC150+OOS | macro-F1 | 96.93 | 96.91 |
-| RouterBench † | selected quality (quality objective) | 79.64 | 52.26 |
-| Home appliance simulator | case exact accuracy | 100.00 | 100.00 |
-| SGD/SGD-X † | macro-F1 | 60.41 | 34.13 |
-| ContractNLI | macro-F1 | 86.67 | 80.72 |
-| ANLI | macro-F1 | 81.98 | 73.01 |
-| BPoMP | accuracy | 99.50 | 99.01 |
-| Humicroedit | accuracy | 68.84 | 37.67 |
-| POP909-CL | accuracy | 84.83 | 84.71 |
-| cfcolor | accuracy | 74.10 | 48.21 |
-| MMLU † | accuracy | 89.80 | 86.40 |
-| GPQA Diamond | accuracy | 64.29 | 52.38 |
-| ARC-Easy † | accuracy | 99.41 | 99.21 |
-| ARC-Challenge † | accuracy | 97.35 | 96.47 |
-| WinoGrande | accuracy | 95.74 | 91.48 |
-| HellaSwag | accuracy | 98.48 | 97.97 |
-| ChessBench | accuracy | 29.62 | 23.35 |
-| MuSR | accuracy | 95.08 | 92.18 |
-| SATA-Bench | case exact accuracy | 54.55 | 53.95 |
-| SimpleBench † | accuracy | 70.00 | 64.00 |
-| BRIGHT | nDCG@10 | 49.39 | 42.74 |
-| Amazon ESCI | macro-F1 | 63.45 | 54.15 |
-| ACOS | per-review F1 | 64.49 | 63.35 |
-| FinEntity | macro-F1 | 93.65 | 90.66 |
-| iSarcasmEval | Sarcasm F1 · track A, English | 70.61 | 62.19 |
-| VAST | macro-F1 | 82.37 | 73.56 |
-| NLI4CT | macro-F1 | 88.48 | 77.59 |
-| CRUXEval | accuracy | 91.05 | 85.80 |
-| CLadder | accuracy | 96.30 | 92.60 |
-| HLE | accuracy | 13.17 | 0.00 |
-| Habermas Machine | accuracy | 64.56 | 48.56 |
-| GSM8K | accuracy | 84.84 | 82.01 |
-| PhishNChips phishing decisions | accuracy | 80.25 | 60.50 |
-| MMLU-Pro | accuracy | 80.20 | 77.73 |
-| BBH fixed-option tasks | accuracy | 93.21 | 90.16 |
-| RAGTruth response-level hallucination | F1 on hallucinated class | 85.12 | 69.15 |
-| HoVer claim verification | accuracy | 90.77 | 81.54 |
-| When2Call MCQ | accuracy | 90.42 | 87.23 |
-| New Yorker caption matching | accuracy | 88.45 | 85.56 |
-
+| BFCL | case exact accuracy | 97.70 | 96.89 |
+| ToolRet | nDCG@10 | 73.14 | 68.98 |
+| API-Bank | accuracy | 86.42 | 86.16 |
+| BANKING77 | macro-F1 | 94.09 | 94.01 |
+| CLINC150+OOS | macro-F1 | 97.71 | 97.70 |
+| RouterBench † | selected quality (quality objective) | 79.67 | 52.33 |
+| Home appliance simulator | case exact accuracy | 94.32 | 94.32 |
+| SGD/SGD-X † | macro-F1 | 71.42 | 52.45 |
+| ContractNLI | macro-F1 | 87.09 | 81.33 |
+| ANLI | macro-F1 | 82.79 | 74.22 |
+| BPoMP | accuracy | 99.31 | 98.61 |
+| Humicroedit | accuracy | 69.56 | 39.12 |
+| POP909-CL | accuracy | 85.81 | 85.70 |
+| cfcolor | accuracy | 73.38 | 46.76 |
+| MMLU † | accuracy | 90.34 | 87.12 |
+| GPQA Diamond | accuracy | 67.35 | 56.46 |
+| ARC-Easy † | accuracy | 99.37 | 99.16 |
+| ARC-Challenge † | accuracy | 97.61 | 96.81 |
+| WinoGrande | accuracy | 97.16 | 94.32 |
+| HellaSwag | accuracy | 98.59 | 98.12 |
+| ChessBench | accuracy | 30.52 | 24.33 |
+| MuSR | accuracy | 93.35 | 89.43 |
+| SATA-Bench | case exact accuracy | 53.58 | 52.96 |
+| SimpleBench † | accuracy | 60.00 | 52.00 |
+| BRIGHT | nDCG@10 | 50.40 | 43.89 |
+| Amazon ESCI | macro-F1 | 64.26 | 55.17 |
+| ACOS | per-review F1 | 67.28 | 66.23 |
+| FinEntity | macro-F1 | 93.71 | 90.75 |
+| iSarcasmEval | see separate subtask tracks | 71.49 | 63.32 |
+| VAST | macro-F1 | 82.26 | 73.39 |
+| NLI4CT | macro-F1 | 88.44 | 77.51 |
+| CRUXEval | accuracy | 91.75 | 86.92 |
+| CLadder | accuracy | 97.70 | 95.40 |
+| HLE | accuracy | 17.17 | 0.91 |
+| Habermas Machine | accuracy | 62.89 | 46.14 |
+| GSM8K | accuracy | 83.21 | 80.09 |
+| PhishNChips phishing decisions | accuracy | 90.80 | 81.60 |
+| MMLU-Pro | accuracy | 81.30 | 78.97 |
+| BBH fixed-option tasks | accuracy | 96.53 | 94.97 |
+| RAGTruth response-level hallucination | F1 on hallucinated class | 85.02 | 68.94 |
+| HoVer claim verification | accuracy | 90.90 | 81.80 |
+| When2Call MCQ | accuracy | 92.69 | 90.25 |
+| New Yorker caption matching | accuracy | 95.64 | 94.55 |

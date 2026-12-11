@@ -1,0 +1,798 @@
+\documentclass[]{wechat}
+
+\input{math_commands.tex}
+
+\usepackage{url}
+\usepackage{threeparttable}
+\usepackage[table]{xcolor} 
+\usepackage[bottom]{footmisc} 
+
+\usepackage{CJKutf8}
+\newcommand{\zh}[1]{\begin{CJK}{UTF8}{gbsn}#1\end{CJK}}
+\newcommand{\fix}{\marginpar{FIX}}
+\newcommand{\new}{\marginpar{NEW}}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{bbm}
+\usepackage{flafter}
+\graphicspath{{figure/figs/}}
+
+\renewcommand{\topfraction}{0.90}
+\renewcommand{\bottomfraction}{0.80}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.85}
+\setcounter{topnumber}{1}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{3}
+
+\newcommand{\tbd}{\textcolor{red}{\textbf{TBD}}}
+
+\newcolumntype{Y}{>{\centering\arraybackslash}X}
+
+\newcommand{\linkicon}[1]{\raisebox{-0.2em}{\includegraphics[height=1em]{#1}}}
+\newcommand{\hficon}{\linkicon{figs/hf-icon.png}}
+\newcommand{\ghicon}{\linkicon{figs/github-icon.png}}
+\newcommand{\hflink}{https://huggingface.co/collections/tencent/wemm-embedding}
+\newcommand{\ghlink}{https://github.com/Tencent/WeMM-Embedding}
+\urldef{\maebleaderboard}\nolinkurl{https://huggingface.co/spaces/mteb/leaderboard?benchmark_name=MAEB}
+\urldef{\mvebleaderboard}\nolinkurl{https://huggingface.co/spaces/mteb/leaderboard?benchmark_name=MVEB}
+\newcommand{\resourcelinks}{%
+  \begingroup
+  \small\raggedright
+  \setlength{\parindent}{0pt}%
+  \setlength{\parskip}{0pt}%
+  \href{\hflink}{\makebox[1.6em][l]{\hficon}\texttt{\hflink}}\par
+  \href{\ghlink}{\makebox[1.6em][l]{\ghicon}\texttt{\ghlink}}\par
+  \endgroup
+}
+
+
+\title{WeMM-Embedding-Omni: Pushing the Embedding Frontier Across Modalities, Tasks, and Scales}
+\author{%
+\fontsize{12pt}{14pt}\selectfont
+\centerline{%
+   Junjie Zhou$^{*}$, Ke Mei$^{*\dagger}$, Lei Li$^{*}$,
+   Tianyi Wang$^{*}$, Qijie Wei, Guanyou He, 
+}
+\vspace{3pt}
+\centerline{%
+    Jinjing Huang, Chen Ling, Rihong Qiu, Feng Lin, Fengyun Rao$^{\ddagger}$, Jing LYU
+}
+\vspace{6pt}
+\centerline{%
+   WeChat Vision, Tencent Inc.
+}
+\vspace{-32pt}
+}
+
+\abstract{
+In this report, we present \textbf{WeMM-Embedding-Omni}, a family of universal omnimodal embedding models that advances the WeMM-Embedding series across modalities, tasks, and scales. The family spans model sizes from 0.9B to 35B-A3B with flexible output dimensions and supports text, images, visual documents, standalone audio, and native audio--visual videos alongside arbitrarily interleaved inputs. All variants are trained through a three-stage pipeline combining large-scale omnimodal alignment and curated multi-teacher distillation with joint training that incorporates closed-set decision tasks into the same bi-encoder model. WeMM-Embedding-Omni achieves state-of-the-art performance across extensive public evaluations. Our 35B-A3B model reaches 65.4 on MMEB-v3, significantly surpassing all prior models, and even the 0.9B model exceeds most larger baselines. The family outperforms existing baselines by nearly 10 points on the MAEB audio and MVEB audio--visual video benchmarks, with joint audio--visual encoding consistently improving over visual-only representations. It also leads omnimodal models on MIEB-lite and MTEB retrieval, and shows solid generalization in our initial exploration of closed-set decision-making. On in-house tasks across real-world WeChat applications, the models deliver substantial gains over strong baselines. We release the model weights and code to facilitate future research.
+\par\vspace{3pt}
+\resourcelinks
+\vspace{-5pt}
+}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begingroup
+\renewcommand{\thefootnote}{}
+\footnotetext{\scriptsize
+$^{*}$Core contributors.
+\quad
+$^{\dagger}$Project leader.
+\quad
+$^{\ddagger}$Corresponding author: \url{fengyunrao@tencent.com}
+}
+\endgroup
+
+{\setlength{\intextsep}{0pt}%
+\vspace{-7pt}
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\textwidth]{figs/omni-performance-overview.pdf}
+\vspace{-10pt}
+\caption{\textbf{Performance and efficiency overview of WeMM-Embedding-Omni.} \textbf{Left:} MMEB-v3 overall performance across activated parameter scales compared with representative baselines. \textbf{Right:} Aggregate performance across audio, video, image--text, multilingual text retrieval, and in-house benchmarks.}
+\label{fig:performance_overview}
+\vspace{-12pt}
+\end{figure}}
+
+\newpage
+\section{Introduction}
+\label{sec:introduction}
+
+Embedding models provide a common representation foundation for a broad range of AI applications, such as retrieval~\cite{dpr,vista,mscoco-chen2015microsoft,chang2022webqa}, recommendation~\cite{tiger,onerec}, classification~\cite{deng2009imagenet,goyal2017something,FSD50K}, and agentic systems~\cite{yuvisrag,hu2024mrag,qin2024toolllm,chhikara2025mem0,xu2026mem}. Across these applications, content spans text, images, audio, and video, as well as combinations where different modalities convey complementary information. Pretrained multimodal large language models (MLLMs) offer a natural basis for learning unified representations of such heterogeneous inputs, bringing together broad world knowledge, context-aware multimodal understanding, and instruction-following capabilities. Embedding approaches built on MLLMs harness these capabilities to encode diverse inputs according to task requirements, establishing a practical route to general-purpose multimodal representation learning~\cite{vlm2vec2024,nv-mm-embed2024}.
+
+Within this paradigm, community efforts have driven substantial progress in vision--language embedding models, improving representation quality and broadening task coverage~\cite{e5-v2024,zhang2024gme,zhou2025megapairs,chen2025mme5,qwen3vl-emb}. Our previous WeMM-Embedding family~\cite{wemm-embedding} further advanced this frontier, achieving state-of-the-art performance across a broad range of embedding tasks involving text, images, videos, visual documents, and their interleaved combinations. These models have also demonstrated practical value in various real-world applications within WeChat. More recently, research has begun extending this paradigm to omnimodal embedding models that additionally incorporate audio~\cite{e5-omni,lco-embedding,gemini-emb-2,embeddinggemma2}, enabling standalone speech, music, and sound events to be represented and allowing videos to be understood together with their soundtracks. However, jointly aligning language, vision, and audio in one shared space remains challenging, as existing omnimodal models often lag behind leading vision--language models on text and visual tasks while leaving substantial room to improve audio and audio--visual understanding. In this work, we introduce \textbf{WeMM-Embedding-Omni}, which extends the WeMM-Embedding series to unified omnimodal representation while delivering stronger overall performance, broader task support, and a wider range of model sizes for varied resource budgets.
+
+WeMM-Embedding-Omni is built on WeMM-Video~\cite{wemm-video}, a state-of-the-art open-source omnimodal backbone developed by our WeChat Vision team. Its native support for heterogeneous and interleaved inputs enables language, vision, and sound to be modeled jointly, providing a strong foundation for unified omnimodal representation. To adapt this backbone for universal omnimodal embedding, we systematically expand the vision--language training set of WeMM-Embedding into a large-scale omnimodal corpus, incorporating audio and audio--visual data while continuing to strengthen text and vision--language coverage. Following our prior coarse-to-fine paradigm~\cite{wemm-embedding}, we optimize the models through a three-stage pipeline, where the first two stages move from large-scale omnimodal alignment on broad paired data to fine-grained refinement on curated subsets with multi-teacher distillation. The third stage then performs joint adaptation to support multi-vector representations for long-sequence retrieval and candidate-conditioned matching for closed-set decision tasks~\cite{metaencoder,TypeSafeAI2026a} within the same bi-encoder framework. All capabilities are available across 0.9B, 3B, 5B, 9B, and 35B-A3B Mixture-of-Experts (MoE) variants, with Matryoshka Representation Learning (MRL)~\cite{MRL2022} enabled across all scales for flexible deployment.
+
+Extensive public and in-house evaluations demonstrate the state-of-the-art performance and broad generality of WeMM-Embedding-Omni. As summarized in \Cref{fig:performance_overview}, the family sets a new Pareto frontier on MMEB-v3~\cite{mmeb-v3} across model scales. The sub-billion 0.9B model already scores 58.1, outperforming EmbeddingGemma 2~\cite{embeddinggemma2} by 15.0 points and exceeding most 2B--8B baselines, while the 9B and 35B-A3B models reach 64.7 and 65.4, surpassing all prior models and retaining the leading vision--language performance of their predecessors. Across standalone audio and audio--visual video evaluations on MAEB~\cite{assadi2026maeb} and MVEB~\cite{assadi2026mveb}, all five variants outperform every prior baseline, reaching up to 67.0 and 71.3 and exceeding the strongest existing models by nearly 10 points. Jointly encoding video frames and audio also consistently improves over visual-only representations across all variants, showing that WeMM-Embedding-Omni effectively integrates complementary visual and acoustic signals for video understanding. On MIEB-lite~\cite{xiao2025mieb}, WeMM-Embedding-Omni further outperforms prior omnimodal baselines by more than 5 points across diverse image--text tasks. Meanwhile, on the pure-text MTEB benchmark~\cite{enevoldsen2025mmteb}, the 9B and 35B-A3B variants achieve the highest task-type average among open-weight multimodal models while surpassing both commercial omnimodal and 8B dedicated text models on multilingual retrieval. In our initial exploration of closed-set decision-making, the models also generalize well across text and vision tasks. Finally, on our in-house benchmark derived from WeChat applications, WeMM-Embedding-Omni delivers substantial gains over strong baselines across both vision--language and audio-centric tasks, confirming its effectiveness in diverse real-world scenarios.
+
+
+
+
+\section{Data Construction}
+\label{sec:data}
+
+WeMM-Embedding-Omni builds upon the multimodal training corpus of WeMM-Embedding~\cite{wemm-embedding}, extending it to omnimodal inputs while further broadening task diversity. All newly introduced data follow the same instruction-guided source--target pair formulation as WeMM-Embedding, preserving a unified data interface across modalities and tasks. Below, we briefly introduce representative data construction for audio, native audio--visual videos, and text retrieval, along with data curated for our preliminary exploration of closed-set decision tasks.
+
+\subsection{Audio Data}
+\label{sec:data_audio}
+
+To build comprehensive and general-purpose acoustic representations, we organize our audio training corpus systematically across audio types, supervision dimensions, and task settings. In terms of audio types, the corpus spans speech, music, and environmental or action sounds. In terms of supervision, even when paired with text or another audio clip, acoustic signals convey distinct levels of information: our annotations separately target spoken semantic and knowledge content, vocal and musical attributes (e.g., emotion, accent, vocal timbre, speaker identity, genre, and instrumentation), and physical sound events or cross-modal visual correspondence. Each supervision type is paired with an explicit task instruction so that lexical content, speaker identity, and acoustic characteristics coexist cleanly within the shared space rather than being conflated into a single similarity relation. Together, our audio corpus comprises tens of millions of training pairs across diverse task settings, with major categories summarized in \Cref{tab:audio_data}.
+
+\begin{table}[!ht]
+\centering
+\small
+\setlength{\tabcolsep}{6pt}
+\renewcommand{\arraystretch}{1.12}
+\renewcommand{\tabularxcolumn}[1]{m{#1}}
+\begin{tabularx}{\linewidth}{llX}
+\toprule
+\textbf{Category} & \textbf{Modality} & \textbf{Representative Supervision and Tasks} \\
+\midrule
+Speech Content \& Retrieval & A--T, T--A, A--A, A--I & Speech transcription, summarization, spoken QA, multi-directional spoken retrieval, and spoken-image matching \\
+\addlinespace[2.5pt]
+Vocal Attributes \& Speaker & A--T, A--A & Emotion, accent, and vocal timbre recognition, multilingual intent classification, and speaker identity matching \\
+\addlinespace[2.5pt]
+Music Understanding & A--T, T--A, V--A & Music captioning, genre, instrument, mood, and lyric matching, and holistic video--music compatibility \\
+\addlinespace[2.5pt]
+Sound Events \& Grounding & A--T, T--A, A--V, V--A & Sound event classification and captioning, open-vocabulary event matching, localized audio--visual matching, and temporal audio grounding \\
+\bottomrule
+\end{tabularx}
+\caption{Overview of the audio training data. A, T, I, and V denote standalone audio, text, image, and silent video frames, respectively.}
+\label{tab:audio_data}
+\end{table}
+
+\paragraph{Data Sources and General Construction.}
+We construct our audio training data from three complementary media sources: public audio training datasets covering speech transcription, audio captioning, sound events, music attributes, speech emotion and accent, audio QA, and spoken-image pairs; large-scale audio and video collections curated in WeMM-Video~\cite{wemm-video}, spanning diverse domains such as dialogues, interviews, talks, short-form dramas, and musical performances; and targeted speech synthesis. Rather than relying solely on literal transcripts or long captions, we use large language models to distill raw speech transcripts and detailed acoustic descriptions into concise summaries, natural information-seeking queries, and single-question QA pairs. Leveraging the timestamped dense captioning capability of WeMM-Video~\cite{wemm-video}, we derive multiple distinct matching relations from a single media asset through structured annotation reuse: for instance, videos provide synchronous original soundtrack matching, multi-speaker dialogue and vocal tracks yield same-speaker audio-to-audio pairs across varied spoken content and acoustic conditions, and long-form recordings yield temporal audio grounding queries paired with intra-recording hard negatives. For scenarios where natural paired audio is scarce, we synthesize spoken queries and spoken passages from text QA and retrieval corpora to support semantic spoken retrieval complementary to speaker matching, and combine multilingual text generation, text-to-speech synthesis, and speech-recognition back-verification to expand multilingual topic, intent, and controllable emotional speech coverage. Below, we highlight video--music matching and sound event mining as two representative pipelines illustrating how we construct supervision from videos for open-ended holistic compatibility and fine-grained acoustic events.
+
+\paragraph{Video-Music Matching.}
+Unlike factual audio tasks with unambiguous ground-truth labels, matching a video with background music lacks a unique reference answer or rigid objective definition: background music rarely corresponds to a visible sound source in the scene, and compatibility instead depends on open-ended alignment in theme, mood, pacing, and aesthetic style, while in-the-wild videos vary widely in soundtrack quality. To turn such noisy pairings into reliable contrastive supervision without manual annotation, we sample videos containing background music and evaluate candidate pairs across multiple passes using a specialized variant of WeMM-Video~\cite{wemm-video} fine-tuned for video--soundtrack compatibility assessment, retaining only pairs with consistently high agreement. This pipeline converts subjective aesthetic compatibility into scalable training pairs, extending music representation learning from isolated genre and instrument tags to realistic soundtrack selection.
+
+\paragraph{Sound Event Mining.}
+Existing public sound event datasets are limited in scale, restricted to fixed closed-set label taxonomies, and drawn from narrow recording domains, which constrains open-world acoustic generalization. To acquire diverse event supervision at scale without manual annotation, we turn to large-scale in-the-wild videos, which naturally span an open-vocabulary spectrum of everyday actions, object interactions, natural phenomena, and human or animal sounds across varied acoustic scenes. Whereas conventional video captions describe only visual content and lack acoustic descriptions, we leverage the joint audio--visual understanding capability of WeMM-Video~\cite{wemm-video} for both timestamped dense annotation and clip-level verification, isolating short intervals where each target sound event is genuinely audible and visually grounded. This scalable approach yields a large-volume collection of fine-grained sound clips paired with natural free-form descriptions as well as synchronized video frames, substantially surpassing public sound event datasets in scale, domain diversity, and open-vocabulary generalization across both audio--text and localized audio--visual matching.
+
+\subsection{Audio-Visual Video Data}
+\label{sec:data_av}
+
+In conventional vision--language embedding models including WeMM-Embedding~\cite{wemm-embedding}, videos are represented solely by sampled visual frames, omitting semantics carried by spoken dialogue, lyrics, musical mood, and off-screen sound events. Building on the omnimodal video corpus of WeMM-Video~\cite{wemm-video}, which spans diverse scenarios such as films, short-form dramas, interviews, variety shows, and live-stream interactions, we construct large-scale native audio--visual training pairs in which visual frames and original soundtracks are jointly encoded as unified inputs. Specifically, comprehensive timeline captions and annotations that jointly describe visual actions, spoken dialogue, and ambient acoustic signals are reformulated into bidirectional video--description pairs, natural search queries, and single-question audio--visual QA pairs equipped with hard textual distractors. In addition, segment-level timestamps and descriptions are used to construct temporal video grounding tasks, supporting both text-to-clip localization and composed queries that combine the full video with text to retrieve target moments, while using other segments from the same video as hard negatives.
+
+\subsection{Text Data}
+\label{sec:data_text}
+Multimodal and omnimodal embedding models often lag behind dedicated text models on pure-text benchmarks, especially on complex retrieval and agentic tasks. To strengthen text representation within our unified omnimodal space, we substantially expand the text training data of WeMM-Embedding~\cite{wemm-embedding} with a focus on retrieval, combining public and synthetic data. On the public side, we collect multilingual datasets covering general passage retrieval, code search, and domain-specific search over scientific, financial, and legal documents. We also incorporate training sets for challenging scenarios, including long-document retrieval, reasoning-intensive queries, multi-condition instructions with negation, and agent tool and memory retrieval. On the synthetic side, we use large language models to generate bilingual query--document pairs for these challenging scenarios and apply multi-stage quality filtering.
+
+\subsection{Decision-Task Data}
+\label{sec:data_decision}
+Recent System One models such as Jev~\cite{TypeSafeAI2026a} have shown that fast, non-generative candidate selection can generalize across diverse tasks. Inspired by this direction, we curate a modest corpus for a preliminary exploration of closed-set decision-making within the bi-encoder framework, combining public and synthetic decision datasets with reformatted text and omnimodal QA and classification data. To cast these tasks as source--target pairs, we organize class labels or candidate answers into an explicit option list, placing the context, question, and full option list on the query side and individual options on the target side. Single-choice instances use the correct option as the positive target and the remaining options as hard negatives, while soft-labeled instances retain target probability distributions over the options.
+
+
+
+
+
+\section{Architecture and Training}
+\label{sec:wemm_embedding_omni}
+
+WeMM-Embedding-Omni comprises five omnimodal embedding models spanning 0.9B, 3B, 5B, 9B, and 35B-A3B scales. All variants share a unified architecture that maps text, images, audio, videos, and arbitrarily interleaved multimodal inputs into a common representation space. This section first introduces the omnimodal backbone and model family, then details our input serialization and representation extraction mechanisms, and finally presents the three-stage training pipeline.
+
+
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.9\linewidth]{figs/model-architecture.pdf}
+\caption{\textbf{Architecture of WeMM-Embedding-Omni.} Heterogeneous inputs spanning text, images, audio, and video are tokenized and processed jointly by the WeMM-Video backbone under causal attention. The final-layer hidden state at the terminal \texttt{\textless embedding\textgreater} token is L2-normalized to produce the global dense representation. Optionally, additional \texttt{\textless embedding\textgreater} tokens can be placed at intermediate positions (dashed paths) to extract multiple representations within the same forward pass.}
+\label{fig:model_architecture}
+\end{figure}
+
+\subsection{Overview}
+\label{sec:overview}
+\label{sec:model_configurations}
+
+\paragraph{Backbone.}
+WeMM-Embedding-Omni is built on WeMM-Video~\cite{wemm-video}, an omnimodal foundation model pretrained for rich audio and joint audio--visual understanding alongside strong vision--language capabilities. As illustrated in \Cref{fig:model_architecture}, the backbone processes heterogeneous modalities within a unified sequence space. Textual inputs pass through the tokenizer and embedding layer, while static images and sampled video frames share the visual encoder. Standalone audio recordings and video soundtracks are encoded by an audio module consisting of a Whisper-based audio encoder~\cite{whisper}, a window-level Q-Former~\cite{tang2024extending}, and a linear projection into the language backbone input space.
+
+
+
+\paragraph{Model Family.}
+We release WeMM-Embedding-Omni in 0.9B, 3B, 5B, 9B, and 35B-A3B variants, initialized from the corresponding WeMM-Video backbones to accommodate a wide range of computational budgets and deployment scenarios, with key model configurations summarized in \Cref{tab:model_configurations}. Compared with our previous WeMM-Embedding family, the newly introduced 0.9B variant targets on-device and resource-constrained settings, whereas the 35B-A3B MoE variant activates 3B parameters per token, combining high representation capacity with inference efficiency suited to large-scale online serving.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{6pt}
+\renewcommand{\arraystretch}{1.06}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Model} & \textbf{Dimension} & \textbf{MRL} & \textbf{Audio Window} & \textbf{Audio Tokens/s} \\
+\midrule
+WeMM-Embedding-Omni-0.9B    & 1024 & $\checkmark$ & 0.2\,s & 5  \\
+WeMM-Embedding-Omni-3B      & 2048 & $\checkmark$ & 0.2\,s & 5  \\
+WeMM-Embedding-Omni-5B      & 2560 & $\checkmark$ & 0.1\,s & 10 \\
+WeMM-Embedding-Omni-9B      & 4096 & $\checkmark$ & 0.1\,s & 10 \\
+WeMM-Embedding-Omni-35B-A3B & 2048 & $\checkmark$ & 0.1\,s & 10 \\
+\bottomrule
+\end{tabular}
+\caption{Model configurations of the WeMM-Embedding-Omni family. Dimension denotes the full-dimensional dense output, and MRL indicates Matryoshka Representation Learning support for flexible dimension truncation. Audio token rates reflect the compressed token sequences supplied to the language backbone.}
+\label{tab:model_configurations}
+\end{table}
+
+\subsection{Modeling}
+\label{sec:modeling}
+\label{sec:input_serialization}
+\label{sec:representation_extraction}
+
+\paragraph{Input Formulation.}
+Following WeMM-Embedding~\cite{wemm-embedding}, an input instance $\mathcal{D} = \langle I_{\mathrm{inst}}, x_1, x_2, \ldots, x_m \rangle$ consists of an optional task-specific instruction $I_{\mathrm{inst}}$ together with an ordered sequence of content segments, where each $x_i$ may correspond to text, an image, an audio clip, or a video. The corresponding modality processors convert these components into token embeddings in their original order, followed by a dedicated \texttt{\textless embedding\textgreater} token:
+\begin{equation}
+    \mathbf{S}
+    =
+    \left[
+        \mathbf{z}_1,
+        \mathbf{z}_2,
+        \ldots,
+        \mathbf{z}_N,
+        \mathbf{z}_{\mathrm{emb}}
+    \right],
+    \label{eq:input_sequence}
+\end{equation}
+where each $\mathbf{z}_i$ denotes a textual, visual, or audio token embedding, and $\mathbf{z}_{\mathrm{emb}}$ denotes the token embedding of \texttt{\textless embedding\textgreater}.
+
+\paragraph{Audio and Native Audio-Visual Inputs.}
+For audio encoding, raw waveforms are resampled to 16\,kHz and converted into log-Mel spectrograms in 30-second chunks for the Whisper encoder. The resulting encoded features are partitioned into non-overlapping temporal windows of duration $\Delta_a$, each compressed by the window-level Q-Former via a learned query into a single audio token. This produces a temporally ordered audio token stream at a nominal rate of $r_a = 1/\Delta_a$ tokens per second. As listed in \Cref{tab:model_configurations}, the 0.9B and 3B models adopt $\Delta_a = 0.2$\,s to reduce sequence overhead for lightweight deployment, whereas the 5B, 9B, and 35B-A3B models use $\Delta_a = 0.1$\,s for finer temporal resolution. For videos with soundtracks, sampled frames and the audio track are encoded through their respective pathways and interleaved in chronological order to keep the visual and audio streams temporally aligned:
+\begin{equation}
+    \mathbf{S}_{\mathrm{av}}
+    =
+    \left[
+        \mathbf{z}_{\mathrm{inst}},\,
+        \mathbf{z}^{\mathrm{t}}_1, \mathbf{z}^{\mathrm{v}}_1, \mathbf{z}^{\mathrm{a}}_1,\,
+        \ldots,\,
+        \mathbf{z}^{\mathrm{t}}_K, \mathbf{z}^{\mathrm{v}}_K, \mathbf{z}^{\mathrm{a}}_K,\,
+        \mathbf{z}_{\mathrm{emb}}
+    \right],
+    \label{eq:av_sequence}
+\end{equation}
+where $\mathbf{z}_{\mathrm{inst}}$ denotes the instruction token subsequence, and for the $k$-th interval, $\mathbf{z}^{\mathrm{t}}_k$, $\mathbf{z}^{\mathrm{v}}_k$, and $\mathbf{z}^{\mathrm{a}}_k$ denote the token subsequences for the textual timestamp, the sampled video frame, and the audio spanning that temporal interval, respectively. The length of each audio block $\mathbf{z}^{\mathrm{a}}_k$ is determined by the duration of its corresponding interval rather than a fixed token budget per frame. Consequently, even when visual frames are sampled sparsely, the intervening audio remains continuously represented within the shared sequence, enriching the visual stream with acoustic information such as speech, music, and sound events.
+
+\paragraph{Dense and Matryoshka Representations.}
+The serialized token sequence is processed by the backbone $G_{\theta}$ under its native causal attention mask to obtain final-layer hidden states $\mathbf{H} = G_{\theta}(\mathbf{S}) = [\mathbf{h}_1, \mathbf{h}_2, \ldots, \mathbf{h}_N, \mathbf{h}_{\mathrm{emb}}]$. Placed at the end of the sequence, the terminal \texttt{\textless embedding\textgreater} token attends to all preceding instruction and content tokens, summarizing the full input into $\mathbf{h}_{\mathrm{emb}} \in \mathbb{R}^{D}$. Incorporating MRL~\cite{MRL2022}, all model variants support nested output dimensions from a single forward pass via prefix truncation and L2 normalization:
+\begin{equation}
+    \mathbf{e}_{\mathcal{D}}^{(d)}
+    =
+    \frac{\mathbf{h}_{\mathrm{emb},1:d}}
+    {\left\|\mathbf{h}_{\mathrm{emb},1:d}\right\|_2},
+    \qquad d \in \mathcal{D}_{\mathrm{MRL}},
+    \label{eq:dense_embedding}
+\end{equation}
+where $\mathcal{D}_{\mathrm{MRL}}$ denotes the set of supported output dimensions, and $d = D$ recovers the full-dimensional representation $\mathbf{e}_{\mathcal{D}}$. This extraction rule applies uniformly across all modalities and modality combinations, with source--target similarity computed as the inner product $s(q,c) = \mathbf{e}_{q}^{(d)\top}\mathbf{e}_{c}^{(d)}$.
+
+\paragraph{Extended Matching Modes.}
+Built on the extraction rule in \Cref{eq:dense_embedding}, the same bi-encoder supports two lightweight extensions for multi-representation extraction and closed-set matching. First, under causal attention, an \texttt{\textless embedding\textgreater} token inserted at an intermediate position attends only to its preceding prefix, allowing prefix representations to be extracted directly alongside the full-sequence embedding in a single forward pass. For example, placing \texttt{\textless embedding\textgreater} tokens at modality boundaries (\Cref{fig:model_architecture}) yields unimodal and joint multimodal representations simultaneously without additional training. For long-sequence scenarios such as text-to-video and long-context retrieval, \texttt{\textless embedding\textgreater} tokens can similarly be inserted at regular intervals along a candidate to retain fine-grained local details, producing $\{\mathbf{e}_{c,j}\}_{j=1}^{m_c}$ scored against $\mathbf{e}_q$ via $s_{\mathrm{MV}}(q,c) = \max_{1\leq j\leq m_c} \mathbf{e}_{q}^{\top}\mathbf{e}_{c,j}$ at minimal extra cost. Second, for our preliminary exploration of closed-set decision tasks given context $x$ and finite options $\{c_1, \ldots, c_M\}$, we form a candidate-conditioned query $\tilde{q} = \langle I_{\mathrm{inst}}, x, c_1, \ldots, c_M \rangle$ so that the query representation captures the competing choices jointly. Encoding $\tilde{q}$ and each option $c_m$ via \Cref{eq:dense_embedding} yields $\mathbf{e}_{\tilde{q}}$ and $\{\mathbf{e}_{c_m}\}_{m=1}^{M}$; at inference time, options are ranked by inner product $s(\tilde{q}, c_m) = \mathbf{e}_{\tilde{q}}^{\top}\mathbf{e}_{c_m}$, selecting $\arg\max_{1\leq m\leq M} s(\tilde{q}, c_m)$ for single-choice decisions.
+
+\subsection{Training}
+\label{sec:training}
+\label{sec:training_pipeline}
+
+We train all five variants of WeMM-Embedding-Omni through a progressive three-stage pipeline. Following the coarse-to-fine paradigm of WeMM-Embedding~\cite{wemm-embedding}, the first two stages form the core representation learning recipe, moving from large-scale omnimodal alignment on broad paired data to fine-grained refinement on curated subsets with multi-teacher distillation, followed by a lightweight third stage that incorporates the extended matching modes into a single unified checkpoint. Across all stages, training interleaves task-consistent batches sampled from individual datasets, providing denser, more informative in-batch negatives for contrastive learning. Task objectives are also optimized across nested output dimensions via MRL~\cite{MRL2022}, and distributed training across all dense and MoE scales is conducted with the WeChat-YATT training library~\cite{wu2025wechat}.
+
+\paragraph{Stage 1: Large-Scale Omnimodal Alignment.}
+In the first stage, the models are trained on large-scale heterogeneous pairs spanning text, images, standalone audio, videos, and interleaved audio--visual inputs to establish broad semantic alignment in a unified space. Following WeMM-Embedding~\cite{wemm-embedding}, standard paired batches are optimized with an InfoNCE contrastive objective~\cite{infonce} combining in-batch and explicit hard negatives, together with bidirectional duplicate-aware masking to suppress false negatives from near-duplicate queries or shared class targets. Batches carrying discrete or continuous relevance annotations are optimized with a score-gap-weighted CoSENT ranking objective~\cite{cosent} to preserve fine-grained relative ordering.
+
+\paragraph{Stage 2: Curated Refinement and Multi-Teacher Distillation.}
+In the second stage, we refine the aligned models on a curated high-quality subset featuring balanced semantic coverage, challenging hard negatives, and selective reranker supervision. To further transfer fine-grained relevance structures across scales and domains, we extend the cross-scale distillation of WeMM-Embedding to multi-teacher relational distillation, combining general-purpose supervision from larger models in our family with specialized teachers for selected modalities and task domains. Each distilled dataset is paired with a single corresponding teacher. Given a query $q_i$ and candidate pool $\mathcal{C}_i$, the assigned teacher $T$ and student $S$ induce temperature-scaled similarity distributions:
+\begin{equation}
+    p_T(c\mid q_i)
+    =
+    \frac{\exp(s_T(q_i,c)/\tau_T)}{\sum_{c'\in\mathcal{C}_i}\exp(s_T(q_i,c')/\tau_T)},
+    \qquad
+    p_S(c\mid q_i)
+    =
+    \frac{\exp(s_S(q_i,c)/\tau_S)}{\sum_{c'\in\mathcal{C}_i}\exp(s_S(q_i,c')/\tau_S)},
+    \label{eq:kd_distribution}
+\end{equation}
+where $\tau_T$ and $\tau_S$ denote teacher and student temperatures. Minimizing the KL divergence $D_{\mathrm{KL}}(p_T(\cdot\mid q_i) \,\Vert\, p_S(\cdot\mid q_i))$ together with its symmetric candidate-to-query counterpart defines the bidirectional distillation loss $\mathcal{L}_{\mathrm{KD}}$. We optimize $\mathcal{L}_{\mathrm{KD}}$ alongside the active task objective $\mathcal{L}_{\mathrm{task}}$ when a teacher is assigned, and $\mathcal{L}_{\mathrm{task}}$ alone otherwise.
+
+\paragraph{Stage 3: Joint Adaptation for Decision and Multi-Vector Tasks.}
+In the final stage, we perform lightweight joint continuation training on top of the Stage-2 checkpoint by mixing curated general-purpose replay batches with closed-set decision tasks and a small proportion of multi-vector batches, yielding a single unified checkpoint for each model scale. General replay batches retain the Stage-2 task and relational distillation objectives to preserve general representation quality across modalities. For closed-set decision batches, text option orders in $\tilde{q}$ are shuffled to mitigate positional bias. Single-choice examples optimize an InfoNCE loss contrasting the valid option against in-question distractors over $\{s(\tilde{q}, c_m)\}_{m=1}^{M}$, while soft-labeled examples minimize the KL divergence between the temperature-scaled score distribution and the target option probabilities. Meanwhile, multi-vector batches insert regular-interval \texttt{\textless embedding\textgreater} tokens along long candidates and optimize an auxiliary InfoNCE loss over $s_{\mathrm{MV}}(q,c)$ jointly with standard InfoNCE supervision on the terminal \texttt{\textless embedding\textgreater} token, calibrating multi-vector matching while preserving single-vector representations.
+
+
+\section{Experiments}
+\label{sec:experiments}
+\setlength{\textfloatsep}{13pt plus 2pt minus 2pt}
+\setlength{\intextsep}{11pt plus 2pt minus 2pt}
+\setlength{\floatsep}{10pt plus 2pt minus 2pt}
+\captionsetup[table]{skip=6pt}
+
+We evaluate WeMM-Embedding-Omni across a diverse set of public and in-house benchmarks. We first examine general omnimodal representation on MMEB-v3~\cite{mmeb-v3}. To further validate the newly introduced acoustic capabilities across a broad range of audio and audio--visual scenarios, we assess standalone audio representation on MAEB~\cite{assadi2026maeb} and joint audio--visual video understanding on MVEB~\cite{assadi2026mveb}. We also report results on MTEB~\cite{enevoldsen2025mmteb} and MIEB-lite~\cite{xiao2025mieb} to measure pure-text and image--text representation quality within the unified omnimodal space. In addition to standard embedding benchmarks, we evaluate on the Decision Index, providing a preliminary assessment of candidate-conditioned closed-set decision-making with general-purpose bi-encoders. Complementing these public suites, we further evaluate practical effectiveness across in-house tasks derived from real-world applications. Unless otherwise specified, all evaluations use full-dimension single-vector representations.
+
+
+\subsection{Performance on MMEB-v3}
+\label{subsec:mmeb_series}
+
+MMEB-v3~\cite{mmeb-v3} comprises 190 tasks across image, video, visual-document, audio, complex text, and agent-centric categories. Following the official benchmark protocol, we report NDCG@5 for visual-document and text tasks and Hit@1 for all other categories, assigning a score of zero to unsupported modalities when computing the overall average across all 190 tasks. In the official MMEB-v3 release, the 18 video tasks supply sampled video frames only; for fair comparison, \Cref{tab:mmeb_v3} evaluates all models on these visual-only inputs, while joint audio--visual evaluation on MMEB-v3 videos is further examined in \Cref{subsec:joint_av_modeling}. Baseline results are obtained from the official MMEB leaderboard\footnote{\url{https://huggingface.co/spaces/TIGER-Lab/MMEB-Leaderboard}} and the MMEB-v3 study~\cite{mmeb-v3}. For EmbeddingGemma 2~\cite{embeddinggemma2}, we combine its reported MMEB-v2 results with our evaluation on the newly added MMEB-v3 tasks following its official implementation; we also evaluate jina-embeddings-v5-omni-nano and jina-embeddings-v5-omni-small~\cite{honicke2026jina} across all 190 tasks using their official task adapters.
+
+
+As shown in \Cref{tab:mmeb_v3}, WeMM-Embedding-Omni achieves state-of-the-art performance across model scales, with compact variants already matching or surpassing much larger baselines. At the sub-billion scale, WeMM-Embedding-Omni-0.9B achieves an overall score of 58.1, outperforming EmbeddingGemma 2~\cite{embeddinggemma2} by 15.0 points and exceeding most compared 3B--7B omnimodal models. Compared with the 2B vision--language model Qwen3-VL-Embedding~\cite{qwen3vl-emb}, the 0.9B model matches its 78-task MMEB-v2 visual average~\cite{vlm2vec-v2} (73.7 vs.\ 73.2) while delivering substantially stronger complex text and agent representations and adding native audio support with less than half the parameters. Performance scales cleanly with model size: the 3B variant reaches 61.8 and outperforms the size-matched Ovis-Omni-Embedding-3B~\cite{ovisembedding2026} by 3.3 points, the 5B variant advances to 63.8, and the 9B model reaches 64.7, retaining the visual strength of WeMM-Embedding-9B~\cite{wemm-embedding} alongside strong gains on audio, complex text, and agent tasks. Activating 3B parameters per token, the 35B-A3B MoE variant further raises the overall score to 65.4, achieving the highest video, complex text, and agent scores in the family at 75.1, 54.8, and 55.2.
+
+In addition to the single-vector results in \Cref{tab:mmeb_v3}, we separately evaluate the candidate-side multi-vector matching mechanism in \Cref{sec:modeling} on the long-context text retrieval and video retrieval subsets of MMEB-v3, with \texttt{\textless embedding\textgreater} tokens inserted every 128 tokens along each candidate sequence. Multi-vector matching is particularly beneficial for compact models where single-vector representations have tighter representational capacity; taking the 0.9B variant as an example, it improves average performance over the single-vector baseline from 60.8 to 64.3 across the six LongEmbed tasks and from 55.5 to 56.4 across the five video retrieval tasks, while consistent gains on long-document retrieval are also observed at larger model scales.
+
+\begin{table}[!htbp]
+\centering
+\small
+\setlength{\tabcolsep}{5.6pt}
+\renewcommand{\arraystretch}{0.94}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{ll c cccccc}
+\toprule
+\multirow{2}{*}{\textbf{Model}} &
+\multirow{2}{*}{\textbf{Size}} &
+\multirow{2}{*}{\textbf{AVG}} &
+\multicolumn{6}{c}{\textbf{Per-Category Performance}} \\
+\cmidrule(lr){4-9}
+& & &
+\textbf{Image} & \textbf{Video} & \textbf{VisDoc} & \textbf{Audio} & \textbf{Text} & \textbf{Agent} \\
+\midrule
+\texttt{\# tasks} $\rightarrow$ & &
+\texttt{190} &
+\texttt{37} & \texttt{18} & \texttt{24} & \texttt{11} & \texttt{53} & \texttt{47} \\
+\midrule
+InterestFM-UIR-CAFe~\cite{yu2025cafe}$^{\dagger\diamond}$ & 0.9B & -- & 55.4 & 35.9 & 50.3 & -- & -- & -- \\
+jina-embeddings-v5-omni-nano~\cite{honicke2026jina}$^{\ddagger}$ & 1.0B & 38.9 & 30.0 & 28.1 & 67.5 & 28.7 & 38.9 & 38.1 \\
+EmbeddingGemma 2~\cite{embeddinggemma2}$^{\ast}$ & 0.7B & 43.1 & 56.4 & 50.7 & 67.8 & 22.9 & 35.1 & 30.7 \\
+\rowcolor{gray!10}\textbf{WeMM-Embedding-Omni} & \textbf{0.9B} & \textbf{58.1} & \textbf{73.0} & \textbf{66.5} & \textbf{78.5} & \textbf{49.9} & \textbf{45.6} & \textbf{48.8} \\
+\midrule
+VLM2Vec-V2~\cite{vlm2vec-v2} & 2B & 37.6 & 63.3 & 34.7 & 63.5 & 0.0 & 24.5 & 28.7 \\
+jina-embeddings-v5-omni-small~\cite{honicke2026jina}$^{\ddagger}$ & 1.6B & 43.0 & 43.2 & 37.6 & 69.9 & 29.0 & 40.3 & 37.7 \\
+Omni-Embed-Nemotron~\cite{omni-embed-nemotron} & 3B & 43.6 & 43.4 & 41.4 & 72.3 & 36.5 & 39.1 & 36.5 \\
+E5-Omni~\cite{e5-omni} & 3B & 44.8 & 63.5 & 48.9 & 73.5 & 30.8 & 27.2 & 36.9 \\
+AuroLA-Omni~\cite{xu2026re} & 3B & 47.3 & 63.8 & 48.9 & 69.2 & 46.8 & 35.2 & 36.5 \\
+UEmbed~\cite{song2026uembed} & 2B & 48.6 & 65.9 & 50.0 & 77.0 & 0.0 & 44.2 & 36.3 \\
+Qwen3-VL-Embedding~\cite{qwen3vl-emb} & 2B & 51.0 & 74.1 & 61.9 & 79.2 & 0.0 & 39.1 & 39.3 \\
+WeMM-Embedding~\cite{wemm-embedding} & 2B & 55.8 & \textbf{78.6} & \textbf{70.8} & \textbf{80.8} & 0.0 & 45.3 & 44.0 \\
+Ovis-Omni-Embedding~\cite{ovisembedding2026} & 3B & 58.5 & 77.5 & 65.0 & 78.3 & 50.1 & 47.1 & 45.5 \\
+\rowcolor{gray!10}\textbf{WeMM-Embedding-Omni} & \textbf{3B} & \textbf{61.8} & 78.2 & \textbf{70.8} & \textbf{80.8} & \textbf{54.3} & \textbf{49.2} & \textbf{51.7} \\
+\midrule
+WAVE~\cite{wave} & 7B & 26.0 & 41.5 & 43.1 & 42.8 & 31.9 & 13.7 & 11.3 \\
+GME~\cite{zhang2024gme} & 7B & 42.8 & 55.2 & 38.4 & 73.6 & 0.0 & 37.1 & 35.6 \\
+LCO-Embedding-Omni~\cite{lco-embedding} & 7B & 43.3 & 56.3 & 53.0 & 69.2 & 43.2 & 33.0 & 27.8 \\
+E5-Omni~\cite{e5-omni} & 7B & 47.3 & 70.5 & 50.8 & 75.4 & 43.0 & 27.4 & 36.7 \\
+AuroLA-Omni~\cite{xu2026re} & 7B & 48.2 & 66.3 & 52.0 & 69.7 & 50.5 & 36.5 & 34.1 \\
+UEmbed~\cite{song2026uembed} & 9B & 52.2 & 71.2 & 59.0 & 79.2 & 0.0 & 46.6 & 39.4 \\
+Qwen3-VL-Embedding~\cite{qwen3vl-emb} & 8B & 53.5 & 79.0 & 67.2 & 82.4 & 0.0 & 42.5 & 38.4 \\
+WeMM-Embedding~\cite{wemm-embedding} & 9B & 59.3 & 81.0 & 74.3 & \textbf{83.3} & 0.0 & 48.8 & 50.1 \\
+\rowcolor{gray!10}\textbf{WeMM-Embedding-Omni} & \textbf{5B} & 63.8 & 79.4 & 72.8 & 82.2 & 56.6 & 52.5 & 52.9 \\
+\rowcolor{gray!10}\textbf{WeMM-Embedding-Omni} & \textbf{9B} & 64.7 & \textbf{81.1} & 74.5 & 82.9 & \textbf{57.0} & 52.9 & 54.1 \\
+\rowcolor{gray!10}\textbf{WeMM-Embedding-Omni} & \textbf{35B-A3B} & \textbf{65.4} & 80.8 & \textbf{75.1} & 82.7 & 54.1 & \textbf{54.8} & \textbf{55.2} \\
+\bottomrule
+\end{tabular}%
+}
+\caption{Benchmarking results on MMEB-v3 across all six task categories. AVG averages all 190 tasks and assigns zero to unsupported modalities. $^{\dagger}$Closed-source model. $^{\diamond}$Only MMEB-v2 visual scores are publicly reported, so Image averages 36 tasks excluding MCMR. $^{\ast}$Official MMEB-v2 scores combined with our evaluation on the newly added MMEB-v3 tasks. $^{\ddagger}$Evaluated by us across all 190 tasks using official task adapters.}
+\label{tab:mmeb_v3}
+\end{table}
+
+
+
+\subsection{Audio and Audio-Visual Performance}
+\label{subsec:audio_av_evaluation}
+
+To further evaluate WeMM-Embedding-Omni across a broad range of audio and audio--visual understanding tasks, we report results on two comprehensive benchmarks: MAEB~\cite{assadi2026maeb} and MVEB~\cite{assadi2026mveb}. MAEB targets standalone audio representation across diverse acoustic domains and task types, while MVEB assesses video understanding under both audio--visual and visual-only settings. We conclude this subsection with a controlled comparison of visual-only and joint audio--visual video modeling across paired evaluations.
+
+\subsubsection{Audio Performance on MAEB}
+\label{subsec:audio_benchmarks}
+
+MAEB~\cite{assadi2026maeb} comprises 30 tasks covering speech, music, environmental sounds, and multilingual audio--text matching in more than 100 languages. Following the official benchmark taxonomy, the tasks span seven categories: classification, multilabel classification, clustering, pair classification, reranking, any-to-any audio and audio--text retrieval, and zero-shot classification. We compare WeMM-Embedding-Omni with conventional audio--text dual encoders and representative omnimodal embedding models. Baseline results are obtained from the official MAEB leaderboard\footnote{\href{https://huggingface.co/spaces/mteb/leaderboard?benchmark_name=MAEB}{\maebleaderboard}} and published reports~\cite{ovisembedding2026,li2026conan}; we also evaluate Gemini Embedding 2~\cite{gemini-emb-2} via its official API.
+
+\Cref{tab:maeb} summarizes our audio evaluation results on MAEB. Even the compact 0.9B variant reaches a 30-task average of 59.7, already surpassing all compared baselines, including Ovis-Omni-Embedding-3B~\cite{ovisembedding2026} by 2.4 points, the 8.8B Conan-Embedding-v3~\cite{li2026conan} by 4.1 points, and Gemini Embedding 2~\cite{gemini-emb-2} by 7.8 points. Larger variants push the average further to 62.5 at 3B, 64.6 at 35B-A3B, 65.3 at 5B, and 67.0 at 9B, extending the lead over Ovis-Omni-Embedding-3B to 9.7 points. Across task types, audio--text dual encoders perform well on sound-event multilabel classification but degrade substantially on retrieval and zero-shot tasks, whereas prior omnimodal models remain weak on acoustic clustering. In contrast, WeMM-Embedding-Omni delivers balanced performance across all seven categories, leading on six task types with particularly large margins in retrieval, zero-shot classification, and clustering.
+
+\begin{table}[!htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4.5pt}
+\renewcommand{\arraystretch}{1.06}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{ll cc ccccccc}
+\toprule
+\multirow{2}{*}{\textbf{Model}} &
+\multirow{2}{*}{\textbf{Size}} &
+\multirow{2}{*}{\textbf{Task Avg.}} &
+\multirow{2}{*}{\textbf{Type Avg.}} &
+\multicolumn{7}{c}{\textbf{Per-Type Performance}} \\
+\cmidrule(lr){5-11}
+& & & &
+\textbf{CLS} & \textbf{M-CLS} & \textbf{Clust} & \textbf{Pair} & \textbf{Rerank} & \textbf{Ret} & \textbf{ZS} \\
+\midrule
+\texttt{\# tasks} $\rightarrow$ & &
+\texttt{30} & \texttt{7 types} &
+\texttt{11} & \texttt{1} & \texttt{3} & \texttt{3} & \texttt{1} & \texttt{9} & \texttt{2} \\
+\midrule
+LAION-CLAP-HTSAT-Fused~\cite{clap} & 0.2B & 33.5 & 41.3 & 41.2 & \textbf{81.1} & 22.7 & 52.0 & 61.3 & 17.6 & 13.2 \\
+LAION-CLAP-General~\cite{clap} & 0.2B & 35.0 & 41.1 & 47.9 & 80.6 & 6.6 & 51.9 & 66.8 & 18.9 & 14.9 \\
+EmbeddingGemma 2~\cite{embeddinggemma2} & 0.7B & 49.3 & 48.0 & 52.3 & 38.8 & 2.7 & 67.5 & 66.5 & 53.0 & 55.4 \\
+jina-embeddings-v5-omni-nano~\cite{honicke2026jina} & 1.0B & 50.1 & 55.3 & 51.3 & 70.8 & 6.0 & 65.6 & 83.2 & 50.0 & 60.3 \\
+jina-embeddings-v5-omni-small~\cite{honicke2026jina} & 1.6B & 50.4 & 55.6 & 52.0 & 69.3 & 6.1 & 65.4 & 84.4 & 49.8 & 62.2 \\
+BidirLM-Omni~\cite{boizard2026bidirlm} & 2.5B & 52.4 & 54.5 & 59.8 & 60.9 & 6.2 & 66.7 & 74.8 & 47.5 & 65.8 \\
+E5-Omni~\cite{e5-omni} & 3B & 48.0 & 51.6 & 48.2 & 51.5 & 1.9 & 59.5 & 84.5 & 51.2 & 64.4 \\
+LCO-Embedding-Omni~\cite{lco-embedding} & 3B & 52.3 & 55.5 & 54.5 & 74.1 & 1.3 & 66.7 & 75.4 & 54.5 & 62.2 \\
+Ovis-Omni-Embedding~\cite{ovisembedding2026}$^{\ddagger}$ & 3B & 57.3 & 61.2 & 56.3 & 78.7 & 17.6 & 67.6 & 80.7 & 61.4 & 66.3 \\
+E5-Omni~\cite{e5-omni} & 7B & 52.5 & 57.1 & 52.2 & 68.8 & 1.8 & 65.5 & 86.7 & 56.1 & 68.8 \\
+LCO-Embedding-Omni~\cite{lco-embedding} & 7B & 53.5 & 57.1 & 56.2 & 75.7 & 1.7 & 67.3 & 78.7 & 55.2 & 64.5 \\
+Conan-Embedding-v3~\cite{li2026conan}$^{\ddagger}$ & 8.8B & 55.6 & 59.3 & -- & -- & -- & -- & -- & -- & -- \\
+Gemini Embedding 2~\cite{gemini-emb-2}$^{\star}$ & -- & 51.9 & 49.2 & 56.1 & 27.6 & 4.5 & 68.6 & 81.6 & 56.9 & 49.2 \\
+\midrule
+\rowcolor{gray!10}\textbf{WeMM-Embedding-Omni} & \textbf{0.9B} & 59.7 & 61.4 & 60.5 & 72.7 & 15.7 & 67.8 & 82.6 & 65.4 & 64.9 \\
+\rowcolor{gray!10}\textbf{WeMM-Embedding-Omni} & \textbf{3B} & 62.5 & 64.6 & 64.7 & 77.1 & 8.1 & 69.4 & 87.1 & 68.0 & 77.6 \\
+\rowcolor{gray!10}\textbf{WeMM-Embedding-Omni} & \textbf{5B} & 65.3 & 67.9 & 65.5 & 75.8 & 26.5 & 70.4 & \textbf{89.2} & 69.4 & 78.3 \\
+\rowcolor{gray!10}\textbf{WeMM-Embedding-Omni} & \textbf{9B} & \textbf{67.0} & \textbf{69.9} & \textbf{66.7} & 76.3 & \textbf{32.0} & \textbf{73.5} & 89.0 & \textbf{70.3} & \textbf{81.3} \\
+\rowcolor{gray!10}\textbf{WeMM-Embedding-Omni} & \textbf{35B-A3B} & 64.6 & 67.4 & 63.7 & 73.6 & 24.3 & 71.6 & 88.5 & 69.7 & 80.6 \\
+\bottomrule
+\end{tabular}%
+}
+\caption{Benchmarking results on the 30-task MAEB audio benchmark across the seven official task types. Baseline scores are from the official leaderboard unless noted otherwise. $^{\ddagger}$Reported in~\cite{ovisembedding2026,li2026conan}. $^{\star}$Proprietary commercial model evaluated via the official API. CLS: classification; M-CLS: multilabel classification; Clust: clustering; Pair: pair classification; Rerank: reranking; Ret: any-to-any audio and audio--text retrieval; ZS: zero-shot classification.}
+\label{tab:maeb}
+\end{table}
+
+\subsubsection{Audio-Visual Performance on MVEB}
+\label{subsec:av_video_benchmarks}
+
+MVEB~\cite{assadi2026mveb} comprises 23 video understanding tasks across retrieval, question answering, classification, clustering, pair classification, and zero-shot classification, of which 18 incorporate audio--visual or cross-modal audio inputs and five use visual-only video inputs. We also report results on the companion 19-task MVEB-TV benchmark, which excludes audio inputs and evaluates visual-only video representations for direct comparison with vision--language embedding models. Baseline results are obtained from the official MVEB leaderboard\footnote{\href{https://huggingface.co/spaces/mteb/leaderboard?benchmark_name=MVEB}{\mvebleaderboard}} and published reports~\cite{ovisembedding2026}, and we additionally evaluate Gemini Embedding 2~\cite{gemini-emb-2} via its official API.
+
+Results on MVEB and MVEB-TV are reported in \Cref{tab:mveb}, where WeMM-Embedding-Omni outperforms all compared baselines on both benchmarks. On MVEB, the 0.9B variant already reaches 63.2, surpassing Ovis-Omni-Embedding-3B~\cite{ovisembedding2026} by 1.4 points, LCO-Embedding-Omni-7B~\cite{lco-embedding} by 5.6 points, and Gemini Embedding 2~\cite{gemini-emb-2} by 13.2 points, while on visual-only MVEB-TV it reaches 62.1 and exceeds the 8B Qwen3-VL-Embedding~\cite{qwen3vl-emb}. Larger variants extend these margins consistently, reaching 70.4 on MVEB and 67.5 on MVEB-TV at 9B, and peaking at 71.3 and 68.1 with the 35B-A3B model, which outperforms Ovis-Omni-Embedding-3B by 9.5 points on MVEB and Qwen3-VL-Embedding-8B by 7.2 points on MVEB-TV.
+
+\begin{table}[!htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4.5pt}
+\renewcommand{\arraystretch}{1.00}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lll cc cccccc}
+\toprule
+\multirow{2}{*}{\textbf{Model}} &
+\multirow{2}{*}{\textbf{Size}} &
+\multirow{2}{*}{\textbf{Modalities}} &
+\multirow{2}{*}{\textbf{MVEB}} &
+\multirow{2}{*}{\textbf{MVEB-TV}} &
+\multicolumn{6}{c}{\textbf{MVEB Per-Category Performance}} \\
+\cmidrule(lr){6-11}
+& & & & &
+\textbf{Ret} & \textbf{QA} & \textbf{CLS} & \textbf{Clust} & \textbf{Pair} & \textbf{ZS} \\
+\midrule
+\texttt{\# tasks} $\rightarrow$ & & &
+\texttt{23} & \texttt{19} &
+\texttt{10} & \texttt{1} & \texttt{6} & \texttt{2} & \texttt{2} & \texttt{2} \\
+\midrule
+PE-AV-Small~\cite{vyas2026pushing} & 0.9B & T, V, A & 52.2 & 50.2 & 57.6 & 27.8 & 54.8 & 22.9 & 75.3 & 35.4 \\
+jina-embeddings-v5-omni-nano~\cite{honicke2026jina} & 1.0B & T, V, A & 36.2 & 37.0 & 27.7 & 45.2 & 45.3 & 15.0 & 60.5 & 43.4 \\
+jina-embeddings-v5-omni-small~\cite{honicke2026jina} & 1.6B & T, V, A & 45.5 & 48.4 & 38.5 & 46.6 & 52.4 & 18.2 & 79.9 & 51.7 \\
+eBind-Full~\cite{broadbent2025ebind} & 1.8B & T, V, A & 55.5 & 53.8 & 62.3 & 31.4 & 51.3 & 20.1 & 75.4 & 61.1 \\
+PE-AV-Large~\cite{vyas2026pushing} & 2.2B & T, V, A & 54.3 & 52.4 & 62.0 & 29.2 & 54.8 & 21.7 & 75.2 & 37.9 \\
+BidirLM-Omni~\cite{boizard2026bidirlm} & 2.5B & T, V, A & 51.2 & 52.0 & 45.5 & 55.8 & 61.2 & 17.1 & 78.7 & 53.9 \\
+Omni-Embed-Nemotron~\cite{omni-embed-nemotron} & 3B & T, V, A & 42.8 & 35.8 & 32.9 & 46.6 & 54.6 & 20.5 & 77.7 & 42.5 \\
+E5-Omni~\cite{e5-omni} & 3B & T, V, A & 48.5 & 48.4 & 52.2 & 45.4 & 48.3 & 21.4 & 77.0 & 30.8 \\
+LCO-Embedding-Omni~\cite{lco-embedding} & 3B & T, V, A & 54.6 & 54.8 & 54.1 & 56.4 & 56.1 & 27.0 & 80.7 & 52.7 \\
+Ovis-Omni-Embedding~\cite{ovisembedding2026}$^{\ddagger}$ & 3B & T, V, A & 61.8 & -- & 63.5 & 58.6 & 63.6 & 25.4 & 83.3 & 63.9 \\
+Qwen3-VL-Embedding~\cite{qwen3vl-emb} & 2B & T, V & -- & 58.1 & -- & -- & -- & -- & -- & -- \\
+E5-Omni~\cite{e5-omni} & 7B & T, V, A & 55.0 & 54.1 & 59.4 & 43.8 & 54.7 & 21.5 & 77.3 & 50.2 \\
+LCO-Embedding-Omni~\cite{lco-embedding} & 7B & T, V, A & 57.6 & 56.8 & 58.7 & 57.0 & 59.2 & 27.3 & 79.6 & 55.5 \\
+Qwen3-VL-Embedding~\cite{qwen3vl-emb} & 8B & T, V & -- & 60.9 & -- & -- & -- & -- & -- & -- \\
+Gemini Embedding 2~\cite{gemini-emb-2}$^{\star}$ & -- & T, V, A & 50.0 & 50.4 & 43.4 & 63.2 & 54.1 & 27.4 & 79.0 & 57.4 \\
+\midrule
+\rowcolor{gray!10}\textbf{WeMM-Embedding-Omni} & \textbf{0.9B} & \textbf{T, V, A} & 63.2 & 62.1 & 66.8 & 66.2 & 63.1 & 28.4 & 78.6 & 63.7 \\
+\rowcolor{gray!10}\textbf{WeMM-Embedding-Omni} & \textbf{3B} & \textbf{T, V, A} & 67.8 & 65.1 & 70.9 & 73.8 & 69.6 & \textbf{29.3} & 82.9 & 67.5 \\
+\rowcolor{gray!10}\textbf{WeMM-Embedding-Omni} & \textbf{5B} & \textbf{T, V, A} & 70.1 & 66.5 & 74.6 & 72.6 & 72.4 & 29.1 & \textbf{85.1} & 65.2 \\
+\rowcolor{gray!10}\textbf{WeMM-Embedding-Omni} & \textbf{9B} & \textbf{T, V, A} & 70.4 & 67.5 & 74.3 & 74.6 & \textbf{74.1} & 29.0 & 81.1 & 68.5 \\
+\rowcolor{gray!10}\textbf{WeMM-Embedding-Omni} & \textbf{35B-A3B} & \textbf{T, V, A} & \textbf{71.3} & \textbf{68.1} & \textbf{75.8} & \textbf{77.8} & 73.2 & 28.6 & 83.0 & \textbf{70.6} \\
+\bottomrule
+\end{tabular}%
+}
+\caption{Benchmarking results on the 23-task MVEB benchmark and the companion 19-task visual-only MVEB-TV benchmark. Baseline scores are from the official leaderboard unless noted otherwise. $^{\ddagger}$Reported in~\cite{ovisembedding2026}; MVEB-TV is not reported. $^{\star}$Proprietary commercial model evaluated via the official API. Modalities indicate text T, video V, and audio A inputs supported on MVEB. Ret: retrieval; QA: video question answering; CLS: classification; Clust: clustering; Pair: pair classification; ZS: zero-shot classification.}
+\label{tab:mveb}
+\end{table}
+
+\subsubsection{Joint Audio-Visual Modeling}
+\label{subsec:joint_av_modeling}
+
+Real-world videos naturally combine visual streams with speech, music, and environmental sound, making unified omnimodal modeling important for video representation. To evaluate our joint audio--visual modeling, \Cref{tab:av_synergy} compares visual-only (V) and joint audio--visual (VA) encoding across WeMM-Embedding-Omni scales on subsets of MVEB~\cite{assadi2026mveb} and MMEB-v3~\cite{mmeb-v3}. On MVEB, we evaluate all 12 tasks that provide both V and VA settings over identical test samples, spanning retrieval, classification, clustering, and zero-shot classification. On MMEB-v3, since the standard benchmark supplies video frames only and many of its video tasks come from silent or purely visual datasets, we incorporate the original audio tracks on five audio-rich video retrieval, question answering, and moment retrieval tasks.
+
+The experimental results show that joint audio--visual encoding consistently outperforms visual-only encoding across all five variants on both subsets. On the MVEB subset, incorporating synchronized audio improves the 12-task average by 3.3 to 5.4 points, reaching 64.6 at 5B, 64.1 at 9B, and peaking at 65.7 with the 35B-A3B model. While the compact 0.9B variant mainly boosts cross-modal retrieval from 60.6 to 71.0, models from 3B to 35B-A3B improve both retrieval and video classification across the board, reaching up to 77.7 in retrieval at 35B-A3B and 71.9 in classification at 9B. Consistent improvements also hold on the MMEB-v3 subset, where joint encoding improves video retrieval, video question answering, and moment retrieval across every variant, raising the five-task average by 3.0 to 4.5 points to 74.9 at 35B-A3B. Gains are especially pronounced on video retrieval (YouCook2~\cite{youcook2} and MSR-VTT~\cite{msr-vtt}), rising from 55.7 to 64.2 at 5B, from 57.6 to 65.2 at 9B, and from 58.6 to 67.3 at 35B-A3B.
+
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{6.8pt}
+\setlength{\aboverulesep}{1.0pt}
+\setlength{\belowrulesep}{1.2pt}
+\renewcommand{\arraystretch}{0.94}
+\begin{tabular}{ll ccccc cccc}
+\toprule
+\multirow{2}{*}{\textbf{Model}} &
+\multirow{2}{*}{\textbf{Input}} &
+\multicolumn{5}{c}{\textbf{MVEB Subset}} &
+\multicolumn{4}{c}{\textbf{MMEB-v3 Subset}} \\
+\cmidrule(lr){3-7} \cmidrule(lr){8-11}
+& &
+\textbf{Avg.} & \textbf{Ret} & \textbf{CLS} & \textbf{Clust} & \textbf{ZS} &
+\textbf{Avg.} & \textbf{Ret} & \textbf{QA} & \textbf{MR} \\
+\midrule
+\texttt{\# tasks} $\rightarrow$ & &
+\texttt{12} & \texttt{4} & \texttt{5} & \texttt{2} & \texttt{1} &
+\texttt{5} & \texttt{2} & \texttt{2} & \texttt{1} \\
+\midrule
+\multirow{2}{*}{WeMM-Embedding-Omni-0.9B} & V  & 55.8 & 60.6 & \textbf{62.0} & \textbf{28.8} & \textbf{60.2} & 60.2 & 46.5 & 64.1 & 79.8 \\
+                                          & VA & \textbf{59.1} & \textbf{71.0} & \textbf{62.0} & 28.4 & 57.6 & \textbf{63.9} & \textbf{53.6} & \textbf{66.2} & \textbf{80.0} \\
+\midrule
+\multirow{2}{*}{WeMM-Embedding-Omni-3B}   & V  & 58.3 & 64.5 & 65.0 & \textbf{29.4} & 58.2 & 64.7 & 53.0 & 68.3 & 81.1 \\
+                                          & VA & \textbf{62.3} & \textbf{72.6} & \textbf{67.4} & 29.3 & \textbf{62.4} & \textbf{67.7} & \textbf{56.7} & \textbf{70.8} & \textbf{83.7} \\
+\midrule
+\multirow{2}{*}{WeMM-Embedding-Omni-5B}   & V  & 59.2 & 66.8 & 65.1 & \textbf{29.6} & \textbf{58.1} & 67.7 & 55.7 & 72.9 & 81.3 \\
+                                          & VA & \textbf{64.6} & \textbf{76.5} & \textbf{70.5} & 29.1 & 58.0 & \textbf{72.2} & \textbf{64.2} & \textbf{75.3} & \textbf{81.9} \\
+\midrule
+\multirow{2}{*}{WeMM-Embedding-Omni-9B}   & V  & 60.1 & 66.5 & 67.0 & \textbf{29.7} & 60.5 & 69.8 & 57.6 & 75.9 & 82.1 \\
+                                          & VA & \textbf{64.1} & \textbf{72.2} & \textbf{71.9} & 29.0 & \textbf{63.5} & \textbf{73.8} & \textbf{65.2} & \textbf{77.4} & \textbf{83.7} \\
+\midrule
+\multirow{2}{*}{WeMM-Embedding-Omni-35B-A3B} & V  & 61.3 & 69.0 & 67.4 & \textbf{29.8} & \textbf{62.9} & 70.4 & 58.6 & 77.1 & 80.8 \\
+                                             & VA & \textbf{65.7} & \textbf{77.7} & \textbf{71.6} & 28.6 & 62.8 & \textbf{74.9} & \textbf{67.3} & \textbf{78.7} & \textbf{82.5} \\
+\bottomrule
+\end{tabular}
+\caption{Comparison of visual-only (V) and joint audio--visual (VA) video encoding across WeMM-Embedding-Omni scales. The MVEB subset covers all 12 tasks with identical test samples under both V and VA settings, and the MMEB-v3 subset comprises five audio-rich video tasks spanning retrieval (Ret: YouCook2, MSR-VTT), question answering (QA: Video-MME, NExTQA), and moment retrieval (MR: QVHighlight).}
+\label{tab:av_synergy}
+\end{table}
+
+\subsection{Text Embedding Performance}
+\label{subsec:text_evaluation}
+
+Jointly aligning visual and audio modalities in a shared embedding space often weakens pure-text representation compared with embedding models trained solely on text. To assess text representation quality within our unified omnimodal space, we evaluate WeMM-Embedding-Omni on MTEB Multilingual v2 across 131 tasks spanning nine official task types~\cite{enevoldsen2025mmteb}, comparing against dedicated text embedding models as well as multimodal and omnimodal baselines. Baseline results are obtained from the official MTEB leaderboard\footnote{\url{https://huggingface.co/spaces/mteb/leaderboard}} and published reports~\cite{honicke2026jina,qwen3vl-emb,gemini-emb-2}.
+
+In \Cref{tab:text_benchmarks}, the 9B and 35B-A3B variants achieve nine-type averages of 59.2 and 59.8, the highest among open-weight multimodal and omnimodal models. Consistent with our retrieval-focused text training in \Cref{sec:data_text}, the models excel on search and ranking: the 5B, 35B-A3B, and 9B variants score 72.0, 75.2, and 75.8 on multilingual retrieval, outperforming all multimodal baselines including the proprietary Gemini Embedding 2~\cite{gemini-emb-2} at 70.0 as well as 8B dedicated text models~\cite{qwen3embedding,babakhin2025llama}. On reranking, the 9B and 35B-A3B variants reach 67.8 and 68.3, leading all open-weight multimodal models and matching 8B dedicated text models, whereas dedicated text models and Gemini Embedding 2 attain higher overall averages mainly through classification and semantic textual similarity. Overall, despite mapping text, visual, and audio inputs into one shared space, WeMM-Embedding-Omni delivers strong pure-text search and ranking within a single general-purpose model.
+
+\begin{table}[!htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4.2pt}
+\renewcommand{\arraystretch}{1.01}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{ll cc ccccccccc}
+\toprule
+\multirow{2}{*}{\textbf{Model}} &
+\multirow{2}{*}{\textbf{Size}} &
+\multirow{2}{*}{\textbf{Type Avg.}} &
+\multirow{2}{*}{\textbf{Task Avg.}} &
+\multicolumn{9}{c}{\textbf{Per-Type Performance}} \\
+\cmidrule(lr){5-13}
+& & & &
+\textbf{Bitext} & \textbf{CLS} & \textbf{Clust} & \textbf{Inst.} & \textbf{M-CLS} & \textbf{Pair} & \textbf{Rerank} & \textbf{Ret} & \textbf{STS} \\
+\midrule
+\texttt{\# tasks} $\rightarrow$ & &
+\texttt{9 types} & \texttt{131} &
+\texttt{13} & \texttt{43} & \texttt{16} & \texttt{3} & \texttt{5} & \texttt{11} & \texttt{6} & \texttt{18} & \texttt{16} \\
+\midrule
+\multicolumn{13}{l}{\textit{Dedicated Text Embedding Models}} \\
+EmbeddingGemma 1~\cite{embeddinggemma} & 0.3B & 54.3 & 61.1 & 64.4 & 60.9 & 51.2 & 5.6 & 24.7 & 81.4 & 63.2 & 62.5 & 74.7 \\
+Qwen3-Embedding~\cite{qwen3embedding} & 0.6B & 56.0 & 64.3 & 72.2 & 66.8 & 52.3 & 5.1 & 24.6 & 80.8 & 61.4 & 64.6 & 76.2 \\
+harrier-oss-v1~\cite{harrier2026} & 0.6B & 59.0 & 69.0 & 82.8 & 73.9 & 54.0 & 0.8 & 26.4 & 82.1 & 63.2 & 70.8 & 77.1 \\
+gemini-embedding-001~\cite{lee2503gemini}$^{\star}$ & -- & 59.6 & 68.4 & 79.3 & 71.8 & 54.6 & 5.2 & 29.2 & 83.6 & 65.6 & 67.7 & 79.4 \\
+Qwen3-Embedding~\cite{qwen3embedding} & 4B & 60.9 & 69.4 & 79.4 & 72.3 & 57.2 & \textbf{11.6} & 26.8 & 85.1 & 65.1 & 69.6 & 80.9 \\
+llama-embed-nemotron~\cite{babakhin2025llama} & 8B & 61.1 & 69.5 & 81.7 & 73.2 & 54.4 & 10.8 & 29.9 & 84.0 & \textbf{67.8} & 68.7 & 79.4 \\
+Qwen3-Embedding~\cite{qwen3embedding} & 8B & 61.7 & 70.6 & 80.9 & 74.0 & 57.6 & 10.1 & 28.7 & \textbf{86.4} & 65.6 & 70.9 & \textbf{81.1} \\
+KaLM-Embedding-Gemma3~\cite{kalm-emb-v2} & 12B & 62.5 & 72.3 & 83.8 & 77.9 & 55.8 & 5.5 & 33.0 & 84.7 & 67.3 & 75.7 & 79.0 \\
+harrier-oss-v1~\cite{harrier2026} & 27B & \textbf{64.2} & \textbf{74.3} & \textbf{86.0} & \textbf{79.9} & \textbf{58.9} & 5.4 & \textbf{36.4} & 85.4 & 67.3 & \textbf{78.3} & 80.0 \\
+\midrule
+\multicolumn{13}{l}{\textit{Multimodal and Omnimodal Embedding Models}} \\
+Omni-Embed-Nemotron~\cite{omni-embed-nemotron}$^{\ddagger}$ & 3B & -- & 47.6 & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
+LCO-Embedding-Omni~\cite{lco-embedding}$^{\ddagger}$ & 3B & -- & 57.6 & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
+LCO-Embedding-Omni~\cite{lco-embedding}$^{\ddagger}$ & 7B & -- & 59.3 & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
+EmbeddingGemma 2~\cite{embeddinggemma2} & 0.7B & 52.8 & 60.5 & 65.5 & 62.3 & 47.6 & -0.6 & 25.2 & 78.7 & 62.3 & 60.6 & 73.9 \\
+BidirLM-Omni~\cite{boizard2026bidirlm} & 2.5B & 55.5 & 63.5 & 72.3 & 65.9 & 51.5 & 1.0 & 26.5 & 80.7 & 64.7 & 61.0 & 75.7 \\
+Qwen3-VL-Embedding~\cite{qwen3vl-emb}$^{\ddagger}$ & 2B & 55.8 & 63.9 & 69.5 & 65.9 & 52.5 & 3.9 & 26.1 & 78.5 & 64.8 & 67.1 & 74.3 \\
+jina-embeddings-v5-omni-nano~\cite{honicke2026jina} & 1.0B & 57.7 & 65.5 & 67.7 & 69.2 & 52.7 & 0.0 & 41.3 & 81.9 & 64.6 & 63.3 & 78.2 \\
+jina-embeddings-v5-omni-small~\cite{honicke2026jina} & 1.6B & 58.9 & 67.0 & 69.7 & 71.3 & 53.4 & 1.3 & \textbf{42.0} & 82.9 & 65.7 & 64.9 & 78.8 \\
+Qwen3-VL-Embedding~\cite{qwen3vl-emb}$^{\ddagger}$ & 8B & 58.9 & 67.9 & 77.5 & 72.0 & 55.8 & 4.5 & 28.6 & 81.1 & 65.7 & 69.4 & 75.4 \\
+Gemini Embedding 2~\cite{gemini-emb-2}$^{\star\ddagger}$ & -- & \textbf{61.2} & \textbf{69.9} & \textbf{85.4} & \textbf{73.1} & 55.3 & 2.9 & 32.2 & \textbf{83.2} & \textbf{69.0} & 70.0 & \textbf{79.4} \\
+\rowcolor{gray!10}\textbf{WeMM-Embedding-Omni} & \textbf{0.9B} & 51.2 & 57.9 & 60.8 & 57.5 & 48.6 & 4.7 & 20.2 & 76.2 & 61.5 & 61.0 & 70.2 \\
+\rowcolor{gray!10}\textbf{WeMM-Embedding-Omni} & \textbf{3B} & 54.8 & 62.0 & 68.7 & 61.9 & 51.3 & 5.0 & 24.9 & 77.9 & 64.3 & 65.5 & 74.1 \\
+\rowcolor{gray!10}\textbf{WeMM-Embedding-Omni} & \textbf{5B} & 57.8 & 65.7 & 74.0 & 66.0 & 54.2 & \textbf{6.7} & 25.6 & 79.4 & 66.5 & 72.0 & 76.3 \\
+\rowcolor{gray!10}\textbf{WeMM-Embedding-Omni} & \textbf{9B} & 59.2 & 67.2 & 78.5 & 66.9 & 55.6 & 5.5 & 27.1 & 79.5 & 67.8 & \textbf{75.8} & 76.3 \\
+\rowcolor{gray!10}\textbf{WeMM-Embedding-Omni} & \textbf{35B-A3B} & 59.8 & 67.7 & 79.5 & 67.6 & \textbf{56.3} & 6.6 & 27.8 & 79.8 & 68.3 & 75.2 & 77.1 \\
+\bottomrule
+\end{tabular}%
+}
+\caption{Benchmarking results on the 131-task MTEB Multilingual v2 benchmark across the nine official task types. Baseline scores are from the official leaderboard unless noted otherwise. $^{\ddagger}$Reported in~\cite{honicke2026jina} for Omni-Embed-Nemotron and LCO-Embedding-Omni, and in~\cite{qwen3vl-emb,gemini-emb-2} otherwise. $^{\star}$Proprietary commercial model. Bitext: bitext mining; CLS: classification; Clust: clustering; Inst.: instruction reranking; M-CLS: multilabel classification; Pair: pair classification; Rerank: reranking; Ret: retrieval; STS: semantic textual similarity.}
+\label{tab:text_benchmarks}
+\end{table}
+\FloatBarrier
+
+\subsection{Image-Text Performance on MIEB-lite}
+\label{subsec:mieb_lite}
+
+To further assess image and image--text representation across a broader range of task types, we evaluate WeMM-Embedding-Omni on MIEB-lite~\cite{xiao2025mieb}, which comprises 51 tasks across ten categories within the MTEB framework, including image clustering, visual semantic textual similarity, multilingual image--text retrieval, document understanding, and compositional reasoning. Following the official aggregation protocol, \Cref{tab:mieb_lite} reports both the ten-category equal-weight average and the 51-task average, comparing all WeMM-Embedding-Omni variants under a unified task-specific instruction set against omnimodal baselines from the official MTEB leaderboard. Among compact models, the 0.9B variant scores 62.2 in category average, outperforming 1B--3B baselines such as jina-embeddings-v5-omni-small~\cite{honicke2026jina}, BidirLM-Omni~\cite{boizard2026bidirlm}, and E5-Omni-3B~\cite{e5-omni}, while the 3B variant reaches 68.8, matching the 7B LCO-Embedding-Omni~\cite{lco-embedding} in category average and surpassing it in task average (64.4 vs.\ 62.9). Larger variants widen this lead further: the 5B and 9B models reach category averages of 71.8 and 72.9, and the 35B-A3B model peaks at 73.9 in category average and 68.9 in task average, outperforming LCO-Embedding-Omni-7B by 5.1 and 6.0 points. Across the ten categories, WeMM-Embedding-Omni leads on seven task types, with particularly large margins in any-to-any retrieval, multilingual retrieval, and vision-centric question answering alongside top results in image classification, zero-shot classification, and visual semantic similarity.
+
+\begin{table}[!htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.6pt}
+\renewcommand{\arraystretch}{1.04}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{ll cc cccccccccc}
+\toprule
+\multirow{2}{*}{\textbf{Model}} &
+\multirow{2}{*}{\textbf{Size}} &
+\multirow{2}{*}{\textbf{Type Avg.}} &
+\multirow{2}{*}{\textbf{Task Avg.}} &
+\multicolumn{10}{c}{\textbf{Per-Type Performance}} \\
+\cmidrule(lr){5-14}
+& & & &
+\textbf{Ret} & \textbf{M-Ret} & \textbf{CLS} & \textbf{ZS} & \textbf{Clust} & \textbf{Doc} & \textbf{QA} & \textbf{Comp} & \textbf{STS-En} & \textbf{STS-Mul} \\
+\midrule
+\texttt{\# tasks} $\rightarrow$ & &
+\texttt{10 types} & \texttt{51} &
+\texttt{11} & \texttt{2} & \texttt{8} & \texttt{7} & \texttt{2} & \texttt{6} & \texttt{5} & \texttt{6} & \texttt{2} & \texttt{2} \\
+\midrule
+EmbeddingGemma 2~\cite{embeddinggemma2} & 0.7B & 63.5 & 57.9 & 38.3 & 64.6 & 72.9 & 64.6 & 78.7 & 67.1 & 52.1 & 38.6 & 81.5 & 76.8 \\
+jina-embeddings-v5-omni-nano~\cite{honicke2026jina} & 1.0B & 49.4 & 44.2 & 23.6 & 38.7 & 63.7 & 21.8 & 60.5 & 74.2 & 50.0 & 29.6 & 77.9 & 54.0 \\
+jina-embeddings-v5-omni-small~\cite{honicke2026jina} & 1.6B & 61.1 & 55.0 & 27.6 & 53.7 & 74.1 & 52.8 & \textbf{83.2} & 74.2 & 56.2 & 40.5 & 83.4 & 65.1 \\
+BidirLM-Omni~\cite{boizard2026bidirlm} & 2.5B & 56.0 & 53.1 & 31.3 & 57.0 & 73.8 & 51.3 & 66.2 & 65.1 & 55.4 & 46.0 & 67.9 & 45.7 \\
+E5-Omni~\cite{e5-omni} & 3B & 57.1 & 51.4 & 33.0 & 51.0 & 62.3 & 40.8 & 68.0 & 78.3 & 60.7 & 27.8 & 75.8 & 73.5 \\
+LCO-Embedding-Omni~\cite{lco-embedding} & 3B & 66.4 & 61.0 & 36.4 & 54.6 & 72.8 & 66.2 & 78.7 & 73.3 & 69.0 & 47.6 & 85.7 & 79.5 \\
+E5-Omni~\cite{e5-omni} & 7B & 65.2 & 59.6 & 38.1 & 66.1 & 68.3 & 55.6 & 73.3 & \textbf{83.1} & 69.3 & 40.4 & 80.5 & 77.3 \\
+LCO-Embedding-Omni~\cite{lco-embedding} & 7B & 68.8 & 62.9 & 37.6 & 62.3 & 72.5 & 68.4 & 80.1 & 75.3 & 72.6 & \textbf{50.0} & 86.2 & 82.4 \\
+\midrule
+\rowcolor{gray!10}\textbf{WeMM-Embedding-Omni} & \textbf{0.9B} & 62.2 & 58.5 & 42.1 & 48.2 & 71.4 & 47.7 & 71.1 & 74.6 & 79.1 & 39.2 & 83.4 & 65.0 \\
+\rowcolor{gray!10}\textbf{WeMM-Embedding-Omni} & \textbf{3B} & 68.8 & 64.4 & 46.1 & 61.8 & 76.7 & 61.1 & 77.5 & 79.8 & 83.4 & 39.9 & 86.4 & 75.1 \\
+\rowcolor{gray!10}\textbf{WeMM-Embedding-Omni} & \textbf{5B} & 71.8 & 67.0 & 47.4 & 70.2 & 77.0 & 64.4 & 76.3 & 81.1 & \textbf{85.7} & 47.2 & \textbf{88.3} & 80.5 \\
+\rowcolor{gray!10}\textbf{WeMM-Embedding-Omni} & \textbf{9B} & 72.9 & 68.1 & \textbf{50.5} & 75.2 & \textbf{78.2} & 67.2 & 76.2 & 82.6 & 85.3 & 42.0 & 87.7 & 83.6 \\
+\rowcolor{gray!10}\textbf{WeMM-Embedding-Omni} & \textbf{35B-A3B} & \textbf{73.9} & \textbf{68.9} & \textbf{50.5} & \textbf{77.6} & 78.0 & \textbf{68.6} & 79.3 & 82.7 & 85.4 & 45.3 & 87.4 & \textbf{84.3} \\
+\bottomrule
+\end{tabular}%
+}
+\caption{Benchmarking results on the 51-task MIEB-lite image--text benchmark across the ten official task categories. Baseline scores are computed from official leaderboard result files, and WeMM-Embedding-Omni is evaluated with a unified set of task-specific instructions across model scales. Ret: any-to-any retrieval; M-Ret: multilingual retrieval; CLS: image classification; ZS: zero-shot classification; Clust: image clustering; Doc: document understanding; QA: vision-centric question answering; Comp: compositionality; STS-En: English visual semantic textual similarity; STS-Mul: multilingual visual semantic textual similarity.}
+\label{tab:mieb_lite}
+\end{table}
+
+
+\subsection{Closed-Set Decision Performance}
+\label{subsec:decision_eval}
+
+To evaluate closed-set decision-making, we test WeMM-Embedding-Omni on the Decision Index\footnote{\url{https://huggingface.co/spaces/multimodalart/jev-decision-index}}, which benchmarks single-pass, non-generative candidate selection across diverse decision scenarios. We report overall chance-corrected skill on a 0--100 scale across its 37-benchmark public text panel spanning knowledge and reasoning, language understanding, retrieval, tool selection, and judgment, alongside its 11-benchmark public vision panel covering visual question answering, document understanding, UI grounding, and compositional reasoning. 
+
+\Cref{tab:decision_eval} shows that our general-purpose embedding models generalize effectively to closed-set decision tasks. Already at 5B, WeMM-Embedding-Omni surpasses the 30B MetaEncoder v0~\cite{metaencoder} across both panels and matches MetaEncoder v1 on the public text panel at 47.6 while exceeding it by 6.7 points on the public vision panel at 68.1. The 9B and 35B-A3B models further advance to 54.1 and 50.8 on public text and 71.4 and 70.7 on public vision, substantially outperforming MetaEncoder v1 across both panels while surpassing dedicated multimodal decision models such as Cloudflare clef-omni~\cite{chen2026clefomni} and vLLM-SR d3-flash~\cite{liu2026decision} on public vision.
+
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{7.5pt}
+\renewcommand{\arraystretch}{1.05}
+\begin{tabular}{lll cc}
+\toprule
+\multirow{2}{*}{\textbf{Model}} &
+\multirow{2}{*}{\textbf{Size}} &
+\multirow{2}{*}{\textbf{Paradigm}} &
+\multicolumn{2}{c}{\textbf{Decision Index}} \\
+\cmidrule(lr){4-5}
+& & &
+\textbf{Public Text} & \textbf{Public Vision} \\
+\midrule
+\multicolumn{5}{l}{\textit{Dedicated Closed-Set Decision Models}} \\
+LiquidAI d1-Omni~\cite{liquid2026d1omni} & 2B & Joint Scoring & 49.0 & 59.4 \\
+Cloudflare clef-omni~\cite{chen2026clefomni} & 30B-A3B & Joint Scoring & 56.5 & 63.7 \\
+vLLM-SR d3-flash~\cite{liu2026decision} & 9B & Joint Scoring & 57.8 & 69.9 \\
+Jev 1.14~\cite{TypeSafeAI2026a}$^{\star}$ & -- & Joint Scoring & 60.7 & -- \\
+Perplexity Decider Flash v1.3~\cite{perplexity2026decider}$^{\star}$ & 4B & Joint Scoring & 63.4 & 71.5 \\
+Drex Max v1~\cite{dhankhar2026towards} & 27B & Joint Scoring & 67.5 & 74.1 \\
+vLLM-SR d3-ultra~\cite{liu2026decision} & 27B & Joint Scoring & \textbf{71.6} & \textbf{75.5} \\
+\midrule
+\multicolumn{5}{l}{\textit{Bi-Encoder Models}} \\
+MetaEncoder v0~\cite{metaencoder}$^{\dagger}$ & 30B & Bi-Encoder & 41.3 & 60.5 \\
+MetaEncoder v1~\cite{metaencoder} & 30B & Bi-Encoder & 47.6 & 61.4 \\
+\rowcolor{gray!10}\textbf{WeMM-Embedding-Omni} & \textbf{0.9B} & \textbf{Bi-Encoder} & 25.1 & 49.1 \\
+\rowcolor{gray!10}\textbf{WeMM-Embedding-Omni} & \textbf{3B} & \textbf{Bi-Encoder} & 36.1 & 58.5 \\
+\rowcolor{gray!10}\textbf{WeMM-Embedding-Omni} & \textbf{5B} & \textbf{Bi-Encoder} & 47.6 & 68.1 \\
+\rowcolor{gray!10}\textbf{WeMM-Embedding-Omni} & \textbf{9B} & \textbf{Bi-Encoder} & \textbf{54.1} & \textbf{71.4} \\
+\rowcolor{gray!10}\textbf{WeMM-Embedding-Omni} & \textbf{35B-A3B} & \textbf{Bi-Encoder} & 50.8 & 70.7 \\
+\bottomrule
+\end{tabular}
+\caption{Benchmarking results on the Decision Index closed-set decision benchmark. Columns report chance-corrected skill on a 0--100 scale across the 37-benchmark public text panel and the 11-benchmark public vision panel. Baseline scores are from the official leaderboard unless noted otherwise. $^{\star}$Proprietary commercial model. $^{\dagger}$Evaluated by us from the released checkpoint using its official prompt format.}
+\label{tab:decision_eval}
+\end{table}
+
+
+
+As expected, bi-encoders remain behind the strongest dedicated single-tower decision models~\cite{TypeSafeAI2026a,perplexity2026decider,dhankhar2026towards,liu2026decision} on complex reasoning tasks, since embedding models compress inputs into single vectors and score options by similarity rather than predicting choices directly. Nevertheless, supporting closed-set selection within a unified embedding model offers clear system-level benefits. Dedicated single-tower models score only bounded option lists within one context window and cannot index corpora, so retrieve-then-decide workflows such as tool routing or agentic RAG still require a separate embedding model upstream. By contrast, WeMM-Embedding-Omni serves both open-set vector search and closed-set selection through a single checkpoint and the same retrieval-based inference pipeline. This initial exploration shows that a general-purpose embedding model can adapt naturally to closed-set decision-making, achieving solid performance while keeping its core representation capabilities intact.
+
+\subsection{In-House Performance}
+\label{subsec:business_evaluation}
+
+We further evaluate WeMM-Embedding-Omni on our in-house benchmark comprising 115 tasks drawn from real-world WeChat applications. The benchmark is organized into two tracks: 87 vision--language tasks spanning six categories and 28 audio-centric tasks spanning five categories. We report category means and the overall task average for each track, with baselines evaluated from released checkpoints.
+
+\paragraph{Vision-Language Evaluation.}
+As shown in \Cref{tab:inhouse_vl}, the compact WeMM-Embedding-Omni-3B reaches an average of 71.0, substantially outperforming the larger open-source baselines Qwen3-VL-Embedding-8B~\cite{qwen3vl-emb} and Ovis-VL-Embedding-9B~\cite{ovisembedding2026} by 8--9 points while closely matching our previous WeMM-Embedding-9B~\cite{wemm-embedding} overall and surpassing it on search and visual question answering. Scaling to WeMM-Embedding-Omni-9B further raises the overall score to 73.6, achieving the best performance across all six categories and consistently improving upon WeMM-Embedding-9B across real-world vision--language scenarios.
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4.8pt}
+\renewcommand{\arraystretch}{1.05}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{ll c cccccc}
+\toprule
+\multirow{2}{*}{\textbf{Model}} &
+\multirow{2}{*}{\textbf{Size}} &
+\multirow{2}{*}{\textbf{AVG}} &
+\multicolumn{6}{c}{\textbf{Per-Category Performance}} \\
+\cmidrule(lr){4-9}
+& & &
+\textbf{Classification} & \textbf{Search} & \textbf{Cross-DM} & \textbf{Article Rel.} & \textbf{Video Rel.} & \textbf{VQA} \\
+\midrule
+\texttt{\# tasks} $\rightarrow$ & &
+\texttt{87} &
+\texttt{29} & \texttt{38} & \texttt{5} & \texttt{4} & \texttt{8} & \texttt{3} \\
+\midrule
+Qwen3-VL-Embedding~\cite{qwen3vl-emb} & 8B & 62.0 & 45.3 & 73.0 & 67.3 & 70.6 & 63.2 & 61.0 \\
+Ovis-VL-Embedding~\cite{ovisembedding2026} & 9B & 63.0 & 46.9 & 74.6 & 60.2 & 72.3 & 64.0 & 62.7 \\
+WeMM-Embedding~\cite{wemm-embedding} & 9B & 71.7 & 54.4 & 84.4 & 79.7 & 77.6 & 66.2 & 70.0 \\
+\midrule
+\rowcolor{gray!10}\textbf{WeMM-Embedding-Omni} & \textbf{3B} & 71.0 & 53.1 & 84.7 & 74.3 & 76.9 & 65.7 & 72.6 \\
+\rowcolor{gray!10}\textbf{WeMM-Embedding-Omni} & \textbf{9B} & \textbf{73.6} & \textbf{56.7} & \textbf{86.1} & \textbf{81.5} & \textbf{77.8} & \textbf{66.6} & \textbf{78.7} \\
+\bottomrule
+\end{tabular}%
+}
+\caption{Benchmarking results on the 87-task in-house vision--language track. AVG denotes the average over all 87 tasks. Cross-DM denotes cross-domain content matching; Article Rel.\ and Video Rel.\ denote article relevance and video relevance, respectively; VQA denotes visual question answering.}
+\label{tab:inhouse_vl}
+\end{table}
+
+\paragraph{Audio-Centric Evaluation.}
+In \Cref{tab:inhouse_audio}, WeMM-Embedding-Omni establishes a substantial lead on audio-related tasks across all five categories, consistent with its wide margins over existing omnimodal models on the public MAEB and MVEB benchmarks. Even at 3B, the model reaches an overall average of 61.5, outperforming Ovis-Omni-Embedding-3B~\cite{ovisembedding2026} and the larger E5-Omni-7B~\cite{e5-omni} by more than 21 points, with pronounced gains in audio search, classification, and music understanding. The 9B variant reaches 64.4 overall, improving further on every category.
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{5.2pt}
+\renewcommand{\arraystretch}{1.05}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{ll c ccccc}
+\toprule
+\multirow{2}{*}{\textbf{Model}} &
+\multirow{2}{*}{\textbf{Size}} &
+\multirow{2}{*}{\textbf{AVG}} &
+\multicolumn{5}{c}{\textbf{Per-Category Performance}} \\
+\cmidrule(lr){4-8}
+& & &
+\textbf{Classification} & \textbf{Audio Search} & \textbf{Music ID} & \textbf{Music Match} & \textbf{Audio QA} \\
+\midrule
+\texttt{\# tasks} $\rightarrow$ & &
+\texttt{28} &
+\texttt{11} & \texttt{4} & \texttt{6} & \texttt{6} & \texttt{1} \\
+\midrule
+Ovis-Omni-Embedding~\cite{ovisembedding2026} & 3B & 33.9 & 45.4 & 16.4 & 19.9 & 29.9 & 86.1 \\
+E5-Omni~\cite{e5-omni} & 7B & 40.0 & 45.8 & 38.7 & 26.5 & 36.5 & 84.9 \\
+\midrule
+\rowcolor{gray!10}\textbf{WeMM-Embedding-Omni} & \textbf{3B} & 61.5 & 71.7 & 74.2 & 41.0 & 49.0 & 95.6 \\
+\rowcolor{gray!10}\textbf{WeMM-Embedding-Omni} & \textbf{9B} & \textbf{64.4} & \textbf{73.3} & \textbf{78.0} & \textbf{47.2} & \textbf{50.4} & \textbf{98.0} \\
+\bottomrule
+\end{tabular}%
+}
+\caption{Benchmarking results on the 28-task in-house audio-centric track. AVG denotes the average over all 28 tasks. Audio Search retrieves recordings from text queries; Music ID identifies recordings or covers; Music Match evaluates soundtrack compatibility with visual or textual content; Audio QA denotes audio question answering.}
+\label{tab:inhouse_audio}
+\end{table}
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+In this report, we presented WeMM-Embedding-Omni, a family of universal omnimodal embedding models built on WeMM-Video that maps text, images, visual documents, standalone audio, and native audio--visual videos into a shared representation space. Covering model scales from 0.9B to 35B-A3B with MRL support, our three-stage training recipe progresses from large-scale omnimodal alignment and curated multi-teacher distillation to joint training that equips a single bi-encoder checkpoint with candidate-side multi-vector matching and closed-set decision capabilities. Extensive public evaluations show that WeMM-Embedding-Omni advances the performance--efficiency frontier of omnimodal embeddings, achieving state-of-the-art results across vision--language, audio, and audio--visual video benchmarks while leading open-weight multimodal and omnimodal models in MTEB task-type average and delivering strong multilingual text retrieval. Our preliminary study further shows that a general-purpose embedding model adapts effectively to closed-set decision tasks. In addition, evaluations on in-house tasks confirm consistent practical gains across diverse application scenarios. By releasing the models to the community, we hope WeMM-Embedding-Omni will serve as a solid foundation for future research and real-world applications.
+
+
+\bibliography{main}
+\bibliographystyle{plainnat}
+
+
+\end{document}
+
+
+
+
+

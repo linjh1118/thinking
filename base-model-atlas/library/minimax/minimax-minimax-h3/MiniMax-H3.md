@@ -9,7 +9,7 @@ topic: "13_base_model"
 status: reading
 html_tabs: true
 created: 2026-11-10
-updated: 2026-11-10
+updated: 2026-12-11
 ---
 
 # MiniMax H3：开放Base，不等于开放完整2K系统
@@ -106,3 +106,10 @@ H3-Omni-Transformer为33B dense single-stream，其中约13B在AdaLN相关分支
 原始博客HTML/可读文本、HF原始MD及官方三张图在src；本轮没有下载PDF、视频或权重。H3首个权重开放日仍待官方声明，不作为11月新增发布事件。
 
 相关：[[Topics/13_base_model/Meituan_LongCat/260925_LongCat_2_5_Preview/LongCat-2.5-Preview]]（理解侧离散视觉，与H3生成latent不同）；中文Poster：[[minimax_h3_poster_zh.html]]。
+
+
+## 2026-12-11 NVFP4资料修订
+
+NVIDIA当前量化卡将其HuggingFace声明日期由12/1改为12/10；这是同family量化分发资料变化，不改原H3的7/31首发、不新增正代。校准用64条改写VideoUFO caption，在BF16自己的50步轨迹8处取输入，共512 transformer passes，并非用原视频作为训练监督。
+
+当前说明42/50 blocks、252/300 linear层NVFP4；局部Hessian选scale后GPTQ逐权重补偿，8个block（1、31–37，共48线性层）保留高精度，AdaLN/embedders/refiner BF16、I/O projections FP32。旧248层/52高精度的描述已被当前卡替代。48条相同seed42、1344×768、124frames、24FPS、50步、带音频的BF16对照，LPIPS .344、video latentRMSE .540、audio latentRMSE .229。原43.0%人类偏好表已从官方卡撤下，不能继续引用为当前有效结论；自动相似度不是绝对音画质量。原始不同快照分别保留，未本地验证量化模型。
