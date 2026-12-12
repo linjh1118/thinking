@@ -1,0 +1,743 @@
+<!doctype html><html lang="zh-CN" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>官方网页响应 · 静态阅读</title><style>body{max-width:1000px;margin:40px auto;padding:0 24px;background:#0c111c;color:#dfe9fa;font:16px/1.8 sans-serif}a{color:#93caff}pre{white-space:pre-wrap;word-break:break-word}</style><style id="atlas-theme-style">
+html{color-scheme:dark}
+#atlas-theme-toggle{position:fixed;top:14px;right:18px;z-index:10000;display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:9px 14px;border:1px solid #53617b;border-radius:999px;background:#182234;color:#f1f5ff;box-shadow:0 4px 18px #0003;font:600 13px/1.2 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;cursor:pointer}
+#atlas-theme-toggle:hover{border-color:#a2b8ee}
+#atlas-theme-toggle:focus-visible{outline:3px solid #79b7ff;outline-offset:3px}
+.topbar,.crumb{padding-right:136px}
+html[data-theme="light"]{color-scheme:light;--bg:#f5f7fb;--panel:#ffffff;--panel2:#edf1f8;--line:#cbd5e1;--text:#172338;--muted:#4b5d75;--accent:#6243b5}
+html[data-theme="light"] body{background:radial-gradient(circle at 55% -10%,#dce5ff88,transparent 34%),#f5f7fb;color:#172338}
+html[data-theme="light"] #atlas-theme-toggle{background:#fff;color:#172338;border-color:#8090aa}
+html[data-theme="light"] :is(.rail,.stat,.doc,.card2,.datecard,.box,.recent-releases,.branch,.repo,.next,.control,.panel,.panel-head,.toolbar){background:#fff;color:#172338;border-color:#cbd5e1}
+html[data-theme="light"] .controls{background:#f5f7fbf2}
+html[data-theme="light"] :is(.search,.chip,.button,.ghost,.variant,select){background:#edf1f8;color:#253b5a;border-color:#bdc9da}
+html[data-theme="light"] :is(.chip.active,.button.primary){background:#304b8b;color:#fff;border-color:#304b8b}
+html[data-theme="light"] :is(.brand,.hero p,.lead,.lead2,.footnote,.team p,.meta,.stat span,.leaf time,.leaf .status,.branch-pack>summary,.lane-title,.empty,.legend,.recent-note,.recent-head p,.recent-releases details,.recent-scroll small,.rail nav a,.back,.crumb a,blockquote){color:#4b5d75}
+html[data-theme="light"] :is(.kicker,.vault,.callout-title,.recent-head h2){color:#315aa3}
+html[data-theme="light"] :is(.note a,.recent-scroll a,.recent-links a,.box a,.open){color:#2455ad}
+html[data-theme="light"] .wikilink{color:#6741a5!important}
+html[data-theme="light"] .recent-links .recent-note{color:#136344}
+html[data-theme="light"] :is(th,.recent-scroll th){background:#e5ecf6;color:#2a4162}
+html[data-theme="light"] :is(th,td,.recent-scroll th,.recent-scroll td,.branch-pack,.branch-lane){border-color:#cbd5e1}
+html[data-theme="light"] pre{background:#e9eef6;color:#25334a;border-color:#bdc9da}
+html[data-theme="light"] :is(.note p code,.note li code,code){background:#e9eef6;color:#25334a}
+html[data-theme="light"] .code-lang{color:#53657e}
+html[data-theme="light"] .callout{background:#ede7fa}
+html[data-theme="light"] .callout.tldr{background:#e1edfc}
+html[data-theme="light"] .callout.insight{background:#dcf3ee}
+html[data-theme="light"] .badge{background:#e0e9f8;color:#304b76}
+html[data-theme="light"] .leaf:before{border-color:#fff}
+html[data-theme="light"] :is(.branch-name,.team h2,.leaf:hover b){color:color-mix(in srgb,var(--team),#172338 58%)}
+html[data-theme="light"] .branch-scroll .leaf b{color:#172338}
+/* Survey tree originally used a paper palette; use a true dark first view. */
+html[data-theme="dark"] body:has(.forest){background:#0f1117;color:#e8edf6;background-image:none}
+html[data-theme="dark"] .forest :is(.team-box,.trunk a,.twig a){background:#171d28;color:#e8edf6;border-color:#3c485e}
+html[data-theme="dark"] .forest :is(.trunk,.twig){border-color:#3c485e}
+html[data-theme="dark"] body:has(.forest) .nav a{background:#171d28;color:#aec8ff;border-color:#4a5870}
+html[data-theme="light"] :is(.team-box,.grid>article,.trunk a,.twig a,.audit-main a,.audit-branch a){background:#fff;color:#253b5a;border-color:#bdc9da}
+html[data-theme="light"] :is(.lead,.lead2,.sub,.recent-releases p,.recent-status,.recent-heading>span,.lane-title,.branch-label){color:#4b5d75!important}
+html[data-theme="light"] :is(.card,.doc-card){background:#fff;color:#172338;border-color:#cbd5e1}
+html[data-theme="light"] :is(.card p,.doc-card p,.card h2,.doc-card h2){color:#253b5a}
+/* Preserve the original AgentScaler dimensions/type; only alternate colors. */
+html[data-theme="light"] .poster{background:#faf8f4;color:#30251e}
+html[data-theme="light"] .poster :is(.bottom-strip,.fig-cap){background:#f0e9df}
+html[data-theme="light"] .poster :is(p.body,.gap-box p,.stage-item p,.trick-box p,.bstrip p,.rtable td,.ood-table td,.abl-card .adesc){color:#463c34}
+html[data-theme="light"] .poster :is(.sec-head h2,.gap-box .title,.stitle,.flabel,.trick-title,.hl,.rtable td.left,.ood-table td.left,.abl-card .aname){color:#785011}
+html[data-theme="light"] .poster :is(.rtable .ours td,.ood-table .ours td,.rtable .cat td){background:#fff0cb;color:#624209}
+html[data-theme="light"] .poster :is(.rtable th,.ood-table th){background:#eadac2;color:#543a17}
+html[data-theme="light"] .poster :is(.abl-card,.formula-box){background:#f4ede3;border-color:#d8c5aa}
+html[data-theme="light"] .poster :is(.fig-cap,.bhead){color:#65584c}
+html[data-theme="light"] .poster :is(.hl,.stitle,.trick-title,.flabel){color:#785011!important}
+html[data-theme="light"] .quality-warning .callout-title{color:#805000!important}
+html[data-theme="light"] .poster :is(.backlinks a,.adelta){color:#9b5108}
+html[data-theme="light"] .poster .score-box .sub{color:#e7d9c8}
+html[data-theme="light"] .poster .score-box .num{color:#fbbf24}
+html[data-theme="light"] mjx-container,html[data-theme="light"] mjx-container *{color:#3d3026!important}
+html[data-theme="light"] mjx-container svg,html[data-theme="light"] mjx-container svg *{fill:#3d3026!important}
+@media(max-width:700px){#atlas-theme-toggle{top:10px;right:10px}.topbar{padding-top:42px;padding-right:0}.crumb{padding-top:42px;padding-right:0}}
+</style></head><body><h1>官方网页响应 · 静态阅读</h1><p>若这里只显示站点导航，原始响应为动态壳；完整正文请打开官方网页，不能视为已离线归档。</p><p><a href="">打开官方原文 ↗</a> · <a href="kermt-paper.html.raw.txt">原始HTML响应源码（不运行脚本）</a></p><pre>Probabilistic Contrastive Pretraining for Multi-task ADME Property Prediction Skip to main content Report GitHub Issue × Title: 
+Content selection saved. Describe the issue below: Description: Submit without GitHub Submit in GitHub Why HTML? Report Issue Back to Abstract Download PDF Contents Reading mode Colour theme 
+Abstract 
+1 Introduction 
+2 Method 
+Graph-to-SMILES Pretraining 
+MIM objective 
+Contrastive MIM 
+Chemistry-specific auxiliary variables 
+3 Experimental Setup 
+3.1 Datasets and Benchmarks 
+3.2 Pretraining Model Variants 
+KERMT 
+cMIM-only 
+Contrastive KERMT 
+3.3 Pretraining Corpora and Configurations 
+3.4 Downstream Fine-tuning Protocol 
+4 Results 
+4.1 Effect of cMIM on Latent Neighborhoods 
+4.2 Performance on ADME Benchmarks 
+4.3 Ablation: Which design choices explain the gains? 
+cMIM complements KERMT but does not replace it. 
+Corpus expansion improves performance, with pooled ADME-adjacent corpora generalizing most consistently. 
+Task-specific fine-tuning layers consistently improve performance. 
+5 Related Work 
+Molecular GNNs 
+Self-supervised molecular pretraining 
+Contrastive molecular representation learning 
+Multi-task ADME modeling 
+6 Discussion 
+Limitations. 
+References 
+A cMIM Overview 
+B Latent-Geometry Evaluation Metrics 
+C Datasets 
+Pretraining base corpora. 
+Biogen. 
+MolMIM-generated augmentation. 
+ExpansionRX (OpenADMET). 
+ChEMBL-MT. 
+D Additional Architecture Figures 
+E Implementation Details 
+Pretraining configuration. 
+Hardware and compute. 
+Fine-tuning protocols. 
+Baseline implementations. 
+Statistical testing. 
+F Pretraining Data Source Distribution Analysis 
+G Per-endpoint Fine-tuning Results 
+G.1 Significant endpoints contributing to aggregate improvements 
+H Linear Probing on Frozen Embeddings 
+Probe protocol. 
+Contrastive KERMT dominates the linearly-accessible signal. 
+The probing-best configuration is dataset-specific. 
+Probing supports the fine-tune model selection. License: arXiv.org perpetual non-exclusive license arXiv:2606.11508v1 [cs.LG] 09 Jun 2026 
+Probabilistic Contrastive Pretraining for Multi-task ADME Property Prediction Yifan Xue Affiliation: NVIDIA Affiliation: Santa Clara, CA 95051 Email: evax@nvidia.com Srimukh Prasad Veccham Affiliation: NVIDIA Affiliation: Santa Clara, CA 95051 Email: sveccham@nvidia.com Saee Paliwal Affiliation: NVIDIA Affiliation: Santa Clara, CA 95051 Email: saeep@nvidia.com Tyler Shimko Affiliation: NVIDIA Affiliation: Santa Clara, CA 95051 Email: tshimko@nvidia.com Micha Livne Affiliation: NVIDIA Affiliation: Santa Clara, CA 95051 Email: mlivne@nvidia.com Abstract 
+Accurate prediction of absorption, distribution, metabolism, and excretion (ADME) properties is critical to drug discovery, but remains challenging because ADME endpoints are noisy, interdependent, and often data-limited.
+We propose a molecular graph-transformer pretraining framework that combines chemistry-specific self-supervision with contrastive mutual information machine learning (cMIM). Our method encodes molecular graphs into latent variables, reconstructs SMILES strings from the graph-derived latent codes, and augments the contrastive objective with domain-specific self-supervised chemistry tasks.
+Rather than treating these tasks as auxiliary regularizers with separately tuned loss weights, we formulate reconstruction, contrastive discrimination, and chemistry-specific supervision as unit-weighted log-probability factors in a single probabilistic latent-variable objective.
+For fine-tuning, we propose a multi-task GNN readout architecture with task-specific multilayer perceptron heads, preserving shared representation learning while mitigating negative transfer and improving the modeling of heterogeneous, nonlinear task relationships.
+Across the Biogen, ExpansionRX, and ChEMBL-MT benchmarks, the resulting Contrastive KERMT pretraining strategy consistently improves downstream prediction on these multi-task ADME benchmarks relative to the KERMT baseline with gains of 7.6 % 7.6\% on Biogen, 9.9 % 9.9\% on ExpansionRX, and 9.5 % 9.5\% on ChEMBL-MT datasets averaging over endpoints with statistically significant differences.
+We further show that adding ADME-adjacent molecules to the pretraining corpus improves transfer, and that the contrastive component sharpens chemically meaningful latent neighborhoods. These results suggest that cMIM improves ADME representation learning by adding global latent-neighborhood shaping to KERMT’s local chemistry-specific self-supervision, and that the combination transfers better than either component alone under controlled pretraining and the stated fine-tuning protocols. 
+1 Introduction 
+Absorption, distribution, metabolism, and excretion (ADME) properties are central to drug discovery because they determine whether a potent molecule can become a viable therapeutic candidate: it must reach the right exposure, persist for an appropriate duration, and avoid unfavorable pharmacokinetic behavior ( Balani et al., 2005 ; Pellegatti, 2012 ) . In practice, ADME optimization is closely tied to safety assessment, since poor pharmacokinetics can amplify toxicity risk and promising compounds must ultimately balance exposure, efficacy, and safety. Measuring these properties requires a mixture of physicochemical assays, in vitro experiments, and in vivo studies, which are costly, slow, and often available only for limited regions of chemical space. As a result, drug discovery programs increasingly rely on in silico models to prioritize compounds before experimental testing ( Lombardo et al., 2017 ; Cáceres et al., 2020 ; Beckers et al., 2023 ) . 
+Pretrained molecular graph models are a natural fit for this setting, but practical ADME prediction still poses three coupled challenges. First, learned latent neighborhoods should be chemically meaningful: molecules that are close in representation space should also be close in structure and property space. Second, downstream ADME datasets are multi-task, noisy, and imbalanced: multi-task prediction can regularize data-limited endpoints through shared representations, but a single shared prediction head can underfit endpoint-specific nonlinearities or induce negative transfer when task correlations are weak ( Xu et al., 2017 ) . Third, the unlabeled molecules used for pretraining may differ substantially from the ADME assays used for fine-tuning, making corpus design an important part of transfer. Existing molecular GNNs, self-supervised objectives, contrastive methods, and multi-task formulations address parts of this picture; we review them in Section 5 . 
+We introduce Contrastive KERMT, a graph-transformer pretraining and fine-tuning framework for ADME prediction. The pretraining objective adapts contrastive Mutual Information Machine learning (cMIM ) to molecules by encoding a molecular graph, reconstructing its SMILES representation, and using an in-batch contrastive term to shape the latent space. Our main methodological change is to incorporate chemistry-specific self-supervised tasks, including KERMT/GROVER-style atom, bond, and functional-group prediction ( Adrian et al., 2025 ) , as observed variables in the same probabilistic latent-variable objective. These tasks are therefore unit-weighted log-probability factors rather than auxiliary regularizers with separately tuned loss weights. For downstream prediction, we combine the pretrained backbone with task-specific MLP heads so each endpoint can learn its own late-stage transformation while still sharing a common molecular representation. 
+Our contributions are threefold: (i) we propose a probabilistic extension of cMIM that combines global latent-neighborhood shaping with KERMT-style chemistry-specific self-supervision in a single latent-variable objective, avoiding an additional hyperparameter search over auxiliary regularization weights; (ii) we introduce task-specific multi-layer perceptron heads for ADME fine-tuning, where each endpoint-specific head is updated only by its corresponding task loss; and (iii) we show that Contrastive KERMT improves downstream ADME prediction across Biogen, ExpansionRX, and ChEMBL-MT, and that adding ADME-aligned molecules to the pretraining corpus further improves transfer. 
+2 Method Graph-to-SMILES Pretraining 
+We use contrastive Mutual Information Machine learning ( Livne, 2025 ) to shape the latent space of a molecular graph transformer before ADME fine-tuning. For molecule i i , let 𝒙 i = ( g i , s i ) {\boldsymbol{x}}_{i}=(g_{i},s_{i}) denote the underlying molecule together with two equivalent molecular views: its 2D molecular graph g i g_{i} and its canonical SMILES string s i s_{i} ( Weininger, 1988 ) . We use g i g_{i} and s i s_{i} as interchangeable identifiers of the same molecule 𝒙 i {\boldsymbol{x}}_{i} , while assigning them different roles in the graph-to-SMILES model. The encoder is the KERMT graph-transformer backbone and defines a variational distribution q θ ​ ( 𝒛 ∣ g i ) q_{\theta}({\boldsymbol{z}}\mid g_{i}) over molecule-level latent codes. The decoder is an autoregressive SMILES transformer and defines p θ ​ ( s i ∣ 𝒛 i ) p_{\theta}(s_{i}\mid{\boldsymbol{z}}_{i}) . Thus, unlike a standard graph autoencoder, the model encodes graph representation and reconstructs the molecular string. This graph-to-SMILES construction encourages the latent code to preserve information that is shared across molecular views rather than overfitting to a single input representation. A schematic overview of the MIM and cMIM graphical model is provided in Figure 4 in the Appendix. MIM objective 
+The original MIM objective learns a latent-variable model that maximizes mutual information between inputs and latent codes while encouraging clustered latent structure ( Livne et al., 2019 ; Livne et al., 2020 ) . Here we use A-MIM , an asymmetric variant where only the posterior is sampled during training, but not the prior. Given a batch ℬ = { 𝒙 i = ( g i , s i ) } i = 1 B \mathcal{B}=\{{\boldsymbol{x}}_{i}=(g_{i},s_{i})\}_{i=1}^{B} and latent samples 𝒛 i ∼ q θ ​ ( 𝒛 ∣ g i ) {\boldsymbol{z}}_{i}\sim q_{\theta}({\boldsymbol{z}}\mid g_{i}) , the graph-to-SMILES A-MIM loss is 
+ℒ ^ A-MIM = − 1 B ∑ i = 1 B [ log p θ ( s i ∣ 𝒛 i ) + 1 2 ( log q θ ( 𝒛 i ∣ g i ) + log p ( 𝒛 i ) ) ] , \hat{\mathcal{L}}_{\text{A-MIM}}=-\frac{1}{B}\sum_{i=1}^{B}\left[\log p_{\theta}(s_{i}\mid{\boldsymbol{z}}_{i})+\frac{1}{2}\left(\log q_{\theta}({\boldsymbol{z}}_{i}\mid g_{i})+\log p({\boldsymbol{z}}_{i})\right)\right], (1) 
+where p ⁡ ( 𝒛 ) p({\boldsymbol{z}}) is a standard normal prior. The first term rewards reconstruction of the SMILES view from the graph-derived latent code. The symmetric latent-density term keeps sampled codes likely under both the encoder and the prior, which regularizes the representation and encourages a structured latent distribution.
+The SMILES likelihood is evaluated autoregressively as log ⁡ p θ ​ ( s i ∣ 𝒛 i ) = ∑ u = 1 | s i | log ⁡ p θ ​ ( s i , u ∣ s i , &lt; u , 𝒛 i ) \log p_{\theta}(s_{i}\mid{\boldsymbol{z}}_{i})=\sum_{u=1}^{|s_{i}|}\log p_{\theta}(s_{i,u}\mid s_{i,&lt;u},{\boldsymbol{z}}_{i}) . We use teacher forcing with a character-level SMILES tokenizer and do not length-normalize the reconstruction term. Contrastive MIM 
+cMIM adds a binary contrastive-like auxiliary random variable that does not require in-batch positive pairs ( Livne, 2025 ) and encourages global separation of the latent codes. Instead, it uses the batch to estimate the contribution of mismatched negative samples. We define the batch-conditioned probability 
+p θ ​ ( k con = 1 ∣ g i , 𝒛 i ; ℬ ) = exp ⁡ ( sim ⁡ ( 𝒛 i , 𝒛 i ) / τ ) exp ⁡ ( sim ⁡ ( 𝒛 i , 𝒛 i ) / τ ) + 1 B − 1 ​ ∑ j ≠ i exp ⁡ ( sim ⁡ ( 𝒛 i , 𝒛 j ) / τ ) , p_{\theta}({\mathrm{k}}_{\text{con}}=1\mid g_{i},{\boldsymbol{z}}_{i};\mathcal{B})=\frac{\exp(\operatorname{sim}({\boldsymbol{z}}_{i},{\boldsymbol{z}}_{i})/\tau)}{\exp(\operatorname{sim}({\boldsymbol{z}}_{i},{\boldsymbol{z}}_{i})/\tau)+\frac{1}{B-1}\sum_{j\neq i}\exp(\operatorname{sim}({\boldsymbol{z}}_{i},{\boldsymbol{z}}_{j})/\tau)}, (2) 
+where sim ⁡ ( ⋅ , ⋅ ) \operatorname{sim}(\cdot,\cdot) is cosine similarity and τ \tau is a temperature. Unlike augmentation-based contrastive objectives, the positive logit in cMIM is not a learned attraction between two augmented molecular views. With cosine similarity, sim ⁡ ( 𝒛 i , 𝒛 i ) = 1 \operatorname{sim}({\boldsymbol{z}}_{i},{\boldsymbol{z}}_{i})=1 , so the positive score is the fixed reference value exp ⁡ ( 1 / τ ) \exp(1/\tau) . The attraction between a molecule and its latent code is supplied by the MIM terms, namely the graph-to-SMILES reconstruction likelihood and the latent-density terms. The cMIM binary variable instead compares this matched sample against an in-batch Monte Carlo estimate of mismatched latent similarities, thereby repelling unrelated samples and improving global angular separation. Thus, cMIM removes the need for positive-pair molecular augmentations while still using in-batch mismatched samples to estimate the negative expectation. The cMIM loss is then 
+ℒ ^ cMIM = ℒ ^ A-MIM − 1 B ​ ∑ i = 1 B log ⁡ p θ ​ ( k con = 1 ∣ g i , 𝒛 i ; ℬ ) . \hat{\mathcal{L}}_{\text{cMIM}}=\hat{\mathcal{L}}_{\text{A-MIM}}-\frac{1}{B}\sum_{i=1}^{B}\log p_{\theta}({\mathrm{k}}_{\text{con}}=1\mid g_{i},{\boldsymbol{z}}_{i};\mathcal{B}). (3) 
+The reconstruction and latent-density terms preserve local information and cluster structure, while the contrastive term spreads unrelated samples apart in the latent space. This combination is useful for ADME modeling because downstream predictors need both chemically smooth neighborhoods and discriminative separation between molecules with different property profiles. Chemistry-specific auxiliary variables 
+We propose to augment the cMIM loss with domain-specific self-supervised tasks by extending the contrastive auxiliary variable with chemistry-specific variables. This turns the contrastive objective from a purely instance-discrimination signal into a joint objective where latent codes also predict chemically meaningful structure. Let y i , t = task t ⁡ ( g i , s i ) y_{i,t}=\operatorname{task}_{t}(g_{i},s_{i}) be the target for chemistry task t t , computed without assay labels, and let p θ ​ ( k t = y i , t ∣ g i , 𝒛 i ) p_{\theta}({\mathrm{k}}_{\text{t}}=y_{i,t}\mid g_{i},{\boldsymbol{z}}_{i}) be the corresponding prediction head. In our setting these tasks are the chemically informed KERMT ( Adrian et al., 2025 ) pretraining targets, such as atom-context, bond-context, and functional group prediction, when those heads are active. Defining k ¯ = ( k con , k 1 , … , k T ) \bar{{\mathrm{k}}}=({\mathrm{k}}_{\text{con}},{\mathrm{k}}_{\text{1}},\ldots,{\mathrm{k}}_{\text{T}}) , the extended objective is 
+ℒ ^ x-cMIM = ℒ ^ cMIM − 1 B ​ ∑ i , t log ⁡ p θ ​ ( k t = y i , t ∣ g i , 𝒛 i ) . \hat{\mathcal{L}}_{\text{x-cMIM}}=\hat{\mathcal{L}}_{\text{cMIM}}-\frac{1}{B}\sum_{i,t}\log p_{\theta}({\mathrm{k}}_{\text{t}}=y_{i,t}\mid g_{i},{\boldsymbol{z}}_{i}). (4) 
+Equation ( 4 ) sums over batch elements and active chemistry tasks and reduces to Eq. ( 3 ) when T = 0 T=0 ; its expanded log-probability form is given in Appendix A . Written this way, reconstruction, latent regularization, contrastive discrimination, and chemistry-specific supervision are all log-probability factors in a single joint objective. By “unit weighting” we mean unit scalar coefficients on each log-probability factor — not equal gradient magnitudes. Each factor enters as its native sample-level log-probability: the SMILES likelihood summed over tokens, latent-density terms over latent dimensions, and chemistry objectives reduced as in KERMT. Algorithm 1 in Appendix A summarizes the full pretraining loop. 
+3 Experimental Setup 
+3.1 Datasets and Benchmarks 
+We use datasets in two distinct roles. Pretraining corpora provide unlabeled molecules for learning the encoder representations; these corpora vary in scale and in-domain ADME coverage. Downstream benchmarks provide labeled assay endpoints for evaluating property prediction after fine-tuning.
+The pretraining corpora are ZINC15_ChEMBL-11M, the larger ZINC15_ChEMBL-up-208M corpus, and several ADME-adjacent augmentations built from Biogen molecules, MolMIM-generated molecules seeded from Biogen, ExpansionRX, and ChEMBL-MT. The downstream benchmarks are Biogen, ExpansionRX, and ChEMBL-MT, containing 4, 9, and 25 prediction tasks respectively. Detailed information about dataset construction, curation, and split definitions is provided in Appendix C . 
+3.2 Pretraining Model Variants 
+Within the extended cMIM framework of Eq. ( 4 ), we compare three pretraining variants that toggle two components: the cMIM block (graph-to-SMILES reconstruction plus in-batch contrastive discrimination) and the KERMT chemistry-specific pretraining targets (atom-context, bond-context, and functional group prediction). All variants share the KERMT (Kinetic GROVER Multi-Task) ( Adrian et al., 2025 ) encoder, an extension of the GROVER graph transformer ( Rong et al., 2020 ) with local atom/bond message passing, global attention, and four encoder readouts available for downstream use: two atom-level and two bond-level readouts obtained by pooling atom and bond features under atom-context and bond-context attention. The encoder uses hidden size 800, 6 message-passing-plus-attention layers, 4 attention heads per layer, 1 MT block, PReLU activations, and 0.1 dropout. Component-level differences are summarized in Table 5 . KERMT 
+This is the cMIM-block-off ablation and recovers the original KERMT pretraining recipe: the encoder is trained only with atom-context prediction, bond-context prediction, and functional group classification heads applied from both atom and bond representations. cMIM-only 
+This variant removes the KERMT pretraining-target heads and trains the encoder with the base cMIM objective alone—Eq. ( 3 ), equivalently Eq. ( 4 ) with T = 0 T=0 —so its only pretraining signals are graph-to-SMILES reconstruction and in-batch contrastive discrimination. A mean-pooled encoder readout is mapped through a learned projection to a 512-dimensional latent distribution, and a 3-layer, 8-head transformer decoder ( Vaswani et al., 2017 ) with 2048 FFN dimensions and rotary positional encoding ( Su et al., 2024 ) reconstructs the input SMILES from the latent code. Contrastive KERMT 
+Contrastive KERMT activates both cMIM and the KERMT pretraining targets, yielding the full objective in Eq. ( 4 ). The auxiliary targets are treated as additional observed variables in the joint latent-variable model rather than as separately weighted regularizers, so the local atom/bond supervision and the global contrastive-reconstruction signal enter as unit-weighted log-probability factors. This preserves the probabilistic interpretation and avoids loss-weight tuning. The architecture therefore includes all components of KERMT and cMIM-only (Figure 1 ). Pretraining hyperparameters and implementation details for all three variants are reported in Appendix E . 𝒙 i {\boldsymbol{x}}_{i} g i g_{i} graph s i s_{i} SMILES KERMT encoder atom/bond vocab functional groups ℒ vocab \mathcal{L}_{\mathrm{vocab}} latent 𝒛 i {\boldsymbol{z}}_{i} Transformer decoder ℒ rec \mathcal{L}_{\mathrm{rec}} + ℒ con +\mathcal{L}_{\mathrm{con}} Hybrid objective KERMT path cMIM path Figure 1 : Architecture of Contrastive KERMT. KERMT uses the shared graph-transformer encoder with vocabulary-prediction heads; cMIM-only uses the encoder with the SMILES decoder and cMIM loss; Contrastive KERMT combines both paths. See Table 5 for a component-level comparison. 
+3.3 Pretraining Corpora and Configurations 
+Each pretraining configuration is a pairing of one model variant from Section 3.2 with one unlabeled molecular corpus from Section 3.1 . Table 1 lists the configurations evaluated in this work. The first three rows isolate the effect of the pretraining objective at fixed corpus scale by training KERMT, cMIM-only, and Contrastive KERMT on the same 11M-molecule base corpus. The remaining rows keep the full Contrastive KERMT objective fixed and vary the pretraining corpus. 
+The corpus ablations span a size axis (11M → \to 208M molecules) and three in-domain augmentation strategies layered on top of the base corpus: Biogen molecules alone; Biogen plus 30k synthetic molecules generated from Biogen seeds; and a pooled ADME-adjacent corpus combining Biogen, ExpansionRX, and ChEMBL-MT. We use MolMIM ( Reidenbach et al., 2022 ) to produce the synthetic extensions, and verify in Appendix F that they remain close to their Biogen seeds in chemical space. Implementation details, including training budgets, are reported in Appendix E .
+Some in-domain pretraining configurations include molecules that also appear in downstream validation or test splits, always without assay labels. These settings therefore evaluate label-free corpus adaptation rather than a strict molecule-holdout pretraining protocol. Supervised fine-tuning and model selection still use the downstream train/validation/test labels only according to the stated splits. Table 1: Pretraining configurations. See full corpus definitions in Appendix C . 
+Model Variant Pretraining corpus Samples 
+KERMT ZINC15_ChEMBL-11M 11M 
+cMIM-only ZINC15_ChEMBL-11M 11M 
+Contrastive KERMT ZINC15_ChEMBL-11M 11M 
+Contrastive KERMT ZINC15_ChEMBL-up-208M 208M 
+Contrastive KERMT ZINC15_ChEMBL-11M + Biogen 11.004M 
+Contrastive KERMT ZINC15_ChEMBL-up-208M + Biogen 208.004M 
+Contrastive KERMT ZINC15_ChEMBL-11M + Biogen + 30k generated 11.034M 
+Contrastive KERMT ZINC15_ChEMBL-11M + Biogen + ExpansionRX + ChEMBL-MT 11.125M 
+3.4 Downstream Fine-tuning Protocol 
+For downstream evaluation, each pretraining configuration produces an encoder initialization that is fine-tuned end-to-end on each labeled ADME benchmark. The downstream tasks are the assay endpoints within a benchmark: 4 tasks for Biogen, 9 for ExpansionRX, and 25 for ChEMBL-MT. We compare a task-specific readout against a default shared-head readout to distinguish downstream prediction architecture from pretraining variant or corpus; all fine-tuning implementation details are provided in Appendix E . A complementary representation-quality assessment via linear probing on frozen embeddings is provided in Appendix H .
+All pretraining-only modules, including the SMILES decoder, posterior parameter head, and cMIM contrastive branch, are discarded before downstream fine-tuning. Every pretrained variant is fine-tuned through the same KERMT encoder/readout interface, so downstream differences reflect the learned encoder initialization rather than additional cMIM inference-time capacity. 
+4 Results 
+For the results shown below, we use different metrics for different experimental questions. Section 4.1 evaluates representation geometry, so we use nearest-neighbor preservation metrics: Trustworthiness@ 10 10 , Precision@ 10 10 , Violation Rate, and conditional Q 0.9 Q_{0.9} distance. Section 4.2 compares predictive performance across model families using Pearson’s R R , which is scale-invariant and standard for comparing endpoint-wise ranking and correlation across heterogeneous ADME assays. Section 4.3 analyzes within-family pretraining and corpus ablations using MAE, because MAE measures absolute assay-prediction error and is directly interpretable within each benchmark. Full fine-tuning runs provide the main downstream evidence, while latent-neighborhood preservation and frozen linear probing are diagnostic representation-level analyses used to interpret how cMIM changes the encoder. Metric definitions and endpoint-level results are provided in the appendices. 
+4.1 Effect of cMIM on Latent Neighborhoods 
+To test whether cMIM improves latent geometry, we compare the cMIM-only encoder with the matched KERMT-style baseline on Biogen and ExpansionRX. For each molecule, we retrieve k = 10 k=10 latent nearest neighbors and evaluate whether those neighbors remain close along three chemically meaningful axes: canonical-SMILES edit distance, Morgan-fingerprint distance ( Rogers and Hahn, 2010 ) ( 1 − 1- Tanimoto similarity ( Bajusz et al., 2015 ) ), and measured ADME-property distance. We report Trustworthiness@ 10 10 ( Venna and Kaski, 2001 ) and Precision@ 10 10 (higher is better), plus Violation Rate and conditional Q 0.9 Q_{0.9} distance (lower is better); Appendix B gives the metric definitions. Table 2: cMIM-normalized relative advantage ( Δ % \Delta\% ) over the matched KERMT baseline on latent-neighborhood preservation for Biogen ( B ) and ExpansionRX ( E ). Columns are the comparison spaces used to judge latent-neighbor quality. For higher-is-better metrics, Δ % = 100 ⋅ ( m cMIM − m KERMT ) / | m cMIM | \Delta\%=100\cdot(m_{\mathrm{cMIM}}-m_{\mathrm{KERMT}})/|m_{\mathrm{cMIM}}| . For lower-is-better metrics we switch the subtraction order. Positive values always indicate that cMIM improves over the matched KERMT baseline. 
+Metric SMILES Morgan FP Property 
+B E B E B E 
+↑ \uparrow Trustworthiness@ 10 10 10.7% 9.2% 3.0% 3.3% 1.1% 2.0% 
+↑ \uparrow Precision@ 10 10 40.3% 30.1% 42.3% 28.3% 0.0% 10.0% 
+↓ \downarrow Violation Rate 13.1% 24.4% 27.6% 22.7% 0.2% 2.0% 
+↓ \downarrow Cond. Q 0.9 Q_{0.9} 6.5% 10.8% 2.0% 17.6% 2.4% 0.8% 
+Table 2 shows that cMIM improves nearly every metric, comparison axis, and benchmark. In cMIM-normalized relative terms, the largest gains are in neighborhood overlap: Precision@ 10 10 rises by 40.3 % 40.3\% / 42.3 % 42.3\% on Biogen for SMILES/Morgan FP and by 30.1 % 30.1\% / 28.3 % 28.3\% on ExpansionRX, with a further 10.0 % 10.0\% gain in ExpansionRX property space. Failure-oriented metrics move in the same direction: Violation Rate drops most on Biogen Morgan FP ( 27.6 % 27.6\% ) and ExpansionRX SMILES ( 24.4 % 24.4\% ), and conditional Q 0.9 Q_{0.9} distance decreases for all axes on both benchmarks. Thus, the contrastive objective primarily sharpens chemically local neighborhoods while preserving property-relevant structure. 
+4.2 Performance on ADME Benchmarks Table 3: Number of ADME tasks on which each model is the best or statistically indistinguishable from the best under Tukey HSD, using Pearson’s R metric across Biogen, ExpansionRX, and ChEMBL-MT datasets. Bold marks the per-dataset maximum in the “Best” column. Fixed descriptor baselines are excluded here because they underperform the neural baselines in this multi-task setting. 
+Biogen ExpansionRX ChEMBL-MT 
+Model Best Indist. Best Indist. Best Indist. 
+Contrastive KERMT 3 1 5 4 14 10 
+KERMT 0 4 2 5 1 22 
+KPGT 0 3 0 5 5 14 
+MolCLR 0 1 0 1 1 7 
+Chemprop 1 3 2 3 1 8 
+We compare the performance of Contrastive KERMT against both fixed descriptors and graph neural network models, including both pretrained and non-pretrained variants. We evaluate on three ADME-focused multi-task datasets: Biogen, ExpansionRX, and ChEMBL-MT. All neural baselines are evaluated under the same downstream split, preprocessing, target transformations, missing-label handling, early-stopping criterion, and benchmark-specific evaluation metric. Pretraining data access differs across model families. Within-family KERMT comparisons use matched pretraining-corpus access when isolating the effect of adding cMIM. The pretraining molecular corpus of KERMT and KPGT (Knowledge-guided Pretraining Graph Transformer) models overlap with ChEMBL-MT. By contrast, ExpansionRX is new and was not included in the pretraining corpus of external baselines. Chemprop, Morgan+MLP, and RDKit+MLP use no unsupervised pretraining. We therefore interpret cross-baseline results as comparisons of complete modeling recipes under the same downstream evaluation setup, while within-family KERMT ablations isolate objective and corpus effects under controlled pretraining access. Although MoleculeNet ( Wu et al., 2018 ) and Therapeutic Data Commons ( Huang et al., 2022 ) datasets have been used extensively in prior work, we do not benchmark on them due to data curation errors, invalid structures, and limited relevance to real-world multi-objective drug discovery process tasks ( Walters, 2023 ) . See Appendix C for detailed dataset descriptions. 
+In Table 3 , Contrastive KERMT has the best performance on 3 of 4 endpoints in the Biogen dataset, 5 of 9 endpoints in the ExpansionRX dataset, and 14 out of 25 endpoints in the ChEMBL-MT dataset. When Contrastive KERMT does not have the best performance, it is usually statistically indistinguishable from the best under Tukey HSD. For example, in the ChEMBL-MT dataset, our Contrastive KERMT model almost always shows the best or statistically indistinguishable from the best performance across endpoints (see Figure 10 ). KPGT ( Li et al., 2023 ) , pretrained on RDKit fingerprint and molecular descriptors, shows the next best performance. The KERMT model also shows strong performance, being statistically indistinguishable from the best-performing model on 22 ADME endpoints. Chemprop, a widely used GNN-based molecular property prediction model based on the directed message passing neural network architecture ( Yang et al., 2019 ; Heid et al., 2024 ; Graff et al., 2026 ) , is not a pretrained model and shows the best performance on permeability assays in the ExpansionRX dataset (see Figure 9 ). In single-source datasets like Biogen (Figure 2 ) and ExpansionRX, Contrastive KERMT achieves the best or statistically indistinguishable performance on most endpoints. Fixed descriptor models underperform the neural baselines in this multi-task setting. Figure 2 : Tukey HSD plot of Pearson’s R comparing Contrastive KERMT model performance on Biogen dataset with all baselines. ANOVA p-values &lt; 10 − 4 &lt;10^{-4} for all assays. Blue: best method, Gray: statistically indistinguishable from the best method, Red: statistically worse than the best method. 
+4.3 Ablation: Which design choices explain the gains? 
+To complement the cross-baseline comparison of Section 4.2 , we report a within-family ablation across the pretraining objective (vocab, cMIM, vocab+cMIM), the corpus size (11M → \to 208M molecules), and three flavors of in-domain augmentation (Biogen seeds, MolMIM-generated extensions, and pooled ADME-adjacent corpora). Each pretrained backbone is fine-tuned on Biogen, ExpansionRX, and ChEMBL-MT following the protocol of Section 3.4 . cMIM complements KERMT but does not replace it. 
+Adding the cMIM objective on top of the original KERMT vocabulary-prediction signals yields significant-endpoint conditional improvements (mean per-endpoint Δ % \Delta\% over endpoints with a significant two-sample t t -test vs. kermt_base ; Appendix G.1 ) on every benchmark (Biogen + 7.6 % +7.6\% , ExpansionRX + 8.7 % +8.7\% , ChEMBL-MT + 8.7 % +8.7\% ). cMIM-only, however, is statistically indistinguishable from the baseline on Biogen and ChEMBL-MT, and significantly worse than baseline on ExpansionRX. The vocabulary-prediction signal therefore remains essential, and the observed gains come from combining the two objectives rather than from the contrastive objective in isolation.
+We do not evaluate a contrastive-only variant because the cMIM contrastive behavior is defined as part of the complete MIM objective rather than as a standalone loss ( Livne, 2025 ) . Corpus expansion improves performance, with pooled ADME-adjacent corpora generalizing most consistently. 
+Figure 3 visualizes how mean MAE varies across the two pretraining-corpus expansion axes (size and in-domain coverage) for each benchmark.
+Scaling the base corpus from 11M to 208M improves ExpansionRX and ChEMBL-MT under mean MAE, but not Biogen; Biogen benefits more from in-domain Biogen augmentation than from broad corpus scaling alone. Consistent with this, adding in-domain Biogen molecules to the 11M base matches the best Biogen mean MAE (Table 6 ) and substantially improves ExpansionRX transfer; further mixing in 30k MolMIM-generated extensions gives the strongest configuration on ExpansionRX ( + 9.9 % +9.9\% ), suggesting that exposure to Biogen-seeded generative neighborhoods transfers to a held-out ADME dataset. Pooling all three ADME-adjacent corpora (Biogen + ExpansionRX + ChEMBL-MT) is the single best model on ChEMBL-MT ( + 9.5 % +9.5\% , p &lt; 10 − 4 p&lt;10^{-4} ) and has the highest worst-case improvement across the three benchmarks (every benchmark sees at least + 6.9 % +6.9\% ), indicating that broader in-domain diversity at pretraining provides the most uniform transfer signal across ADME endpoints.
+A complementary frozen-representation diagnostic in Appendix H shows the same pattern: Contrastive KERMT improves average linear-probe performance over KERMT on both Biogen-source and ExpansionRX-source embeddings, whereas cMIM-only is weak. This supports the interpretation that the combined objective changes the pretrained representation itself, not only the fine-tuned prediction head. Task-specific fine-tuning layers consistently improve performance. 
+Across all three benchmarks, matched default-vs-task-specific comparisons for the kermt_base baseline show that task-specific layers reduce mean MAE: Biogen ( 0.339 → 0.332 0.339\to 0.332 ), ExpansionRX ( 0.380 → 0.375 0.380\to 0.375 ), and ChEMBL-MT ( 0.466 → 0.460 0.466\to 0.460 ). The same pattern holds for Contrastive KERMT on Biogen, where both protocols were run, with reductions of 0.6 0.6 – 1.9 % 1.9\% across all configurations (Table 6 ). Figure 3 : Effect of pretraining-corpus scale and in-domain ADME coverage on downstream mean MAE. The horizontal axis indicates base corpus size; the vertical axis indicates added ADME-adjacent molecules on a log-count scale. Marker shape denotes pretraining objective; color and printed value denote mean MAE. Only evaluated configurations are shown. 
+5 Related Work Molecular GNNs 
+Graph neural networks naturally represent molecules by mapping atoms and bonds to graph structure. Message passing neural networks unified early molecular graph models ( Gilmer et al., 2017 ) , directed message passing remains widely used through Chemprop ( Yang et al., 2019 ; Heid et al., 2024 ; Graff et al., 2026 ) , and attention-based GNNs such as Attentive FP capture task-relevant nonlocal interactions ( Xiong et al., 2020 ) . More recent graph transformers and hybrid message-passing/attention models, including MolGPS, show that molecular GNNs can scale to larger models and datasets ( Masters et al., 2022 ; Sypetkowski et al., 2024 ) . We build on this 2D graph-transformer lineage and focus on strengthening the pretraining signal for ADME prediction. Self-supervised molecular pretraining 
+Self-supervised learning pretrains on large unlabeled chemical libraries before fine-tuning, and has been shown to improve performance, particularly in low-data regimes.
+SMILES Transformer, ChemBERTa, and MoLFormer adapt language-modeling objectives to SMILES strings ( Honda et al., 2019 ; Chithrananda et al., 2020 ; Ross et al., 2022 ) , whereas graph and graph-transformer methods pretrain on topology, functional groups, or auxiliary computed chemical properties ( Wan et al., 2025 ) . KPGT injects descriptors and fingerprints ( Li et al., 2023 ) into pretraining. Uni-Mol and SCAGE add 3D conformer information ( Zhou et al., 2023 ; Qiao et al., 2025 ) . Most relevant to our setting, GROVER uses contextual prediction at atom- and bond-level and functional-group identification at molecule level ( Rong et al., 2020 ) ; KERMT extends GROVER to multi-task fine-tuning ( Adrian et al., 2025 ) . Contrastive KERMT retains KERMT’s atom, bond, and functional-group objectives while adding SMILES reconstruction and the cMIM contrastive objective, allowing us to test whether global latent-space structure complements local chemical prediction tasks. Contrastive molecular representation learning 
+Contrastive learning is a commonly used method in graph and molecular representation learning: InfoGraph maximizes mutual information between graph- and substructure-level representations ( Sun et al., 2020 ) , GraphCL defines positives through graph augmentations ( You et al., 2020 ) , and MolCLR adapts this recipe to molecular transfer benchmarks ( Wang et al., 2022 ) . These methods rely on augmentation-defined positive pairs. By contrast, MIM learns latent variables by maximizing mutual information while encouraging clustered structure ( Livne et al., 2019 ; Livne et al., 2020 ) , and cMIM adds in-batch contrastive discrimination without requiring graph perturbations ( Livne, 2025 ) . We extend cMIM with chemistry-specific auxiliary variables and KERMT-style vocabulary prediction to preserve local chemical structure while shaping a globally discriminative latent space. Multi-task ADME modeling 
+ADME optimization is multi-objective, and multi-task neural networks have long been used in QSAR and ADME modeling to reflect this ( Dahl et al., 2014 ) . Industry studies show that shared graph representations can help data-sparse endpoints borrow signal from data-rich and/or correlated assays ( Montanari et al., 2020 ; Walter et al., 2024 ) . Pretrained chemical models have also been adapted to multi-task ADME prediction ( Adrian et al., 2025 ) . As multi-task learning can also suffer from task competition or negative transfer when endpoints differ in relation, noise, scale, or protocol ( Standley et al., 2020 ) , we use task-specific readout heads on top of shared molecular representations to mitigate this issue. 
+6 Discussion 
+Contrastive KERMT combines graph-to-SMILES cMIM with KERMT’s atom/bond vocabulary and functional group prediction tasks as unit-weighted log-probability factors in a single joint objective. The within-family ablations show that these signals are complementary: cMIM-only is weak downstream, while Contrastive KERMT improves over KERMT on all three benchmarks. Latent-neighborhood analysis supports the mechanism, showing improved preservation of SMILES, Morgan fingerprint, and property-neighborhood structure. Adding in-domain ADME molecule to pretraining further improves transfer. Unlike knowledge-guided approaches such as KPGT ( Li et al., 2023 ) , which explicitly predict fingerprints and descriptors, cMIM implicitly incorporates fingerprint-awareness without explicitly using it in pretraining. Limitations. 
+Our evaluation is restricted to ADME endpoints in three multi-task datasets and one KERMT graph-transformer backbone architecture; transfer to other molecular properties or GNN architectures remains untested. Several corpus-adaptation experiments also include unlabeled downstream validation/test molecules. This reflects realistic label-free chemical space adaptation, but not a strict inductive benchmark, so we interpret these results as label-free/transductive pretraining gains. Industry deployment would also require retraining as target chemical space evolves, adding compute burden for large-scale pretraining ( Rich et al., 2024 ) . 
+Overall, the evidence supports Contrastive KERMT as an additive pretraining strategy for ADME representation learning: KERMT supplies local chemistry-specific self-supervision, cMIM reshapes global latent neighborhoods through reconstruction and contrastive separation, and the combination transfers better than either component alone under matched pretraining and fine-tuning protocols. 
+References 
+Adrian et al. (2025) M. Adrian, Y. Chung, K. Boyd, S. Paliwal, S. P. Veccham, and A. C. Cheng Multitask finetuning and acceleration of chemical pretrained models for small molecule drug property prediction . arXiv preprint arXiv:2510.12719 . Cited by: Appendix C , Appendix E , Appendix E , §1 , §2 , §3.2 , §5 , §5 . 
+Adrian et al. (2024) M. Adrian, Y. Chung, and A. C. Cheng Denoising drug discovery data for improved absorption, distribution, metabolism, excretion, and toxicity property prediction . Journal of Chemical Information and Modeling 64 ( 16 ), pp. 6324–6337 . Note: PMID: 39108185 External Links: Document , Link , https://doi.org/10.1021/acs.jcim.4c00639 Cited by: Appendix E . 
+Ash et al. (2025) J. R. Ash, C. Wognum, R. Rodríguez-Pérez, M. Aldeghi, A. C. Cheng, D. Clevert, O. Engkvist, C. Fang, D. J. Price, J. M. Hughes-Oliver, and W. P. Walters Practically significant method comparison protocols for machine learning in small molecule drug discovery . Journal of Chemical Information and Modeling 65 ( 18 ), pp. 9398–9411 . Note: PMID: 40932128 External Links: Document , Link , https://doi.org/10.1021/acs.jcim.5c01609 Cited by: Appendix E . 
+Bajusz et al. (2015) D. Bajusz, A. Rácz, and K. Héberger Why is Tanimoto index an appropriate choice for fingerprint-based similarity calculations? . Journal of Cheminformatics 7 ( 20 ). External Links: Document , Link Cited by: Appendix B , §4.1 . 
+Balani et al. (2005) S. K. Balani, G. T. Miwa, L. Gan, J. Wu, and F. W. Lee Strategy of utilizing in vitro and in vivo adme tools for lead optimization and drug candidate selection . Current Topics in Medicinal Chemistry 5 ( 11 ), pp. 1033–1038 . External Links: ISSN 1568-0266/1873-4294 , Document , Link Cited by: §1 . 
+Beckers et al. (2023) M. Beckers, N. Sturm, F. Sirockin, N. Fechner, and N. Stiefl Prediction of small-molecule developability using large-scale in silico admet models . Journal of Medicinal Chemistry 66 ( 20 ), pp. 14047–14060 . Note: PMID: 37815201 External Links: Document Cited by: §1 . 
+Bemis and Murcko (1996) G. W. Bemis and M. A. Murcko The properties of known drugs. 1. molecular frameworks . Journal of Medicinal Chemistry 39 ( 15 ), pp. 2887–2893 . External Links: Document , Link Cited by: Appendix C . 
+Butina (1999) D. Butina Unsupervised data base clustering based on Daylight’s fingerprint and Tanimoto similarity: a fast and automated way to cluster small and large data sets . Journal of Chemical Information and Computer Sciences 39 ( 4 ), pp. 747–750 . External Links: Document , Link Cited by: Appendix C . 
+Cáceres et al. (2020) E. L. Cáceres, M. Tudor, and A. C. Cheng Deep learning approaches in predicting admet properties . Future Medicinal Chemistry 12 ( 22 ), pp. 1995–1999 . Note: PMID: 33124448 External Links: Document Cited by: §1 . 
+Chithrananda et al. (2020) S. Chithrananda, G. Grand, and B. Ramsundar ChemBERTa: large-scale self-supervised pretraining for molecular property prediction . arXiv preprint arXiv:2010.09885 . External Links: Link Cited by: §5 . 
+Dahl et al. (2014) G. E. Dahl, N. Jaitly, and R. Salakhutdinov Multi-task neural networks for qsar predictions . arXiv preprint arXiv:1406.1231 . External Links: Document , Link Cited by: §5 . 
+Fang et al. (2023) C. Fang, Y. Wang, R. Grater, S. Kapadnis, C. Black, P. Trapa, and S. Sciabola Prospective validation of machine learning algorithms for absorption, distribution, metabolism, and excretion prediction: an industrial perspective . Journal of Chemical Information and Modeling 63 ( 11 ), pp. 3263–3274 . Cited by: Appendix C . 
+Gilmer et al. (2017) J. Gilmer, S. S. Schoenholz, P. F. Riley, O. Vinyals, and G. E. Dahl Neural message passing for quantum chemistry . In Proceedings of the 34th International Conference on Machine Learning - Volume 70 , ICML’17 , pp. 1263–1272 . Cited by: §5 . 
+Graff et al. (2026) D. E. Graff, N. K. Morgan, J. W. Burns, A. C. Doner, B. Li, S. Li, J. Manu, A. Menon, H. Pang, H. Wu, A. S. Zalte, J. W. Zheng, C. W. Coley, W. H. Green, and K. P. Greenman Chemprop v2: an efficient, modular machine learning package for chemical property prediction . Journal of Chemical Information and Modeling 66 ( 1 ), pp. 28–33 . Note: PMID: 41453060 External Links: Document , Link , https://doi.org/10.1021/acs.jcim.5c02332 Cited by: Appendix E , §4.2 , §5 . 
+Heid et al. (2024) E. Heid, K. P. Greenman, Y. Chung, S. Li, D. E. Graff, F. H. Vermeire, H. Wu, W. H. Green, and C. J. McGill Chemprop: A machine learning package for chemical property prediction . Journal of Chemical Information and Modeling 64 ( 1 ), pp. 9–17 . External Links: Document , ISSN 1549-9596 , Link Cited by: §4.2 , §5 . 
+Honda et al. (2019) S. Honda, S. Shi, and H. R. Ueda SMILES transformer: pre-trained molecular fingerprint for low data drug discovery . arXiv preprint arXiv:1911.04738 . External Links: Link Cited by: §5 . 
+Huang et al. (2022) K. Huang, T. Fu, W. Gao, Y. Zhao, Y. Roohani, J. Leskovec, C. W. Coley, C. Xiao, J. Sun, and M. Zitnik Artificial intelligence foundation for therapeutic science . Nature chemical biology 18 ( 10 ), pp. 1033–1036 . Cited by: §4.2 . 
+Kelley (2018) B. P. Kelley DescriptaStorus: descriptor computation and storage for machine learning . Note: https://github.com/bp-kelley/descriptastorus Accessed: 2026-04-20 Cited by: Appendix E . 
+Landrum et al. (2025) Rdkit/rdkit: 2025_09_4 (q3 2025) release External Links: Document , Link Cited by: Appendix E . 
+Li et al. (2023) H. Li, R. Zhang, Y. Min, D. Ma, D. Zhao, and J. Zeng A knowledge-guided pre-training framework for improving molecular representation learning . Nature Communications . External Links: Document Cited by: §4.2 , §5 , §6 . 
+Li (2023) H. Li KPGT: knowledge-guided pre-training of graph transformer for molecular property prediction (code repository) . Note: https://github.com/lihan97/KPGT GitHub repository, accessed: 2025-05-01 Cited by: Appendix E . 
+Livne et al. (2019) M. Livne, K. Swersky, and D. J. Fleet High mutual information in representation learning with symmetric variational inference . arXiv preprint arXiv:1910.04153 . Cited by: §2 , §5 . 
+Livne et al. (2020) M. Livne, K. Swersky, and D. J. Fleet Sentencemim: a latent variable language model . arXiv preprint arXiv:2003.02645 . Cited by: §2 , §5 . 
+Livne (2025) M. Livne Contrastive mutual information learning: toward robust representations without positive-pair augmentations . arXiv preprint arXiv:2509.21511 . Cited by: §2 , §2 , §4.3 , §5 . 
+Lombardo et al. (2017) F. Lombardo, P. V. Desai, R. Arimoto, K. E. Desino, H. Fischer, C. E. Keefer, C. Petersson, S. Winiwarter, and F. Broccatelli In silico absorption, distribution, metabolism, excretion, and pharmacokinetics (adme-pk): utility and best practices. an industry perspective from the international consortium for innovation through quality in pharmaceutical development . Journal of Medicinal Chemistry 60 ( 22 ), pp. 9097–9113 . Note: PMID: 28609624 External Links: Document , Link , https://doi.org/10.1021/acs.jmedchem.7b00487 Cited by: §1 . 
+Masters et al. (2022) D. Masters, J. Dean, K. Klaser, Z. Li, S. Maddrell-Mander, A. Sanders, H. Helal, D. Beker, L. Rampášek, and D. Beaini Gps++: an optimised hybrid mpnn/transformer for molecular property prediction . arXiv preprint arXiv:2212.02229 . Cited by: §5 . 
+Mendez et al. (2019) D. Mendez, A. Gaulton, A. P. Bento, J. Chambers, M. De Veij, E. Félix, M. P. Magariños, J. F. Mosquera, P. Mutowo, M. Nowotka, et al. ChEMBL: towards direct deposition of bioassay data . Nucleic acids research 47 ( D1 ), pp. D930–D940 . Cited by: 1st item , Appendix C . 
+Montanari et al. (2020) F. Montanari, L. Kuhnke, A. Ter Laak, and D. Clevert Modeling physico-chemical admet endpoints with multitask graph convolutional networks . Molecules 25 ( 1 ). External Links: Link , ISSN 1420-3049 , Document Cited by: §5 . 
+Pellegatti (2012) M. Pellegatti Preclinical in vivo adme studies in drug development: a critical review . Expert Opinion on Drug Metabolism &amp; Toxicology 8 ( 2 ), pp. 161–172 . Note: PMID: 22248306 External Links: Document , Link , https://doi.org/10.1517/17425255.2012.652084 Cited by: §1 . 
+Qiao et al. (2025) J. Qiao, J. Jin, D. Wang, S. Teng, J. Zhang, X. Yang, Y. Liu, Y. Wang, L. Cui, Q. Zou, R. Su, and L. Wei A self-conformation-aware pre-training framework for molecular property prediction with substructure interpretability . Nature Communications 16 , pp. 4382 . External Links: Document , Link Cited by: §5 . 
+Reidenbach et al. (2022) D. Reidenbach, M. Livne, R. K. Ilango, M. Gill, and J. Israeli Improving small molecule generation using mutual information machine . arXiv preprint arXiv:2208.09016 . Cited by: Appendix C , Figure 12 , Figure 12 , Appendix F , §3.3 . 
+Rich et al. (2024) A. S. Rich, Y. H. Chan, B. Birnbaum, K. Haider, J. Haimson, M. Hale, Y. Han, W. Hickman, K. P. Hoeflich, D. Ortwine, A. Özen, and D. B. Belanger Machine learning adme models in practice: four guidelines from a successful lead optimization case study . ACS Medicinal Chemistry Letters 15 ( 8 ), pp. 1169–1173 . External Links: Document , Link , https://doi.org/10.1021/acsmedchemlett.4c00290 Cited by: §6 . 
+Rogers and Hahn (2010) D. Rogers and M. Hahn Extended-connectivity fingerprints . Journal of Chemical Information and Modeling 50 ( 5 ), pp. 742–754 . Note: PMID: 20426451 External Links: Document , Link , https://doi.org/10.1021/ci100050t Cited by: Appendix B , §4.1 . 
+Rong et al. (2020) Y. Rong, Y. Bian, T. Xu, W. Xie, Y. Wei, W. Huang, and J. Huang Self-supervised graph transformer on large-scale molecular data . Advances in neural information processing systems 33 , pp. 12559–12571 . Cited by: 1st item , Appendix E , §3.2 , §5 . 
+Ross et al. (2022) J. Ross, B. Belgodere, V. Chenthamarakshan, I. Padhi, Y. Mroueh, and P. Das Large-scale chemical language representations capture molecular structure and properties . Nature Machine Intelligence 4 , pp. 1256–1264 . External Links: Document , Link Cited by: §5 . 
+Seabold and Perktold (2010) S. Seabold and J. Perktold Statsmodels: econometric and statistical modeling with python . In 9th Python in Science Conference , Cited by: Appendix E . 
+Sheridan (2013) R. P. Sheridan Time-split cross-validation as a method for estimating the goodness of prospective prediction. . Journal of Chemical Information and Modeling 53 ( 4 ), pp. 783–790 . Note: PMID: 23521722 External Links: Document , Link , https://doi.org/10.1021/ci400084k Cited by: Appendix C . 
+Standley et al. (2020) T. Standley, A. R. Zamir, D. Chen, L. Guibas, J. Malik, and S. Savarese Which tasks should be learned together in multi-task learning? . In Proceedings of the 37th International Conference on Machine Learning , Proceedings of Machine Learning Research , Vol. 119 , pp. 9120–9132 . External Links: Link Cited by: §5 . 
+Sterling and Irwin (2015) T. Sterling and J. J. Irwin ZINC 15 – ligand discovery for everyone . Journal of Chemical Information and Modeling 55 ( 11 ), pp. 2324–2337 . External Links: Document , Link Cited by: 1st item , 2nd item . 
+Su et al. (2024) J. Su, M. Ahmed, Y. Lu, S. Pan, B. Wen, and Y. Liu RoFormer: enhanced transformer with rotary position embedding . Neurocomputing 568 , pp. 127063 . External Links: Document , Link Cited by: §3.2 . 
+Sun et al. (2020) F. Sun, J. Hoffmann, V. Verma, and J. Tang InfoGraph: unsupervised and semi-supervised graph-level representation learning via mutual information maximization . In International Conference on Learning Representations , External Links: Link Cited by: §5 . 
+Sypetkowski et al. (2024) M. Sypetkowski, F. Wenkel, F. Poursafaei, N. Dickson, K. Suri, P. Fradkin, and D. Beaini On the scalability of gnns for molecular graphs . Advances in Neural Information Processing Systems 37 , pp. 19870–19906 . Cited by: §5 . 
+Vaswani et al. (2017) A. Vaswani, N. Shazeer, N. Parmar, J. Uszkoreit, L. Jones, A. N. Gomez, L. Kaiser, and I. Polosukhin Attention is all you need . In Advances in Neural Information Processing Systems , Vol. 30 . Cited by: §3.2 . 
+Venna and Kaski (2001) J. Venna and S. Kaski Neighborhood preservation in nonlinear projection methods: an experimental study . In Proceedings of the International Conference on Artificial Neural Networks (ICANN 2001) , pp. 485–491 . External Links: Document Cited by: Appendix B , §4.1 . 
+Walter et al. (2024) M. Walter, J. M. Borghardt, L. Humbeck, and M. Skalic Multi-task adme/pk prediction at industrial scale: leveraging large and diverse experimental datasets . Molecular Informatics 43 ( 10 ), pp. e202400079 . External Links: Document , Link , https://onlinelibrary.wiley.com/doi/pdf/10.1002/minf.202400079 Cited by: §5 . 
+Walters (2023) P. Walters We need better benchmarks for machine learning in drug discovery . Note: https://practicalcheminformatics.blogspot.com/2023/08/we-need-better-benchmarks-for-machine.html Accessed: 2026-04-30 Cited by: Appendix C , §4.2 . 
+Wan et al. (2025) Y. Wan, J. Wu, T. Hou, C. Hsieh, and X. Jia Multi-channel learning for integrating structural hierarchies into context-dependent molecular representation . Nature Communications 16 ( 1 ), pp. 413 . External Links: Document , Link Cited by: §5 . 
+Wang et al. (2022) Y. Wang, J. Wang, Z. Cao, and A. Barati Farimani Molecular contrastive learning of representations via graph neural networks . Nature Machine Intelligence 4 ( 3 ), pp. 279–287 . External Links: Document , ISBN 2522-5839 , Link Cited by: §5 . 
+Wang (2022) Y. Wang MolCLR: molecular contrastive learning of representations via graph neural networks (code repository) . Note: https://github.com/yuyangw/MolCLR GitHub repository, accessed: 2026-04-30 Cited by: Appendix E . 
+Weininger (1988) D. Weininger SMILES, a chemical language and information system. 1. introduction to methodology and encoding rules . Journal of Chemical Information and Computer Sciences 28 ( 1 ), pp. 31–36 . External Links: Document , Link Cited by: Appendix B , §2 . 
+Wognum et al. (2024) C. Wognum, J. R. Ash, M. Aldeghi, R. Rodríguez-Pérez, C. Fang, A. C. Cheng, D. J. Price, D.-A. Clevert, O. Engkvist, and W. P. Walters A call for an industry-led initiative to critically assess machine learning for real-world drug discovery . Nature Machine Intelligence 6 , pp. 1120–1121 . External Links: Document Cited by: Appendix C . 
+Wu et al. (2018) Z. Wu, B. Ramsundar, E. N. Feinberg, J. Gomes, C. Geniesse, A. S. Pappu, K. Leswing, and V. Pande MoleculeNet: a benchmark for molecular machine learning . Chemical Science 9 ( 2 ), pp. 513–530 . External Links: Document , Link Cited by: §4.2 . 
+Xiong et al. (2020) Z. Xiong, D. Wang, X. Liu, F. Zhong, X. Wan, X. Li, Z. Li, X. Luo, K. Chen, H. Jiang, and M. Zheng Pushing the boundaries of molecular representation for drug discovery with the graph attention mechanism . Journal of Medicinal Chemistry 63 ( 16 ), pp. 8749–8760 . Note: PMID: 31408336 External Links: Document , Link , https://doi.org/10.1021/acs.jmedchem.9b00959 Cited by: §5 . 
+Xu et al. (2017) Y. Xu, J. Ma, A. Liaw, R. P. Sheridan, and V. Svetnik Demystifying multitask deep neural networks for quantitative structure–activity relationships . Journal of Chemical Information and Modeling 57 ( 10 ), pp. 2490–2504 . Note: PMID: 28872869 External Links: Document , Link , https://doi.org/10.1021/acs.jcim.7b00087 Cited by: §1 . 
+Yang et al. (2019) K. Yang, K. Swanson, W. Jin, C. Coley, P. Eiden, H. Gao, A. Guzman-Perez, T. Hopper, B. Kelley, M. Mathea, A. Palmer, V. Settels, T. Jaakkola, K. Jensen, and R. Barzilay Analyzing learned molecular representations for property prediction . Journal of Chemical Information and Modeling 59 ( 8 ), pp. 3370–3388 . Note: PMID: 31361484 External Links: Document , Link , https://doi.org/10.1021/acs.jcim.9b00237 Cited by: §4.2 , §5 . 
+You et al. (2020) Y. You, T. Chen, Y. Sui, T. Chen, Z. Wang, and Y. Shen Graph contrastive learning with augmentations . In Advances in Neural Information Processing Systems , Vol. 33 , pp. 5812–5823 . External Links: Link Cited by: §5 . 
+Zhou et al. (2023) G. Zhou, Z. Gao, Q. Ding, H. Zheng, H. Xu, Z. Wei, L. Zhang, and G. Ke Uni-Mol: a universal 3d molecular representation learning framework . In International Conference on Learning Representations , External Links: Link Cited by: §5 . 
+Appendix A cMIM Overview 
+Figure 4 summarizes the latent-variable view used in Section 2 . The left panel shows the base MIM construction, where an encoder maps an observed molecule to a latent code and a decoder reconstructs an observed molecular view from that code. The right panel shows the cMIM extension used in this work: the same latent code is also connected to auxiliary variables k ¯ \bar{{\mathrm{k}}} , allowing contrastive discrimination and chemistry-specific self-supervised targets to enter the objective as probabilistic factors rather than separately weighted regularizers. 𝒛 {\boldsymbol{z}} 𝒙 {\boldsymbol{x}} 𝒛 {\boldsymbol{z}} 𝒙 {\boldsymbol{x}} 𝒛 {\boldsymbol{z}} 𝒙 {\boldsymbol{x}} (a) (b) (c) 𝒛 {\boldsymbol{z}} 𝒙 {\boldsymbol{x}} k ¯ \bar{{\mathrm{k}}} 𝒛 {\boldsymbol{z}} 𝒙 {\boldsymbol{x}} k ¯ \bar{{\mathrm{k}}} (d) (e) Figure 4 : (Left) The MIM view learns compatible encoder and decoder factorizations through a shared latent code. In our molecular instantiation, the encoder consumes a 2D molecular graph and the decoder reconstructs a SMILES sequence. (Right) cMIM augments this latent-variable objective with auxiliary variables k ¯ \bar{{\mathrm{k}}} , including a contrastive variable and optional chemistry-specific self-supervised variables. 
+Expanding Eq. ( 4 ) gives the per-batch objective 
+ℒ ^ x-cMIM = − 1 B ∑ i = 1 B [ \displaystyle\hat{\mathcal{L}}_{\text{x-cMIM}}=-\frac{1}{B}\sum_{i=1}^{B}\Big[ log ⁡ p θ ​ ( s i ∣ 𝒛 i ) + 1 2 ​ ( log ⁡ q θ ​ ( 𝒛 i ∣ g i ) + log ⁡ p ⁡ ( 𝒛 i ) ) \displaystyle\log p_{\theta}(s_{i}\mid{\boldsymbol{z}}_{i})+\frac{1}{2}\left(\log q_{\theta}({\boldsymbol{z}}_{i}\mid g_{i})+\log p({\boldsymbol{z}}_{i})\right) (5) 
++ log p θ ( k con = 1 ∣ g i , 𝒛 i ; ℬ ) + ∑ t = 1 T log p θ ( k t = y i , t ∣ g i , 𝒛 i ) ] . \displaystyle+\log p_{\theta}({\mathrm{k}}_{\text{con}}=1\mid g_{i},{\boldsymbol{z}}_{i};\mathcal{B})+\sum_{t=1}^{T}\log p_{\theta}({\mathrm{k}}_{\text{t}}=y_{i,t}\mid g_{i},{\boldsymbol{z}}_{i})\Big]. 
+Algorithm 1 summarizes the full graph-to-SMILES cMIM pretraining loop corresponding to Eq. ( 5 ). Algorithm 1 Graph-to-SMILES cMIM pretraining 0: Batch ℬ = { 𝒙 i = ( g i , s i ) } i = 1 B \mathcal{B}=\{{\boldsymbol{x}}_{i}=(g_{i},s_{i})\}_{i=1}^{B} ; optional self-supervised tasks { task t } t = 1 T \{\operatorname{task}_{t}\}_{t=1}^{T} 1: while not converged do 2: Sample 𝒛 i ∼ q θ ​ ( 𝒛 ∣ g i ) {\boldsymbol{z}}_{i}\sim q_{\theta}({\boldsymbol{z}}\mid g_{i}) for all i ∈ { 1 , … , B } i\in\{1,\ldots,B\} 3: Compute SMILES reconstruction terms log ⁡ p θ ​ ( s i ∣ 𝒛 i ) \log p_{\theta}(s_{i}\mid{\boldsymbol{z}}_{i}) 4: Compute latent-density terms log ⁡ q θ ​ ( 𝒛 i ∣ g i ) \log q_{\theta}({\boldsymbol{z}}_{i}\mid g_{i}) and log ⁡ p ⁡ ( 𝒛 i ) \log p({\boldsymbol{z}}_{i}) 5: Compute contrastive probabilities p θ ​ ( k con = 1 ∣ g i , 𝒛 i ; ℬ ) p_{\theta}({\mathrm{k}}_{\text{con}}=1\mid g_{i},{\boldsymbol{z}}_{i};\mathcal{B}) using in-batch negatives 6: Compute optional targets y i , t = task t ⁡ ( g i , s i ) y_{i,t}=\operatorname{task}_{t}(g_{i},s_{i}) and probabilities p θ ​ ( k t = y i , t ∣ g i , 𝒛 i ) p_{\theta}({\mathrm{k}}_{\text{t}}=y_{i,t}\mid g_{i},{\boldsymbol{z}}_{i}) 7: Form ℒ ^ x-cMIM \hat{\mathcal{L}}_{\text{x-cMIM}} using Eq. ( 5 ) 8: θ ← θ − η ​ ∇ θ ℒ ^ x-cMIM \theta\leftarrow\theta-\eta\nabla_{\theta}\hat{\mathcal{L}}_{\text{x-cMIM}} 9: end while 
+Appendix B Latent-Geometry Evaluation Metrics 
+Section 4.1 evaluates whether latent nearest neighbors remain close under three external comparison axes: edit distance between canonical SMILES strings [ Weininger, 1988 ] , Morgan-fingerprint distance [ Rogers and Hahn, 2010 ] ( 1 − 1- Tanimoto similarity [ Bajusz et al., 2015 ] ), and distance between measured ADME-property vectors. Trustworthiness@ k k [ Venna and Kaski, 2001 ] measures whether points close in latent space are also close in the comparison space, so higher values indicate fewer misleading latent neighbors. Precision@ k k measures the fraction of each molecule’s k k latent nearest neighbors that also appear among its k k nearest neighbors in the comparison space. Violation Rate measures how often latent-near pairs have large comparison-space distance, and conditional Q 0.9 Q_{0.9} reports the 90th percentile of comparison-space distance among latent-near pairs. The first two metrics are better when larger; the latter two are better when smaller. 
+Appendix C Datasets 
+Datasets in this work serve two roles: (i) pretraining the KERMT backbone, where we vary the corpus scale and optionally add in-domain or generated molecules as augmentation, and (ii) downstream tasks including fine-tuning on ADME property prediction (Section 4.3 ) and linear probing (Appendix H ). The three downstream benchmarks — Biogen, ExpansionRX, and ChEMBL-MT — are drawn from experimental ADME assays measured in active drug-discovery campaigns. Realistic ML evaluation for ADME prediction depends on such assay-derived benchmarks because assay noise, protocol variability, and source heterogeneity are difficult to capture with synthetic or public-database-derived targets [ Walters, 2023 , Wognum et al., 2024 ] . Table 1 shows which datasets are combined in each pretraining configuration. Pretraining base corpora. 
+• 
+ZINC15_ChEMBL-11M : the standard 11M pretraining set regenerated following the protocol of the original GROVER work [ Rong et al., 2020 ] , which combines molecules drawn from ZINC15 [ Sterling and Irwin, 2015 ] (licensed under custom ZINC/UCSF license) and ChEMBL [ Mendez et al., 2019 ] (licensed under CC Attribution-ShareAlike 3.0 Unported license). 
+• 
+ZINC15_ChEMBL-up-208M : a superset of ZINC15_ChEMBL-11M that adds approximately 197M additional ZINC15 molecules [ Sterling and Irwin, 2015 ] . The additional ZINC15 samples are drawn probabilistically (random seed 42 42 ) from the full ZINC15 catalog ( ∼ \sim 1.78B molecules) at a target sample size of 200M, merged with the 11M base, and canonicalized with RDKit (duplicates across sources are removed). This corpus lets us study the effect of pretraining-data volume at a fixed model size. Biogen. 
+The Biogen ADME dataset [ Fang et al., 2023 ] comprises six endpoints with 3.5K unique molecules. We discarded two of the six endpoints — human and rat plasma protein binding — due to their small size (194 and 168 unique molecules respectively, compared to 2,172–3,086 across the four endpoints we kept). We use the Human Liver Microsomal Clearance (intrinsic), Rat Liver Microsomal Clearance (intrinsic), MDR1-MDCK efflux ratio, and solubility at pH 6.8. We split the dataset into train, validation, and test sets using a Bemis–Murcko scaffold split [ Bemis and Murcko, 1996 ] , ensuring that molecules with the same scaffold appear in the same split. This split avoids leakage between the splits and tests the ability of our models to generalize to new regions of chemical space unseen during training. MolMIM-generated augmentation. 
+Molecules generated with sample_from_embeddings.py from the MolMIM repository [ Reidenbach et al., 2022 ] , conditioned on embeddings of the Biogen molecules above as seeds, using Gaussian perturbation with noise σ = 0.8 \sigma=0.8 and 50 samples per seed. From the resulting pool of ∼ \sim 103,000 unique novel molecules we draw a 30,000-molecule subset (random seed 42 42 ) for use as a pretraining augmentation. This augmentation corpus is used only for pretraining, not downstream evaluation. ExpansionRX (OpenADMET). 
+We use the dataset released by ExpansionRX as part of the OpenADMET Blind challenge in January 2026. This dataset comprises 7.6K molecules with nine measured endpoints. These nine endpoints consist of physicochemical properties (LogD and kinetic solubility), clearance properties (human and mouse liver microsomal intrinsic clearance), protein binding (mouse plasma protein binding, mouse brain protein binding, and mouse Gastrocnemius Muscle Binding), and permeability endpoints (Caco-2 efflux ratio and Caco-2 Papp A&gt;B). We use the temporal split provided by the challenge organizers, using molecules synthesized earlier in the drug discovery campaign to train and validate models. Temporal split provides a more realistic estimate of prospective predictive model performance than random or leave-class-out splits [ Sheridan, 2013 ] . We use molecules synthesized later in the campaign as the test set reflecting retrospective performance in a real-world setting. ChEMBL-MT. 
+The ChEMBL Multi-Task (ChEMBL-MT) dataset is curated from the ChEMBL database [ Mendez et al., 2019 ] by Adrian et al. [ Adrian et al., 2025 ] . It consists of 25 endpoints with 114K molecules. Among all endpoints considered in this work, hERG inhibition in ChEMBL-MT is the only toxicity endpoint; the remaining endpoints are ADME assays. We use the Taylor-Butina cluster splits [ Butina, 1999 ] published in Adrian et al. . In our benchmarks, all endpoints except hERG fall under the ADME category; hERG is included as a toxicity endpoint. 
+The Biogen and ExpansionRX datasets are single-source datasets with each endpoint measured under very similar experimental conditions. The ChEMBL-MT dataset, however, consists of endpoints aggregated from multiple sources with experiments run in different conditions spanning a large time period. This gives rise to batch effects which cannot be completely accounted for. All three datasets are amenable to multi-task learning. By probing our models on these three datasets, each with its unique characteristics, we attempt to comprehensively and realistically represent the ADME prediction problem. Table 4 summarizes the size, endpoint count, source type, split, and license of the three downstream datasets. Table 4: Summary of the three downstream datasets and splits used to evaluate fine-tuning performance. 
+Biogen ExpansionRX ChEMBL-MT 
+Size 3.5K molecules 7.6K molecules 114K molecules 
+# assays 4 endpoints 9 endpoints 25 endpoints 
+Source type Single source Single source Multi source 
+Split Scaffold split Temporal split Taylor-Butina cluster split 
+License MIT License CC-BY-4.0 GPL license 
+Appendix D Additional Architecture Figures 
+We provide detailed architecture diagrams of the three model variants: KERMT (Figure 5 ), cMIM-only (Figure 6 ), and Contrastive KERMT (Figure 7 ). Figure 5 : Architecture of the KERMT variant. The encoder (message passing + transformer) is followed directly by the vocabulary-prediction heads and loss calculator; no SMILES decoder or cMIM loss is used. Figure 6 : Architecture of cMIM-only. The encoder is followed by a readout, latent-distribution head, and SMILES transformer decoder; the cMIM loss is computed from the latent codes together with the reconstruction loss from the decoder. Vocabulary-prediction heads are not used. Figure 7 : Architecture of Contrastive KERMT, which combines all components of KERMT and cMIM-only: the encoder, the vocabulary-prediction heads, and the SMILES decoder with its cMIM loss are all active in a single pretraining objective. Table 5: Comparison of the three model variants. All variants share the same KERMT encoder; cMIM-only and Contrastive KERMT add a SMILES decoder, and Contrastive KERMT additionally retains the vocabulary prediction heads. Parameter counts are reported for the 11M-molecule pretraining configuration; the Contrastive KERMT total varies within ± 0.1 \pm 0.1 M across the augmented configurations in Table 1 because the SMILES, atom, and bond vocabularies are rebuilt per pretraining corpus. 
+Component KERMT cMIM-only Contrastive KERMT 
+Encoder (message passing + transformer) ✓ ✓ ✓ 
+SMILES decoder (reconstruction) ✓ ✓ 
+Vocabulary prediction heads ✓ ✓ 
+Pretraining objective vocab cMIM vocab + cMIM 
+Total parameters (pretraining) 56.95M 62.04M 70.61M 
+Downstream fine-tuning/inference model same KERMT backbone; pretraining-only modules discarded 
+Total parameters (downstream) 56.95M 56.95M 56.95M 
+Appendix E Implementation Details 
+The Contrastive KERMT implementation builds on the KERMT architecture described by Adrian et al. [ Adrian et al., 2025 ] .
+For review, we provide an anonymized code package in the supplementary material; the code package will be de-anonymized upon publication. Pretraining configuration. 
+All pretraining runs use self-supervised targets computed on the fly, and the cMIM and Contrastive KERMT runs additionally use in-batch negatives for the contrastive term; no positive-pair molecular augmentations are required. For variants with a contrastive component, the cMIM temperature is fixed to τ = 0.1 \tau=0.1 . Across pretraining variants, runs share the same KERMT encoder backbone and optimizer settings and use random seed 0 0 ; the variants differ in their pretraining objective and pretraining-only modules. Training budgets vary with corpus size: 11M-base configurations, including all augmented 11M variants, are trained for 100 epochs with 20 warmup epochs; the 208M-base run is trained for 6 epochs with 2 warmup epochs; and the 208M-base + Biogen run is trained for 4 epochs with 2 warmup epochs.
+For cMIM variants, the posterior head predicts a diagonal Gaussian q θ ​ ( 𝒛 i ∣ g i ) = 𝒩 ⁡ ( μ i , diag ⁡ ( σ i 2 ) ) q_{\theta}({\boldsymbol{z}}_{i}\mid g_{i})=\mathcal{N}(\mu_{i},\operatorname{diag}(\sigma_{i}^{2})) . Latent samples are drawn with the reparameterization trick. For numerical stability, the variance is clipped below 10 − 6 10^{-6} . The posterior head is a pretraining-only module and is discarded before downstream fine-tuning.
+Loss aggregation follows the probabilistic factors in Eq. ( 4 ). SMILES reconstruction uses the teacher-forced autoregressive negative log-likelihood with a character-level tokenizer, summed over tokens for each molecule. Gaussian posterior and prior log densities are summed over latent dimensions. KERMT atom, bond, and functional-group objectives are computed as in KERMT, with atom and bond heads averaged before entering the joint objective. Pretraining targets are self-supervised and can be computed on the fly for any molecule. For downstream multi-task fine-tuning, losses are computed only for observed assay labels. Hardware and compute. 
+All pretraining runs use a single node with 8 8 NVIDIA A100 GPUs on an internal compute cluster, with synchronous data-parallel training (NCCL backend). Per-GPU batch size is 128 128 , giving an effective global batch of 1,024 1{,}024 molecules per optimizer step across all variants and corpora. Per-run wall-clock cost is approximately 3 3 weeks for 11M-base configurations (100 epochs), 6 6 weeks for the 208M-base + Biogen configuration (4 epochs), and 8 8 weeks for the 208M-base configuration (6 epochs). Fine-tuning runs are substantially smaller and use a single A100 GPU per (variant, corpus, seed) configuration.
+At fixed corpus size, wall-clock pretraining time and GPU-hours were comparable across KERMT, cMIM-only, and Contrastive KERMT. Pretraining-only modules are discarded before fine-tuning, so downstream inference uses the same KERMT encoder/readout interface across pretrained variants. Fine-tuning protocols. 
+The task-specific fine-tuning configuration uses a 2-layer shared MLP trunk followed by a 3-layer task-specific MLP head per endpoint (Figure 8 ). The default configuration follows the standard KERMT [ Rong et al., 2020 ] fine-tuning recipe with a single 3-layer shared MLP and no per-endpoint specialization. All fine-tuning MLPs use hidden size 700. For both configurations, each pretrained backbone initializes property prediction on the three ADME-focused benchmarks of Appendix C , and we fine-tune end-to-end for 100 epochs. Pretraining-only modules are discarded before fine-tuning: downstream models use the same KERMT encoder/readout interface regardless of whether pretraining included cMIM. Scores are averaged over five seeds { 0 , 1 , 2 , 3 , 4 } \{0,1,2,3,4\} , except for ChEMBL-MT where we use four runs comprising two cluster-split folds and two seeds { 0 , 1 } \{0,1\} per fold. We ran the default protocol for the KERMT baseline on all three benchmarks as a no-task-specific reference; for cMIM-only and Contrastive KERMT, we ran the default protocol only on Biogen because task-specific layers consistently improved Biogen performance and were therefore adopted for ExpansionRX and ChEMBL-MT. KERMT encoder Shared MLP Task-specific head 1 Task-specific head 2 ⋯ \cdots Task-specific head T T Endpoint 1 Endpoint 2 ⋯ \cdots Endpoint T T Figure 8 : Task-specific MLP heads, one per endpoint, on top of a shared MLP trunk for downstream fine-tuning. Baseline implementations. 
+Fixed-descriptor baselines include Morgan fingerprints computed with RDKit [ Landrum and others, 2025 ] (licensed under BSD 3-Clause License) at radius 2, folded into 1024 bits and passed to a 3-layer feed-forward network, and 200 RDKit 2D descriptors normalized with descriptastorus [ Kelley, 2018 ] (licensed under BSD 3-Clause License). Chemprop uses the directed message passing neural network implementation in the Chemprop package [ Graff et al., 2026 ] (licensed under MIT License), with external-dataset hyperparameters from Adrian et al. [ Adrian et al., 2024 ] . MolCLR is a graph isomorphism network trained contrastively through augmentations; we adapt the official MolCLR codebase [ Wang, 2022 ] (licensed under MIT License) for multi-task prediction. KPGT, a line graph transformer that incorporates RDKit descriptor and fingerprint knowledge, uses the official codebase [ Li, 2023 ] (licensed under Apache License 2.0) with default hyperparameters. The KERMT baseline shares the Contrastive KERMT backbone architecture and uses hyperparameters from Adrian et al. [ Adrian et al., 2025 ] . Statistical testing. 
+For cross-baseline comparisons, we test differences across models separately for each endpoint using one-way Analysis of variance (ANOVA) over independent training runs, followed by Tukey’s Honest Significant Difference (HSD) test from the statsmodels Python package [ Seabold and Perktold, 2010 ] . The run-level samples correspond to random seeds for Biogen and ExpansionRX and seed/fold combinations for ChEMBL-MT. Tukey HSD accounts for multiple pairwise model comparisons [ Ash et al., 2025 ] , and plotted confidence intervals are halfwidths computed using Tukey’s Q Q critical value. We report p-values in scientific notation or as thresholds when appropriate. These cross-baseline ANOVA/Tukey tests are distinct from the two-sample t t -tests used for the significant-endpoint conditional averages in Appendix G.1 . The resulting Tukey HSD comparison plots are shown in Figure 2 (Biogen, in Section 4.2 ), Figure 9 (ExpansionRX), and Figure 10 (ChEMBL-MT). Figure 9 : Tukey HSD plot comparing Contrastive KERMT model performance on ExpansionRX dataset with all baselines. The ANOVA p-values were &lt; 10 − 4 &lt;10^{-4} for all assays. Blue: best method, Gray: statistically indistinguishable from the best method, Red: statistically worse than the best method. Figure 10 : Tukey HSD plot comparing Contrastive KERMT model performance on ChEMBL-MT dataset with all baselines. Blue: best method, Gray: statistically indistinguishable from the best method, Red: statistically worse than the best method. 
+Appendix F Pretraining Data Source Distribution Analysis 
+To understand how consistent the data sources used across pretraining and downstream evaluation (Section 3.3 and Section 3.4 ) are in chemical space, we run a nearest-neighbor source-composition analysis on molecule embeddings. For each molecule we retrieve its top-20 cosine nearest neighbors (excluding self) and count the proportion that belongs to each data source. Averaging these per-molecule proportions over molecules grouped by source yields a confusion matrix whose i i -th row gives the average neighbor-source composition for molecules of source i i : the diagonal measures self-source purity (a high value indicates a well-separated source) and off-diagonal entries measure how strongly two sources share chemical space. 
+We report the analysis in two embedding spaces. Figure 11 uses Contrastive KERMT embeddings and is directly relevant to our pretraining setup. Figure 12 uses MolMIM [ Reidenbach et al., 2022 ] embeddings, included as an independent reference latent space learned from a different objective on a different corpus. 
+Two patterns are worth highlighting, both visible in both embedding spaces: 
+• 
+MolMIM-generated molecules cluster with their Biogen seeds. The neighbors of each generated subset are dominated by the Biogen seed set and by the other generated subsets, confirming that our MolMIM-based augmentation (Section 3.3 ) does not drift far from the seed distribution. 
+• 
+ExpansionRX behaves as an outlier relative to the rest of the corpus. Its self-source proportion is unusually high, and molecules from other sources rarely retrieve ExpansionRX neighbors. The remaining sources (Biogen, its MolMIM-generated variants, and ChEMBL-MT) mix with each other comparatively evenly, while ExpansionRX occupies a distinct region of chemical space—effectively an out-of-distribution slice relative to the other ADME-adjacent corpora. This pattern is robust across both embedding spaces, indicating that it is a property of the data rather than of any particular encoder. Figure 11 : Top-20 nearest-neighbor source composition in Contrastive KERMT embedding space. Each row gives the average source composition of the top-20 cosine neighbors of molecules from that source; the diagonal is self-source purity. ExpansionRX separates from every other source while the remaining sources mix with each other. Figure 12 : Top-20 nearest-neighbor source composition in MolMIM [ Reidenbach et al., 2022 ] embedding space, included as an independent reference. The same qualitative patterns hold: MolMIM-generated pools overlap with their Biogen seeds, and ExpansionRX stands apart from the other sources. 
+Appendix G Per-endpoint Fine-tuning Results 
+Table 6 reports the raw mean MAE across endpoints for every (pretraining variant, corpus, fine-tuning protocol) configuration we evaluated. Figures 13 , 14 , and 15 report the per-endpoint fine-tuning performance on Biogen, ExpansionRX, and ChEMBL-MT respectively. The ranking across variants is consistent across all three benchmarks despite the differing task counts. Table 6: Mean MAE across endpoints for each (pretraining variant, fine-tuning protocol) configuration. Lower is better; bold marks the best (lowest) MAE per benchmark column. Compact corpus names: “11M base” = ZINC15_ChEMBL-11M, “208M base” = ZINC15_ChEMBL-up-208M; OA = ExpansionRX, CM = ChEMBL-MT (full corpus definitions in Table 1 ). Protocol, seed, and missing-run details are provided in Appendix E . 
+Pretraining objective Pretraining corpus Fine-tuning Biogen ExpansionRX ChEMBL-MT 
+vocab ( kermt_base ) 11M base default 0.339 0.380 0.466 
+vocab ( kermt_base ) 11M base task-specific 0.332 0.375 0.460 
+cMIM-only 11M base default 0.339 NA NA 
+cMIM-only 11M base task-specific NA 0.394 0.458 
+Contrastive KERMT 11M base default 0.324 NA NA 
+Contrastive KERMT 11M base task-specific 0.321 0.365 0.450 
+Contrastive KERMT 208M base default 0.327 NA NA 
+Contrastive KERMT 208M base task-specific 0.325 0.362 0.445 
+Contrastive KERMT 11M base + Biogen default 0.327 NA NA 
+Contrastive KERMT 11M base + Biogen task-specific 0.321 0.364 0.449 
+Contrastive KERMT 208M base + Biogen task-specific 0.324 0.361 0.446 
+Contrastive KERMT 11M base + Biogen + 30k MolMIM task-specific 0.326 0.359 0.445 
+Contrastive KERMT 11M base + Biogen + OA + CM task-specific 0.324 0.360 0.442 Figure 13 : Fine-tuning performance on the Biogen ADME dataset across model variants and pretraining corpora. The KERMT baseline ( kermt_base ) is shown first in each panel for reference. Figure 14 : Fine-tuning performance on ExpansionRX across model variants and pretraining corpora. Trends are consistent with the Biogen results: the Contrastive KERMT configurations outperform the single-objective backbones, and adding ADME-adjacent corpora to the pretraining mix provides further gains. Figure 15 : Fine-tuning performance on ChEMBL-MT across model variants and pretraining corpora. 
+G.1 Significant endpoints contributing to aggregate improvements 
+The aggregate improvements reported in the abstract and Section 4.3 (e.g., + 7.6 % +7.6\% / + 9.9 % +9.9\% / + 9.5 % +9.5\% on Biogen / ExpansionRX / ChEMBL-MT) are significant-endpoint conditional averages: they average per-endpoint percent change only over endpoints with a statistically significant difference (two-sample t t -test, p &lt; 0.05 p&lt;0.05 ) versus the corresponding reported kermt_base baseline. Table 6 reports the corresponding all-endpoint macro mean MAE for every evaluated configuration. Tables 7 , 8 , and 9 list the significant endpoints and their per-endpoint Δ % \Delta\% for the three abstract-headline comparisons. Table 7: Biogen: significant endpoints contributing to the + 7.6 % +7.6\% aggregate for ck_task_specific vs. kermt_base (default-protocol baseline). 
+Endpoint Δ % \Delta\% 
+HLM_CLint + 8.12 % +8.12\% 
+MDCK + 7.15 % +7.15\% 
+Aggregate (mean) + 7.63 % \mathbf{+7.63\%} Table 8: ExpansionRX: significant endpoints contributing to the + 9.9 % +9.9\% aggregate for ck_biogen_sampled30k_task_specific vs. kermt_base (default-protocol baseline). 
+Endpoint Δ % \Delta\% 
+Log_MLM_CLint + 10.5 % +10.5\% 
+Log_KSOL + 10.4 % +10.4\% 
+Log_Caco2_Efflux + 8.7 % +8.7\% 
+Aggregate (mean) + 9.87 % \mathbf{+9.87\%} Table 9: ChEMBL-MT: significant endpoints contributing to the + 9.5 % +9.5\% aggregate for ck_biogen_oa_cm_task_specific vs. kermt_base (default-protocol baseline). 
+Endpoint Δ % \Delta\% 
+Monkey_fraction_unbound_plasma + 16.4 % +16.4\% 
+thermo_logSaq + 15.1 % +15.1\% 
+Rat_fraction_unbound_plasma + 10.5 % +10.5\% 
+kinetic_logSaq + 8.5 % +8.5\% 
+Human_fraction_unbound_plasma + 7.4 % +7.4\% 
+CL_total_rat + 7.3 % +7.3\% 
+CYP3A4_inhibition + 5.7 % +5.7\% 
+VDss_human + 5.3 % +5.3\% 
+Aggregate (mean) + 9.51 % \mathbf{+9.51\%} 
+Appendix H Linear Probing on Frozen Embeddings 
+Beyond the contrastive-geometry analysis (Section 4.1 ) and the cross-baseline and ablation evaluations (Sections 4.2 and 4.3 ), we also assess the quality of the pretrained representations via a linear-probing analysis on frozen molecule-level embeddings. Probing isolates how much chemistry signal is already linearly accessible from the pretrained latent space, independent of any downstream-prediction head, and lets us check whether the same configurations that win on fine-tune also win on this representation-quality measurement. Probe protocol. 
+We extract frozen molecule-level embeddings from the Biogen and ExpansionRX datasets (Appendix C ) and fit simple linear models on 17 basic molecular descriptors computed with RDKit (Table 10 ): 9 classification tasks (logistic regression, accuracy) and 8 regression tasks (ridge regression, R 2 R^{2} ). Each probe is fit with 5-fold cross-validation and we report the cross-validation mean per task. Probing evaluates all four encoder readouts independently (mean-pooled to molecule level), then aggregates over the four readouts as described in the caption of Table 11 . Table 10: Linear probing tasks derived from RDKit descriptors. Classification targets are two binary druglikeness flags (Lipinski, Veber) and seven integer-count descriptors used directly as discrete-valued multiclass labels; regression targets are continuous descriptors. 
+Classification (9) Regression (8) 
+NumHDonors MolecularWeight 
+NumHAcceptors LogP 
+NumRotatableBonds TPSA 
+NumRings NumAtoms 
+NumAromaticRings NumHeavyAtoms 
+NumHeteroatoms NumBonds 
+NumStereocenters FractionCSP3 
+Lipinski BertzCT 
+Veber Table 11: Linear probing results across the 17 descriptor tasks of Table 10 , evaluated on Biogen-source and ExpansionRX-source molecule embeddings. Wins counts per-dataset best-in-class outcomes across all (model, readout) combinations. Avg columns average over the four readouts; Best columns report the score of the single best-performing readout. Bold marks the best entry per column within each dataset; ties are bolded jointly. 
+Avg over readouts Best readout 
+Model Wins Clf Reg All Clf Reg All 
+Biogen-source embeddings (17 tasks): 
+kermt_base 1.0 0.832 0.755 0.796 0.868 0.867 0.868 
+cmim_only 0.0 0.706 0.703 0.704 0.842 0.906 0.872 
+ck 0.0 0.855 0.881 0.867 0.882 0.932 0.905 
+ck_upscale 0.0 0.851 0.883 0.866 0.879 0.937 0.906 
+ck_biogen 1.0 0.857 0.883 0.870 0.885 0.937 0.909 
+ck_upscale_biogen 9.0 0.850 0.895 0.871 0.884 0.949 0.915 
+ck_biogen_sampled30k 3.0 0.856 0.882 0.868 0.882 0.946 0.912 
+ck_biogen_oa_cm 3.0 0.857 0.846 0.852 0.882 0.946 0.912 
+ExpansionRX-source embeddings (17 tasks): 
+kermt_base 1.0 0.876 0.649 0.756 0.897 0.781 0.835 
+cmim_only 0.0 0.769 0.542 0.649 0.872 0.804 0.836 
+ck 0.0 0.888 0.735 0.807 0.903 0.827 0.863 
+ck_upscale 0.0 0.884 0.745 0.810 0.900 0.850 0.873 
+ck_biogen 3.0 0.887 0.775 0.828 0.904 0.854 0.878 
+ck_upscale_biogen 1.0 0.886 0.744 0.811 0.907 0.834 0.868 
+ck_biogen_sampled30k 4.0 0.887 0.763 0.821 0.908 0.838 0.871 
+ck_biogen_oa_cm 8.0 0.886 0.738 0.808 0.904 0.875 0.889 Contrastive KERMT dominates the linearly-accessible signal. 
+On both embedding sources Contrastive KERMT ( ck ) lifts average performance well above KERMT ( kermt_base ): from 0.796 → 0.867 0.796\to 0.867 on Biogen-source and 0.756 → 0.807 0.756\to 0.807 on ExpansionRX-source embeddings. cMIM-only collapses on probing, confirming the same pattern observed in fine-tuning (Section 4.3 ): the cMIM contrastive signal is informative only when combined with the vocabulary-prediction objectives, not as a standalone replacement. The probing-best configuration is dataset-specific. 
+On Biogen-source embeddings, the upscale-plus-Biogen configuration ( ck_upscale_biogen ) wins the most tasks ( 9 / 17 9/17 , the highest count anywhere in the table) and produces the best regression readout ( R 2 = 0.949 R^{2}=0.949 ) and the best readout-averaged regression score ( 0.895 0.895 ). On ExpansionRX-source embeddings, the pooled configuration ( ck_biogen_oa_cm ) wins the most tasks ( 8 / 17 8/17 ) and produces the best regression readout ( R 2 = 0.875 R^{2}=0.875 ). The two corpus designs map onto the two evaluation sets, though with different sharpness: on Biogen-source probing, ck_upscale_biogen (208M base + Biogen) is the dominant winner across the win count and most aggregate columns; on the more chemically-diverse ExpansionRX source the picture is mixed, with the pooled ck_biogen_oa_cm leading the win-count and best-readout columns and the Biogen-only ck_biogen leading the readout-averaged columns. Probing supports the fine-tune model selection. 
+The pooled ck_biogen_oa_cm configuration — the model selected for cross-baseline comparison in Section 4.2 — leads the win-count and best-readout columns on the ExpansionRX source, and is tied for the best readout-averaged classification score on the Biogen source. 
+NeurIPS Paper Checklist 
+1. 
+Claims 
+
+Question: Do the main claims made in the abstract and introduction accurately reflect the paper’s contributions and scope? 
+
+Answer: [Yes] 
+
+Justification: The abstract and introduction accurately summarize the paper’s main contributions: the Contrastive KERMT pretraining framework, the probabilistic integration of cMIM with chemistry-specific self-supervised tasks, task-specific fine-tuning heads, and evaluation on Biogen, ExpansionRX, and ChEMBL-MT ADME benchmarks. The claims are supported by the method description, baseline comparisons, and ablation studies, and are appropriately scoped to ADME-focused molecular property prediction rather than broader molecular modeling tasks. 
+
+Guidelines: 
+• 
+The answer [N/A] means that the abstract and introduction do not include the claims made in the paper. 
+• 
+The abstract and/or introduction should clearly state the claims made, including the contributions made in the paper and important assumptions and limitations. A [No] or [N/A] answer to this question will not be perceived well by the reviewers. 
+• 
+The claims made should match theoretical and experimental results, and reflect how much the results can be expected to generalize to other settings. 
+• 
+It is fine to include aspirational goals as motivation as long as it is clear that these goals are not attained by the paper. 
+2. 
+Limitations 
+
+Question: Does the paper discuss the limitations of the work performed by the authors? 
+
+Answer: [Yes] 
+
+Justification: A Limitations paragraph (Section 6 ) discusses the ADME-only evaluation scope, use of a single KERMT graph-transformer backbone, label-free/transductive corpus-adaptation setting for some pretraining configurations, and compute burden from large-scale pretraining. 
+
+Guidelines: 
+• 
+The answer [N/A] means that the paper has no limitation while the answer [No] means that the paper has limitations, but those are not discussed in the paper. 
+• 
+The authors are encouraged to create a separate “Limitations” section in their paper. 
+• 
+The paper should point out any strong assumptions and how robust the results are to violations of these assumptions (e.g., independence assumptions, noiseless settings, model well-specification, asymptotic approximations only holding locally). The authors should reflect on how these assumptions might be violated in practice and what the implications would be. 
+• 
+The authors should reflect on the scope of the claims made, e.g., if the approach was only tested on a few datasets or with a few runs. In general, empirical results often depend on implicit assumptions, which should be articulated. 
+• 
+The authors should reflect on the factors that influence the performance of the approach. For example, a facial recognition algorithm may perform poorly when image resolution is low or images are taken in low lighting. Or a speech-to-text system might not be used reliably to provide closed captions for online lectures because it fails to handle technical jargon. 
+• 
+The authors should discuss the computational efficiency of the proposed algorithms and how they scale with dataset size. 
+• 
+If applicable, the authors should discuss possible limitations of their approach to address problems of privacy and fairness. 
+• 
+While the authors might fear that complete honesty about limitations might be used by reviewers as grounds for rejection, a worse outcome might be that reviewers discover limitations that aren’t acknowledged in the paper. The authors should use their best judgment and recognize that individual actions in favor of transparency play an important role in developing norms that preserve the integrity of the community. Reviewers will be specifically instructed to not penalize honesty concerning limitations. 
+3. 
+Theory assumptions and proofs 
+
+Question: For each theoretical result, does the paper provide the full set of assumptions and a complete (and correct) proof? 
+
+Answer: [N/A] 
+
+Justification: The paper introduces and evaluates a pretraining objective but does not present new theoretical theorems or proofs. The probabilistic objective definitions are provided in Section 2 . 
+
+Guidelines: 
+• 
+The answer [N/A] means that the paper does not include theoretical results. 
+• 
+All the theorems, formulas, and proofs in the paper should be numbered and cross-referenced. 
+• 
+All assumptions should be clearly stated or referenced in the statement of any theorems. 
+• 
+The proofs can either appear in the main paper or the supplemental material, but if they appear in the supplemental material, the authors are encouraged to provide a short proof sketch to provide intuition. 
+• 
+Inversely, any informal proof provided in the core of the paper should be complemented by formal proofs provided in appendix or supplemental material. 
+• 
+Theorems and Lemmas that the proof relies upon should be properly referenced. 
+4. 
+Experimental result reproducibility 
+
+Question: Does the paper fully disclose all the information needed to reproduce the main experimental results of the paper to the extent that it affects the main claims and/or conclusions of the paper (regardless of whether the code and data are provided or not)? 
+
+Answer: [Yes] 
+
+Justification: We provide all the code used to run the experiments reported in this manuscript as a zip file at the time of manuscript submission. We will release all the code and pretrained Contrastive KERMT checkpoints in a public repository at publication time. We provide details of all model hyperparameters used to run the experiments and detail the splits used for datasets. We have included all required information to reproduce the results to the best of our knowledge. 
+
+Guidelines: 
+• 
+The answer [N/A] means that the paper does not include experiments. 
+• 
+If the paper includes experiments, a [No] answer to this question will not be perceived well by the reviewers: Making the paper reproducible is important, regardless of whether the code and data are provided or not. 
+• 
+If the contribution is a dataset and/or model, the authors should describe the steps taken to make their results reproducible or verifiable. 
+• 
+Depending on the contribution, reproducibility can be accomplished in various ways. For example, if the contribution is a novel architecture, describing the architecture fully might suffice, or if the contribution is a specific model and empirical evaluation, it may be necessary to either make it possible for others to replicate the model with the same dataset, or provide access to the model. In general. releasing code and data is often one good way to accomplish this, but reproducibility can also be provided via detailed instructions for how to replicate the results, access to a hosted model (e.g., in the case of a large language model), releasing of a model checkpoint, or other means that are appropriate to the research performed. 
+• 
+While NeurIPS does not require releasing code, the conference does require all submissions to provide some reasonable avenue for reproducibility, which may depend on the nature of the contribution. For example 
+(a) 
+If the contribution is primarily a new algorithm, the paper should make it clear how to reproduce that algorithm. 
+(b) 
+If the contribution is primarily a new model architecture, the paper should describe the architecture clearly and fully. 
+(c) 
+If the contribution is a new model (e.g., a large language model), then there should either be a way to access this model for reproducing the results or a way to reproduce the model (e.g., with an open-source dataset or instructions for how to construct the dataset). 
+(d) 
+We recognize that reproducibility may be tricky in some cases, in which case authors are welcome to describe the particular way they provide for reproducibility. In the case of closed-source models, it may be that access to the model is limited in some way (e.g., to registered users), but it should be possible for other researchers to have some path to reproducing or verifying the results. 
+5. 
+Open access to data and code 
+
+Question: Does the paper provide open access to the data and code, with sufficient instructions to faithfully reproduce the main experimental results, as described in supplemental material? 
+
+Answer: [Yes] 
+
+Justification: The paper will release the code used to run Contrastive KERMT model and reproduce all experiments at publication time. Well-documented code in a zip file will be included with the submission. We will also release all the data used for pretraining, MolMIM-generated molecules, and data splits used for fine-tuning at publication time. 
+
+Guidelines: 
+• 
+The answer [N/A] means that paper does not include experiments requiring code. 
+• 
+Please see the NeurIPS code and data submission guidelines ( https://neurips.cc/public/guides/CodeSubmissionPolicy ) for more details. 
+• 
+While we encourage the release of code and data, we understand that this might not be possible, so [No] is an acceptable answer. Papers cannot be rejected simply for not including code, unless this is central to the contribution (e.g., for a new open-source benchmark). 
+• 
+The instructions should contain the exact command and environment needed to run to reproduce the results. See the NeurIPS code and data submission guidelines ( https://neurips.cc/public/guides/CodeSubmissionPolicy ) for more details. 
+• 
+The authors should provide instructions on data access and preparation, including how to access the raw data, preprocessed data, intermediate data, and generated data, etc. 
+• 
+The authors should provide scripts to reproduce all experimental results for the new proposed method and baselines. If only a subset of experiments are reproducible, they should state which ones are omitted from the script and why. 
+• 
+At submission time, to preserve anonymity, the authors should release anonymized versions (if applicable). 
+• 
+Providing as much information as possible in supplemental material (appended to the paper) is recommended, but including URLs to data and code is permitted. 
+6. 
+Experimental setting/details 
+
+Question: Does the paper specify all the training and test details (e.g., data splits, hyperparameters, how they were chosen, type of optimizer) necessary to understand the results? 
+
+Answer: [Yes] 
+
+Justification: Yes, the paper provides train/test data splits in Table 4 . Hyperparameters for the Contrastive KERMT model are detailed in Section 3.2 , and implementation details including training budgets, fine-tuning protocols, baselines, and statistical testing are provided in Appendix E . 
+
+Guidelines: 
+• 
+The answer [N/A] means that the paper does not include experiments. 
+• 
+The experimental setting should be presented in the core of the paper to a level of detail that is necessary to appreciate the results and make sense of them. 
+• 
+The full details can be provided either with the code, in appendix, or as supplemental material. 
+7. 
+Experiment statistical significance 
+
+Question: Does the paper report error bars suitably and correctly defined or other appropriate information about the statistical significance of the experiments? 
+
+Answer: [Yes] 
+
+Justification: This paper reports error bars or confidence intervals for all experiments. They are available in Tukey HSD plots and bar plots (Figures 2 , 9 , 10 , 13 , 14 , 15 ). In multiple comparisons, ANOVA followed by pairwise Tukey’s Honestly Significant Difference was used. When comparing mean of two methods, statistical significance was determined based on student’s t-test for means. In bar plots, experiments statistically significant differences are shown using ’*’. 
+
+Guidelines: 
+• 
+The answer [N/A] means that the paper does not include experiments. 
+• 
+The authors should answer [Yes] if the results are accompanied by error bars, confidence intervals, or statistical significance tests, at least for the experiments that support the main claims of the paper. 
+• 
+The factors of variability that the error bars are capturing should be clearly stated (for example, train/test split, initialization, random drawing of some parameter, or overall run with given experimental conditions). 
+• 
+The method for calculating the error bars should be explained (closed form formula, call to a library function, bootstrap, etc.) 
+• 
+The assumptions made should be given (e.g., Normally distributed errors). 
+• 
+It should be clear whether the error bar is the standard deviation or the standard error of the mean. 
+• 
+It is OK to report 1-sigma error bars, but one should state it. The authors should preferably report a 2-sigma error bar than state that they have a 96% CI, if the hypothesis of Normality of errors is not verified. 
+• 
+For asymmetric distributions, the authors should be careful not to show in tables or figures symmetric error bars that would yield results that are out of range (e.g., negative error rates). 
+• 
+If error bars are reported in tables or plots, the authors should explain in the text how they were calculated and reference the corresponding figures or tables in the text. 
+8. 
+Experiments compute resources 
+
+Question: For each experiment, does the paper provide sufficient information on the computer resources (type of compute workers, memory, time of execution) needed to reproduce the experiments? 
+
+Answer: [Yes] 
+
+Justification: Hardware (8 NVIDIA A100 GPUs on an internal compute cluster, NCCL DDP), per-GPU and effective global batch sizes, and approximate per-run wall-clock cost for each pretraining configuration as well as fine-tuning are reported in Appendix E (Hardware and compute paragraph). 
+
+Guidelines: 
+• 
+The answer [N/A] means that the paper does not include experiments. 
+• 
+The paper should indicate the type of compute workers CPU or GPU, internal cluster, or cloud provider, including relevant memory and storage. 
+• 
+The paper should provide the amount of compute required for each of the individual experimental runs as well as estimate the total compute. 
+• 
+The paper should disclose whether the full research project required more compute than the experiments reported in the paper (e.g., preliminary or failed experiments that didn’t make it into the paper). 
+9. 
+Code of ethics 
+
+Question: Does the research conducted in the paper conform, in every respect, with the NeurIPS Code of Ethics https://neurips.cc/public/EthicsGuidelines ? 
+
+Answer: [Yes] 
+
+Justification: The paper’s core claims are reasonably supported by the manuscript. The abstract states the method, benchmarks, and reported gains, and the experiments compare Contrastive KERMT across Biogen, ExpansionRX, and ChEMBL-MT with reported improvements and ablations. The work does not appear to involve human subjects, crowdsourcing, or personally identifiable information. The paper provides a meaningful amount of experimental detail: pretraining schedules, cMIM temperature, fine-tuning architecture, number of seeds/runs, baselines, and statistical testing are described in Appendix E . 
+
+Guidelines: 
+• 
+The answer [N/A] means that the authors have not reviewed the NeurIPS Code of Ethics. 
+• 
+If the authors answer [No] , they should explain the special circumstances that require a deviation from the Code of Ethics. 
+• 
+The authors should make sure to preserve anonymity (e.g., if there is a special consideration due to laws or regulations in their jurisdiction). 
+10. 
+Broader impacts 
+
+Question: Does the paper discuss both potential positive societal impacts and negative societal impacts of the work performed? 
+
+Answer: [Yes] 
+
+Justification: This work targets ADME property prediction, an upstream component of drug-discovery pipelines; improved in-silico ADME models can accelerate candidate prioritization and reduce reliance on animal-using assays. Model predictions are not a substitute for experimental validation, and naïve reliance on them without wet-lab confirmation could misallocate medicinal-chemistry effort, though this risk is well-known in the QSAR/ADME community and is not specifically increased by our contribution. 
+
+Guidelines: 
+• 
+The answer [N/A] means that there is no societal impact of the work performed. 
+• 
+If the authors answer [N/A] or [No] , they should explain why their work has no societal impact or why the paper does not address societal impact. 
+• 
+Examples of negative societal impacts include potential malicious or unintended uses (e.g., disinformation, generating fake profiles, surveillance), fairness considerations (e.g., deployment of technologies that could make decisions that unfairly impact specific groups), privacy considerations, and security considerations. 
+• 
+The conference expects that many papers will be foundational research and not tied to particular applications, let alone deployments. However, if there is a direct path to any negative applications, the authors should point it out. For example, it is legitimate to point out that an improvement in the quality of generative models could be used to generate Deepfakes for disinformation. On the other hand, it is not needed to point out that a generic algorithm for optimizing neural networks could enable people to train models that generate Deepfakes faster. 
+• 
+The authors should consider possible harms that could arise when the technology is being used as intended and functioning correctly, harms that could arise when the technology is being used as intended but gives incorrect results, and harms following from (intentional or unintentional) misuse of the technology. 
+• 
+If there are negative societal impacts, the authors could also discuss possible mitigation strategies (e.g., gated release of models, providing defenses in addition to attacks, mechanisms for monitoring misuse, mechanisms to monitor how a system learns from feedback over time, improving the efficiency and accessibility of ML). 
+11. 
+Safeguards 
+
+Question: Does the paper describe safeguards that have been put in place for responsible release of data or models that have a high risk for misuse (e.g., pre-trained language models, image generators, or scraped datasets)? 
+
+Answer: [N/A] 
+
+Justification: The paper does not pose high risks for misuse and does not release any new data or high-risk models. It only uses publicly available datasets that have already been released, so additional safeguards for responsible release are not applicable. 
+
+Guidelines: 
+• 
+The answer [N/A] means that the paper poses no such risks. 
+• 
+Released models that have a high risk for misuse or dual-use should be released with necessary safeguards to allow for controlled use of the model, for example by requiring that users adhere to usage guidelines or restrictions to access the model or implementing safety filters. 
+• 
+Datasets that have been scraped from the Internet could pose safety risks. The authors should describe how they avoided releasing unsafe images. 
+• 
+We recognize that providing effective safeguards is challenging, and many papers do not require this, but we encourage authors to take this into account and make a best faith effort. 
+12. 
+Licenses for existing assets 
+
+Question: Are the creators or original owners of assets (e.g., code, data, models), used in the paper, properly credited and are the license and terms of use explicitly mentioned and properly respected? 
+
+Answer: [Yes] 
+
+Justification: Licenses for fine-tuning datasets can be found in Table 4 . Licenses for pretraining datasets are indicated in Appendix C . License information for the KERMT and baseline implementations is provided in Appendix E . 
+
+Guidelines: 
+• 
+The answer [N/A] means that the paper does not use existing assets. 
+• 
+The authors should cite the original paper that produced the code package or dataset. 
+• 
+The authors should state which version of the asset is used and, if possible, include a URL. 
+• 
+The name of the license (e.g., CC-BY 4.0) should be included for each asset. 
+• 
+For scraped data from a particular source (e.g., website), the copyright and terms of service of that source should be provided. 
+• 
+If assets are released, the license, copyright information, and terms of use in the package should be provided. For popular datasets, paperswithcode.com/datasets has curated licenses for some datasets. Their licensing guide can help determine the license of a dataset. 
+• 
+For existing datasets that are re-packaged, both the original license and the license of the derived asset (if it has changed) should be provided. 
+• 
+If this information is not available online, the authors are encouraged to reach out to the asset’s creators. 
+13. 
+New assets 
+
+Question: Are new assets introduced in the paper well documented and is the documentation provided alongside the assets? 
+
+Answer: [Yes] 
+
+Justification: Well-documented code with model implementation is included as a zip file with the submission for reviewers. The code, pretrained Contrastive KERMT checkpoints, data splits, and MolMIM-generated molecules will be released to the public at the time of publication. 
+
+Guidelines: 
+• 
+The answer [N/A] means that the paper does not release new assets. 
+• 
+Researchers should communicate the details of the dataset/code/model as part of their submissions via structured templates. This includes details about training, license, limitations, etc. 
+• 
+The paper should discuss whether and how consent was obtained from people whose asset is used. 
+• 
+At submission time, remember to anonymize your assets (if applicable). You can either create an anonymized URL or include an anonymized zip file. 
+14. 
+Crowdsourcing and research with human subjects 
+
+Question: For crowdsourcing experiments and research with human subjects, does the paper include the full text of instructions given to participants and screenshots, if applicable, as well as details about compensation (if any)? 
+
+Answer: [N/A] 
+
+Justification: This paper does not include any crowdsourcing experiments or research with human subjects. 
+
+Guidelines: 
+• 
+The answer [N/A] means that the paper does not involve crowdsourcing nor research with human subjects. 
+• 
+Including this information in the supplemental material is fine, but if the main contribution of the paper involves human subjects, then as much detail as possible should be included in the main paper. 
+• 
+According to the NeurIPS Code of Ethics, workers involved in data collection, curation, or other labor should be paid at least the minimum wage in the country of the data collector. 
+15. 
+Institutional review board (IRB) approvals or equivalent for research with human subjects 
+
+Question: Does the paper describe potential risks incurred by study participants, whether such risks were disclosed to the subjects, and whether Institutional Review Board (IRB) approvals (or an equivalent approval/review based on the requirements of your country or institution) were obtained? 
+
+Answer: [N/A] 
+
+Justification: The paper does not involve crowdsourcing, user studies, interviews, surveys, experiments with human participants, or collection of human-subject data. Therefore, IRB approval or equivalent review is not applicable. 
+
+Guidelines: 
+• 
+The answer [N/A] means that the paper does not involve crowdsourcing nor research with human subjects. 
+• 
+Depending on the country in which research is conducted, IRB approval (or equivalent) may be required for any human subjects research. If you obtained IRB approval, you should clearly state this in the paper. 
+• 
+We recognize that the procedures for this may vary significantly between institutions and locations, and we expect authors to adhere to the NeurIPS Code of Ethics and the guidelines for their institution. 
+• 
+For initial submissions, do not include any information that would break anonymity (if applicable), such as the institution conducting the review. 
+16. 
+Declaration of LLM usage 
+
+Question: Does the paper describe the usage of LLMs if it is an important, original, or non-standard component of the core methods in this research? Note that if the LLM is used only for writing, editing, or formatting purposes and does not impact the core methodology, scientific rigor, or originality of the research, declaration is not required. 
+
+Answer: [N/A] 
+
+Justification: LLMs were used only for writing, editing, and formatting the manuscript. They were not used as an important, original, or non-standard component of the core research methodology, experiments, analysis, or scientific contributions. Therefore, a declaration of LLM usage is not applicable. 
+
+Guidelines: 
+• 
+The answer [N/A] means that the core method development in this research does not involve LLMs as any important, original, or non-standard components. 
+• 
+Please refer to our LLM policy in the NeurIPS handbook for what should or should not be described. Experimental support, please view the build logs for errors. Generated by L A T E xml . 
+Instructions for reporting errors 
+We are continuing to improve HTML versions of papers, and your feedback helps enhance accessibility and mobile
+      support. To report errors in the HTML that will help us improve conversion and rendering, choose any of the
+      methods listed below: 
+Click the &quot;Report Issue&quot; ( ) button, located in the page header. 
+Tip: You can select the relevant text first, to include it in your report. 
+Our team has already identified the following issues . We appreciate your time reviewing and reporting rendering errors we
+      may not have found yet. Your efforts will help us improve the HTML versions for all readers, because disability
+      should not be a barrier to accessing research. Thank you for your continued support in championing open access for
+      all. 
+Have a free development cycle? Help support accessibility at arXiv! Our collaborators at LaTeXML maintain a list of packages that need conversion , and welcome developer contributions . We gratefully acknowledge support from our major funders , member institutions , ,
+        and all contributors. About · Help · Contact · Subscribe · Copyright · Privacy · Accessibility · Operational Status (opens in new tab)</pre><button id="atlas-theme-toggle" type="button" aria-label="切换为浅色主题" aria-pressed="false">☀️ 浅色</button>
+<script id="atlas-theme-script">
+(()=>{
+  const root=document.documentElement;
+  const button=document.getElementById('atlas-theme-toggle');
+  button.addEventListener('click',()=>{
+    const light=root.dataset.theme!=='light';
+    root.dataset.theme=light?'light':'dark';
+    button.textContent=light?'🌙 深色':'☀️ 浅色';
+    button.setAttribute('aria-pressed',String(light));
+    button.setAttribute('aria-label',light?'切换为深色主题':'切换为浅色主题');
+    window.dispatchEvent(new Event('atlas-theme-change'));
+  });
+})();
+</script></body></html>

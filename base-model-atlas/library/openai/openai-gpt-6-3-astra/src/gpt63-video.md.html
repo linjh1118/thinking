@@ -1,0 +1,236 @@
+<!doctype html><html lang="zh-CN" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Video understanding · BrainHao</title><style>
+:root{--bg:#0b0d12;--panel:#11151d;--line:#283244;--text:#e8edf6;--muted:#8d99ad;--accent:#a78bfa}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(circle at 70% -15%,#4338ca2b,transparent 34%),var(--bg);color:var(--text);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}.app{max-width:1320px;margin:auto;display:grid;grid-template-columns:290px minmax(0,820px);gap:56px;padding:42px 28px 100px}.rail{position:sticky;top:24px;align-self:start;max-height:calc(100vh - 48px);overflow:auto;padding:24px;border:1px solid var(--line);border-radius:20px;background:#11151dcc}.back,.rail nav a{display:block;color:#aeb9ca;text-decoration:none}.vault{font-size:10px;letter-spacing:.18em;color:#8ab4ff;margin:34px 0 12px}.rail h2{font-size:20px;line-height:1.3;margin:0 0 12px}.meta{font-size:11px;line-height:1.7;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:16px}.rail nav a{font-size:12px;padding:6px 0}.rail nav .toc-l3{padding-left:12px;color:#748096}.note{min-width:0;font-family:ui-serif,"Source Han Serif SC","Noto Serif CJK SC",Georgia,serif;font-size:17px;line-height:1.86}.note h1,.note h2,.note h3,.note h4{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:-.025em;scroll-margin-top:24px}.note h1{font-size:clamp(42px,7vw,72px);line-height:1.05;margin:16px 0 42px}.note h2{font-size:30px;margin:58px 0 18px;padding-bottom:10px;border-bottom:1px solid var(--line)}.note h3{font-size:22px;margin:38px 0 12px}.note p{margin:16px 0}.note a{color:#9db7ff;text-decoration:none;border-bottom:1px solid #9db7ff55}.wikilink{font-family:Inter,sans-serif;color:#b9a4ff!important}.unresolved{opacity:.72}.callout{margin:24px 0;padding:18px 20px;border-left:4px solid var(--accent);border-radius:0 14px 14px 0;background:#a78bfa12;font-family:Inter,sans-serif;font-size:15px}.callout-title{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#c4b5fd;margin-bottom:8px}.callout.insight{--accent:#2dd4bf;background:#2dd4bf12}.callout.tldr{--accent:#60a5fa;background:#60a5fa12}blockquote{margin:20px 0;padding:8px 20px;color:#b9c2d1;border-left:2px solid #475569}pre{position:relative;background:#0a0d13;border:1px solid #252e3e;border-radius:14px;padding:38px 18px 18px;overflow:auto;font-size:13px;line-height:1.65}.code-lang{position:absolute;top:10px;right:14px;color:#68758a;font-family:Inter,sans-serif;font-size:10px;text-transform:uppercase}.note code{font-family:"SFMono-Regular",Consolas,monospace}.note p code,.note li code{background:#202737;padding:2px 6px;border-radius:5px;font-size:.84em}.note img{max-width:100%;height:auto;border-radius:14px;border:1px solid var(--line)}.table-wrap{overflow:auto;margin:24px 0;border:1px solid var(--line);border-radius:14px}table{border-collapse:collapse;width:100%;font-family:Inter,sans-serif;font-size:13px}th,td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{background:#171d28;color:#cdd6e5}tr:last-child td{border-bottom:0}li{margin:7px 0}@media(max-width:900px){.app{grid-template-columns:1fr;padding:20px;gap:28px}.rail{position:relative;top:0;max-height:none}.rail nav{display:none}.note{font-size:16px}}
+</style><style id="atlas-theme-style">
+html{color-scheme:dark}
+#atlas-theme-toggle{position:fixed;top:14px;right:18px;z-index:10000;display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:9px 14px;border:1px solid #53617b;border-radius:999px;background:#182234;color:#f1f5ff;box-shadow:0 4px 18px #0003;font:600 13px/1.2 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;cursor:pointer}
+#atlas-theme-toggle:hover{border-color:#a2b8ee}
+#atlas-theme-toggle:focus-visible{outline:3px solid #79b7ff;outline-offset:3px}
+.topbar,.crumb{padding-right:136px}
+html[data-theme="light"]{color-scheme:light;--bg:#f5f7fb;--panel:#ffffff;--panel2:#edf1f8;--line:#cbd5e1;--text:#172338;--muted:#4b5d75;--accent:#6243b5}
+html[data-theme="light"] body{background:radial-gradient(circle at 55% -10%,#dce5ff88,transparent 34%),#f5f7fb;color:#172338}
+html[data-theme="light"] #atlas-theme-toggle{background:#fff;color:#172338;border-color:#8090aa}
+html[data-theme="light"] :is(.rail,.stat,.doc,.card2,.datecard,.box,.recent-releases,.branch,.repo,.next,.control,.panel,.panel-head,.toolbar){background:#fff;color:#172338;border-color:#cbd5e1}
+html[data-theme="light"] .controls{background:#f5f7fbf2}
+html[data-theme="light"] :is(.search,.chip,.button,.ghost,.variant,select){background:#edf1f8;color:#253b5a;border-color:#bdc9da}
+html[data-theme="light"] :is(.chip.active,.button.primary){background:#304b8b;color:#fff;border-color:#304b8b}
+html[data-theme="light"] :is(.brand,.hero p,.lead,.lead2,.footnote,.team p,.meta,.stat span,.leaf time,.leaf .status,.branch-pack>summary,.lane-title,.empty,.legend,.recent-note,.recent-head p,.recent-releases details,.recent-scroll small,.rail nav a,.back,.crumb a,blockquote){color:#4b5d75}
+html[data-theme="light"] :is(.kicker,.vault,.callout-title,.recent-head h2){color:#315aa3}
+html[data-theme="light"] :is(.note a,.recent-scroll a,.recent-links a,.box a,.open){color:#2455ad}
+html[data-theme="light"] .wikilink{color:#6741a5!important}
+html[data-theme="light"] .recent-links .recent-note{color:#136344}
+html[data-theme="light"] :is(th,.recent-scroll th){background:#e5ecf6;color:#2a4162}
+html[data-theme="light"] :is(th,td,.recent-scroll th,.recent-scroll td,.branch-pack,.branch-lane){border-color:#cbd5e1}
+html[data-theme="light"] pre{background:#e9eef6;color:#25334a;border-color:#bdc9da}
+html[data-theme="light"] :is(.note p code,.note li code,code){background:#e9eef6;color:#25334a}
+html[data-theme="light"] .code-lang{color:#53657e}
+html[data-theme="light"] .callout{background:#ede7fa}
+html[data-theme="light"] .callout.tldr{background:#e1edfc}
+html[data-theme="light"] .callout.insight{background:#dcf3ee}
+html[data-theme="light"] .badge{background:#e0e9f8;color:#304b76}
+html[data-theme="light"] .leaf:before{border-color:#fff}
+html[data-theme="light"] :is(.branch-name,.team h2,.leaf:hover b){color:color-mix(in srgb,var(--team),#172338 58%)}
+html[data-theme="light"] .branch-scroll .leaf b{color:#172338}
+/* Survey tree originally used a paper palette; use a true dark first view. */
+html[data-theme="dark"] body:has(.forest){background:#0f1117;color:#e8edf6;background-image:none}
+html[data-theme="dark"] .forest :is(.team-box,.trunk a,.twig a){background:#171d28;color:#e8edf6;border-color:#3c485e}
+html[data-theme="dark"] .forest :is(.trunk,.twig){border-color:#3c485e}
+html[data-theme="dark"] body:has(.forest) .nav a{background:#171d28;color:#aec8ff;border-color:#4a5870}
+html[data-theme="light"] :is(.team-box,.grid>article,.trunk a,.twig a,.audit-main a,.audit-branch a){background:#fff;color:#253b5a;border-color:#bdc9da}
+html[data-theme="light"] :is(.lead,.lead2,.sub,.recent-releases p,.recent-status,.recent-heading>span,.lane-title,.branch-label){color:#4b5d75!important}
+html[data-theme="light"] :is(.card,.doc-card){background:#fff;color:#172338;border-color:#cbd5e1}
+html[data-theme="light"] :is(.card p,.doc-card p,.card h2,.doc-card h2){color:#253b5a}
+/* Preserve the original AgentScaler dimensions/type; only alternate colors. */
+html[data-theme="light"] .poster{background:#faf8f4;color:#30251e}
+html[data-theme="light"] .poster :is(.bottom-strip,.fig-cap){background:#f0e9df}
+html[data-theme="light"] .poster :is(p.body,.gap-box p,.stage-item p,.trick-box p,.bstrip p,.rtable td,.ood-table td,.abl-card .adesc){color:#463c34}
+html[data-theme="light"] .poster :is(.sec-head h2,.gap-box .title,.stitle,.flabel,.trick-title,.hl,.rtable td.left,.ood-table td.left,.abl-card .aname){color:#785011}
+html[data-theme="light"] .poster :is(.rtable .ours td,.ood-table .ours td,.rtable .cat td){background:#fff0cb;color:#624209}
+html[data-theme="light"] .poster :is(.rtable th,.ood-table th){background:#eadac2;color:#543a17}
+html[data-theme="light"] .poster :is(.abl-card,.formula-box){background:#f4ede3;border-color:#d8c5aa}
+html[data-theme="light"] .poster :is(.fig-cap,.bhead){color:#65584c}
+html[data-theme="light"] .poster :is(.hl,.stitle,.trick-title,.flabel){color:#785011!important}
+html[data-theme="light"] .quality-warning .callout-title{color:#805000!important}
+html[data-theme="light"] .poster :is(.backlinks a,.adelta){color:#9b5108}
+html[data-theme="light"] .poster .score-box .sub{color:#e7d9c8}
+html[data-theme="light"] .poster .score-box .num{color:#fbbf24}
+html[data-theme="light"] mjx-container,html[data-theme="light"] mjx-container *{color:#3d3026!important}
+html[data-theme="light"] mjx-container svg,html[data-theme="light"] mjx-container svg *{fill:#3d3026!important}
+@media(max-width:700px){#atlas-theme-toggle{top:10px;right:10px}.topbar{padding-top:42px;padding-right:0}.crumb{padding-top:42px;padding-right:0}}
+</style></head><body><div class="app"><aside class="rail"><a class="back" href="../../../../library.html">← 资料馆</a><div class="vault">BRAINHAO / NOTE</div><h2>Video understanding</h2><div class="meta">note · <br></div><nav><a class="toc-l1" href="#video-understanding">Video understanding</a><a class="toc-l2" href="#analyze-an-uploaded-video">Analyze an uploaded video</a><a class="toc-l2" href="#find-a-moment-in-a-long-video">Find a moment in a long video</a><a class="toc-l2" href="#read-video-in-your-app">Read video in your app</a><a class="toc-l3" href="#example-metadata-response">Example metadata response</a><a class="toc-l2" href="#continue-a-video-request">Continue a video request</a><a class="toc-l2" href="#estimate-cost">Estimate cost</a><a class="toc-l2" href="#data-retention-and-file-lifecycle">Data retention and file lifecycle</a></nav></aside><main class="note"><h1 id="video-understanding">Video understanding</h1><blockquote>For the complete documentation index, see <a href="https://developers.openai.com/llms.txt">llms.txt</a>. Markdown versions of documentation pages are available by appending <code>.md</code> to the page URL.</blockquote><p>The model can use a native <code>video_read</code> tool to understand video files. The model works agentically to inspect different parts of the video file. You can either upload the video to OpenAI using the Files API, or host the video on your systems and use the API statelessly by responding to the <code>video_read</code> tool calls.</p><p>Only <a href="https://developers.openai.com/api/docs/models/gpt-6.3-astra" target="_blank" rel="noopener">GPT-6.3 Astra</a> currently supports video understanding.</p><h2 id="analyze-an-uploaded-video">Analyze an uploaded video</h2><p>To try out video understanding in the Responses API, first upload the <a href="https://videos.ctfassets.net/kftzwdyauwt9/312LUZ1caZyRTyJTJAsF7e/8901d99ea8142d18e8d62a562f0f1c2e/audio-video-perception-tennis-rally.mp4" target="_blank" rel="noopener">tennis rally (MP4)</a> using the <a href="https://developers.openai.com/api/reference/resources/files/methods/create" target="_blank" rel="noopener">Files API</a> and set <code>purpose</code> to <code>user_data</code>. Then, set the video file ID in the request below to the ID you get from the Files API.</p><p>Find where each shot landed</p><pre><div class="code-lang">bash</div><code>curl -fsS https://api.openai.com/v1/responses \
+  -H &quot;Authorization: Bearer $OPENAI_API_KEY&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  --data-binary &#x27;{
+    &quot;model&quot;: &quot;gpt-6.3-astra&quot;,
+    &quot;tools&quot;: [{&quot;type&quot;: &quot;video_read&quot;, &quot;execution&quot;: &quot;server&quot;}],
+    &quot;input&quot;: [{
+      &quot;role&quot;: &quot;user&quot;,
+      &quot;content&quot;: [
+        {&quot;type&quot;: &quot;input_video_reference&quot;, &quot;execution&quot;: &quot;server&quot;, &quot;file_id&quot;: &quot;file-abc123&quot;},
+        {&quot;type&quot;: &quot;input_text&quot;, &quot;text&quot;: &quot;Where did each shot land? Include the timestamp of the first bounce after each hit.&quot;}
+      ]
+    }]
+  }&#x27;</code></pre><pre><div class="code-lang">typescript</div><code>import OpenAI from &quot;openai&quot;;
+
+const client = new OpenAI();
+const response = await client.responses.create({
+  model: &quot;gpt-6.3-astra&quot;,
+  tools: [{ type: &quot;video_read&quot;, execution: &quot;server&quot; }],
+  input: [
+    {
+      role: &quot;user&quot;,
+      content: [
+        {
+          type: &quot;input_video_reference&quot;,
+          execution: &quot;server&quot;,
+          file_id: &quot;file-abc123&quot;,
+        },
+        {
+          type: &quot;input_text&quot;,
+          text: &quot;Where did each shot land? Include the timestamp of the first bounce after each hit.&quot;,
+        },
+      ],
+    },
+  ],
+});
+console.log(response.output_text);</code></pre><pre><div class="code-lang">python</div><code>from openai import OpenAI
+
+client = OpenAI()
+video_file_id = &quot;file-abc123&quot;
+
+response = client.responses.create(
+    model=&quot;gpt-6.3-astra&quot;,
+    tools=[{&quot;type&quot;: &quot;video_read&quot;, &quot;execution&quot;: &quot;server&quot;}],
+    input=[
+        {
+            &quot;role&quot;: &quot;user&quot;,
+            &quot;content&quot;: [
+                {
+                    &quot;type&quot;: &quot;input_video_reference&quot;,
+                    &quot;execution&quot;: &quot;server&quot;,
+                    &quot;file_id&quot;: video_file_id,
+                },
+                {
+                    &quot;type&quot;: &quot;input_text&quot;,
+                    &quot;text&quot;: &quot;Where did each shot land? Include the timestamp of the first bounce after each hit.&quot;,
+                },
+            ],
+        }
+    ],
+)
+print(response.output_text)</code></pre><pre><div class="code-lang">go</div><code>client := openai.NewClient()
+content := []responses.ResponseUserInputContentUnionParam{
+	responses.ResponseUserInputContentParamOfHostedVideoReference(&quot;file-abc123&quot;),
+	responses.ResponseUserInputContentParamOfInputText(
+		&quot;Where did each shot land? Include the timestamp of the first bounce after each hit.&quot;,
+	),
+}
+response, err := client.Responses.New(context.Background(), responses.ResponseNewParams{
+	Model: &quot;gpt-6.3-astra&quot;,
+	Tools: []responses.ToolUnionParam{responses.ToolParamOfVideoRead(&quot;server&quot;)},
+	Input: responses.ResponseNewParamsInputUnion{
+		OfMediaInputItemList: []responses.ResponseMediaInputItemUnionParam{
+			responses.ResponseMediaInputItemParamOfUser(content, &quot;user&quot;),
+		},
+	},
+})
+if err != nil {
+	panic(err)
+}
+fmt.Println(response.OutputText())</code></pre><pre><div class="code-lang">java</div><code>import com.openai.models.responses.*;
+import java.util.List;
+
+var question =
+    &quot;Where did each shot land? Include the timestamp of the first bounce after each hit.&quot;;
+var userMessage =
+    ResponseMediaUserMessage.builder()
+        .role(ResponseMediaUserMessage.Role.USER)
+        .addContent(ResponseHostedVideoReference.builder().fileId(&quot;file-abc123&quot;).build())
+        .addContent(ResponseInputText.builder().text(question).build())
+        .build();
+
+var params =
+    ResponseCreateParams.builder()
+        .model(&quot;gpt-6.3-astra&quot;)
+        .addVideoReadTool(ResponseVideoReadTool.Execution.SERVER)
+        .inputOfMediaInputItemList(List.of(ResponseMediaInputItem.ofUserMessage(userMessage)))
+        .build();
+var response = client.responses().create(params);</code></pre><pre><div class="code-lang">ruby</div><code>require &quot;openai&quot;
+
+client = OpenAI::Client.new
+response = client.responses.create(
+  model: &quot;gpt-6.3-astra&quot;,
+  tools: [
+    {
+      type: :video_read,
+      execution: :server
+    }
+  ],
+  input: [
+    {
+      role: :user,
+      content: [
+        {
+          type: :input_video_reference,
+          execution: :server,
+          file_id: &quot;file-abc123&quot;
+        },
+        {
+          type: :input_text,
+          text: &quot;Where did each shot land? Include the timestamp of the first bounce after each hit.&quot;
+        }
+      ]
+    }
+  ]
+)
+puts(response.output_text)</code></pre><p>OpenAI reads the video and returns the tool calls, their results, and the answer in one response. Keep the file for follow-up questions, then <a href="https://developers.openai.com/api/reference/resources/files/methods/delete" target="_blank" rel="noopener">delete it</a>.</p><h2 id="find-a-moment-in-a-long-video">Find a moment in a long video</h2><p>If the recording has narration, ask the model to use it to narrow the search. For example, “Listen for the presenter to say the price changed. Read the price on screen just before and after that point. Is each price monthly or annual?”</p><p>If the presenter mentions the change at 12:30, the model can inspect frames from 12:29 to 12:31. At two frames per second, that's four frames. Check the returned calls for the exact time ranges, frame rates, and resolutions.</p><h2 id="read-video-in-your-app">Read video in your app</h2><p>To keep the original file in your own storage, have your app send the frames and audio the model requests. Use this option if your project has regional processing restrictions.</p><p>To try this with a trusted local video, run the <a href="https://github.com/openai/openai-python/tree/main/examples/responses/client_side_video_understanding" target="_blank" rel="noopener">Python SDK example for client-side video reads</a>.</p><p>Set the execution mode to <code>client</code> on both the tool and the video reference. Replace the file ID with a <code>video_id</code> your app recognizes, such as <code>checkout</code>.</p><p>The model can ask for the video's metadata or request a segment. For metadata, return the duration, frame dimensions, frame rate, and whether the video has audio.</p><h3 id="example-metadata-response">Example metadata response</h3><p>Copy the call ID from the metadata request and supply the properties of the original recording.</p><pre><div class="code-lang">json snippet=reference reason=&quot;Application response to a client video metadata call&quot;</div><code>{
+  &quot;type&quot;: &quot;video_metadata_call_output&quot;,
+  &quot;execution&quot;: &quot;client&quot;,
+  &quot;call_id&quot;: &quot;call_meta&quot;,
+  &quot;output&quot;: {
+    &quot;duration_seconds&quot;: 12,
+    &quot;width&quot;: 1920,
+    &quot;height&quot;: 1080,
+    &quot;source_fps&quot;: 30,
+    &quot;has_audio&quot;: true
+  }
+}</code></pre><p>This call asks for audio and two frames per second from 1 to 3 seconds into the video. The end timestamp is exclusive.</p><pre><div class="code-lang">json snippet=output reason=&quot;Client video read returned in the response output&quot;</div><code>{
+  &quot;type&quot;: &quot;video_read_call&quot;,
+  &quot;id&quot;: &quot;vrc_123&quot;,
+  &quot;call_id&quot;: &quot;call_123&quot;,
+  &quot;execution&quot;: &quot;client&quot;,
+  &quot;status&quot;: &quot;completed&quot;,
+  &quot;video_id&quot;: &quot;checkout&quot;,
+  &quot;start_seconds&quot;: 1,
+  &quot;end_seconds&quot;: 3,
+  &quot;modalities&quot;: [&quot;frames&quot;, &quot;audio&quot;],
+  &quot;frames&quot;: { &quot;fps&quot;: 2, &quot;size&quot;: { &quot;width&quot;: 768, &quot;height&quot;: 432 } },
+  &quot;compression&quot;: 0.05
+}</code></pre><p>Return four 768 × 432 frames and the two-second audio clip. Copy the <code>call_id</code> into the result and supply complete data URLs in place of the shortened ones below.</p><pre><div class="code-lang">json snippet=reference reason=&quot;Matching video read result in the next Responses request&quot;</div><code>{
+  &quot;type&quot;: &quot;video_read_call_output&quot;,
+  &quot;call_id&quot;: &quot;call_123&quot;,
+  &quot;execution&quot;: &quot;client&quot;,
+  &quot;status&quot;: &quot;completed&quot;,
+  &quot;output&quot;: {
+    &quot;frames&quot;: [
+      { &quot;timestamp_seconds&quot;: 1, &quot;image_url&quot;: &quot;data:image/jpeg;base64,...&quot; },
+      { &quot;timestamp_seconds&quot;: 1.5, &quot;image_url&quot;: &quot;data:image/jpeg;base64,...&quot; },
+      { &quot;timestamp_seconds&quot;: 2, &quot;image_url&quot;: &quot;data:image/jpeg;base64,...&quot; },
+      { &quot;timestamp_seconds&quot;: 2.5, &quot;image_url&quot;: &quot;data:image/jpeg;base64,...&quot; }
+    ],
+    &quot;audio&quot;: { &quot;start_seconds&quot;: 1, &quot;audio_url&quot;: &quot;data:audio/wav;base64,...&quot; }
+  }
+}</code></pre><p>For each completed <code>video_read_call</code>, return the requested <code>modalities</code> in one <code>video_read_call_output</code>.</p><ul><li><strong>Frames.</strong> Sample at <code>frames.fps</code>. Apply <code>frames.crop</code> in source pixels from the top left before resizing to <code>frames.size</code>, if requested. Return inline JPEG or PNG images in strictly increasing timestamp order. Use seconds from the start of the source. Stop before <code>end_seconds</code> or the end of the video, whichever comes first. Preserve the returned <code>compression</code> value, such as <code>0.05</code>, during replay. OpenAI uses it to reduce the context needed for similar frames. It doesn't change the requested frame count or set JPEG quality.</li><li><strong>Audio.</strong> For a source with audio, return one inline WAV or M4A clip starting at the requested <code>start_seconds</code>. It must be at least 12.5 milliseconds long. Omit audio for a silent source when you return frames.</li><li><strong>Unavailable media.</strong> If you can't fulfill the read, return a brief explanation as an <code>output</code> string with the same <code>call_id</code> and <code>status: &quot;completed&quot;</code>. For example, suggest a shorter interval if the result is too large. Keep local paths and private decoder errors out of the message.</li></ul><p>Each image can be up to 50 MiB before encoding. Each audio data URL can be up to 50 MiB. All inline image and audio data URLs in a request, <strong>including replayed items and URL prefixes</strong>, must total less than 512 MiB. Your transport can impose a lower limit.</p><p>Soundtrack clips, including those in earlier read results, also count toward the current <a href="https://developers.openai.com/api/docs/guides/audio-understanding.md#formats-and-limits" target="_blank" rel="noopener">64 MiB limit for decoded audio</a>. If you get <code>audio_too_large</code>, start a new request with a text summary and the time range you need. Omit <code>previous_response_id</code> and earlier clips.</p><h2 id="continue-a-video-request">Continue a video request</h2><p>Send the results in call order with the same model and tools. Repeat until the model answers. What you include in the <a href="https://developers.openai.com/api/docs/guides/conversation-state.md" target="_blank" rel="noopener">next HTTP request</a> depends on whether you store responses.</p><ul><li>If you store responses, set <code>previous_response_id</code> to the ID of the response that requested the reads. Send only the new results as input.</li><li>For stateless requests, including Zero Data Retention, set <code>store</code> to <code>false</code> and add <code>reasoning.encrypted_content</code> to <code>include</code> from the first request. Append the full response output to your previous input, followed by the new results.</li></ul><p>For both hosted and client reads, <a href="https://developers.openai.com/api/docs/guides/background.md" target="_blank" rel="noopener">background mode</a> requires <code>store: false</code>. Include the history in <code>input</code> and omit <code>previous_response_id</code>.</p><p>You can use <a href="https://developers.openai.com/api/docs/guides/compaction.md" target="_blank" rel="noopener">compaction</a> with both hosted and client reads. Return the results of any pending client calls before compacting. Keep the original video available so the model can read it again. If the compacted history no longer includes the video reference, add it to your next user message.</p><h2 id="estimate-cost">Estimate cost</h2><p>You pay for the frames and audio the model processes. There's no separate <a href="https://developers.openai.com/api/docs/pricing.md#built-in-tools" target="_blank" rel="noopener">fee for a video read</a>. If the model requests the same segment twice, count both reads. Replaying an earlier result adds input to the request without creating a new read. Check <a href="https://developers.openai.com/api/docs/guides/prompt-caching.md#monitor-cache-performance" target="_blank" rel="noopener">cache usage</a> to see how much of that input qualified for cached pricing.</p><p>In the <a href="#read-video-in-your-app">client read</a>, the four 768 × 432 frames use about 1,616 image tokens before compression. Two seconds of audio add 40 billable input tokens. Choose <strong>Long</strong> if the full request exceeds 272,000 input tokens.</p><p>The calculator uses <a href="https://developers.openai.com/api/docs/pricing.md#audio-understanding" target="_blank" rel="noopener">Standard input rates</a> for uncached frames and audio. Text input and model output cost extra.</p><h2 id="data-retention-and-file-lifecycle">Data retention and file lifecycle</h2><p>Hosted video processing uses a temporary copy of the uploaded video. With Zero Data Retention enabled, OpenAI deletes this copy after each read. The Files API keeps the original upload until you delete it or it expires.</p><p>To avoid uploading the original video, <a href="#read-video-in-your-app">handle reads in your app</a>. For more information, see <a href="https://developers.openai.com/api/docs/guides/your-data.md#v1responses" target="_blank" rel="noopener">Data controls</a>.</p></main></div><button id="atlas-theme-toggle" type="button" aria-label="切换为浅色主题" aria-pressed="false">☀️ 浅色</button>
+<script id="atlas-theme-script">
+(()=>{
+  const root=document.documentElement;
+  const button=document.getElementById('atlas-theme-toggle');
+  button.addEventListener('click',()=>{
+    const light=root.dataset.theme!=='light';
+    root.dataset.theme=light?'light':'dark';
+    button.textContent=light?'🌙 深色':'☀️ 浅色';
+    button.setAttribute('aria-pressed',String(light));
+    button.setAttribute('aria-label',light?'切换为深色主题':'切换为浅色主题');
+    window.dispatchEvent(new Event('atlas-theme-change'));
+  });
+})();
+</script></body></html>
