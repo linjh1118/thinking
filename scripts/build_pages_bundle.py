@@ -43,7 +43,11 @@ def build(output, revision):
     assert not output.exists(), output
     assert not output.resolve().is_relative_to(ROOT.resolve()), 'Use an outside staging directory'
     names = tracked_files()
-    media = {name for name in names if name.startswith('base-model-atlas/') and Path(name).suffix.lower() in RASTER}
+    # Check screenshots are small published deliverables with historical direct URLs.
+    # Preserve those URLs; offload only the larger model/library image inventory.
+    media = {name for name in names if name.startswith('base-model-atlas/')
+             and not name.startswith('base-model-atlas/checks/')
+             and Path(name).suffix.lower() in RASTER}
     raw_base = 'https://raw.githubusercontent.com/linjh1118/thinking/' + revision + '/'
     references = {}
     unchanged = 0
