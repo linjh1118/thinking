@@ -1,0 +1,437 @@
+<!doctype html><html lang="zh-CN" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Persistent reasoning · BrainHao</title><style>
+:root{--bg:#0b0d12;--panel:#11151d;--line:#283244;--text:#e8edf6;--muted:#8d99ad;--accent:#a78bfa}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(circle at 70% -15%,#4338ca2b,transparent 34%),var(--bg);color:var(--text);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}.app{max-width:1320px;margin:auto;display:grid;grid-template-columns:290px minmax(0,820px);gap:56px;padding:42px 28px 100px}.rail{position:sticky;top:24px;align-self:start;max-height:calc(100vh - 48px);overflow:auto;padding:24px;border:1px solid var(--line);border-radius:20px;background:#11151dcc}.back,.rail nav a{display:block;color:#aeb9ca;text-decoration:none}.vault{font-size:10px;letter-spacing:.18em;color:#8ab4ff;margin:34px 0 12px}.rail h2{font-size:20px;line-height:1.3;margin:0 0 12px}.meta{font-size:11px;line-height:1.7;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:16px}.rail nav a{font-size:12px;padding:6px 0}.rail nav .toc-l3{padding-left:12px;color:#748096}.note{min-width:0;font-family:ui-serif,"Source Han Serif SC","Noto Serif CJK SC",Georgia,serif;font-size:17px;line-height:1.86}.note h1,.note h2,.note h3,.note h4{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:-.025em;scroll-margin-top:24px}.note h1{font-size:clamp(42px,7vw,72px);line-height:1.05;margin:16px 0 42px}.note h2{font-size:30px;margin:58px 0 18px;padding-bottom:10px;border-bottom:1px solid var(--line)}.note h3{font-size:22px;margin:38px 0 12px}.note p{margin:16px 0}.note a{color:#9db7ff;text-decoration:none;border-bottom:1px solid #9db7ff55}.wikilink{font-family:Inter,sans-serif;color:#b9a4ff!important}.unresolved{opacity:.72}.callout{margin:24px 0;padding:18px 20px;border-left:4px solid var(--accent);border-radius:0 14px 14px 0;background:#a78bfa12;font-family:Inter,sans-serif;font-size:15px}.callout-title{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#c4b5fd;margin-bottom:8px}.callout.insight{--accent:#2dd4bf;background:#2dd4bf12}.callout.tldr{--accent:#60a5fa;background:#60a5fa12}blockquote{margin:20px 0;padding:8px 20px;color:#b9c2d1;border-left:2px solid #475569}pre{position:relative;background:#0a0d13;border:1px solid #252e3e;border-radius:14px;padding:38px 18px 18px;overflow:auto;font-size:13px;line-height:1.65}.code-lang{position:absolute;top:10px;right:14px;color:#68758a;font-family:Inter,sans-serif;font-size:10px;text-transform:uppercase}.note code{font-family:"SFMono-Regular",Consolas,monospace}.note p code,.note li code{background:#202737;padding:2px 6px;border-radius:5px;font-size:.84em}.note img{max-width:100%;height:auto;border-radius:14px;border:1px solid var(--line)}.table-wrap{overflow:auto;margin:24px 0;border:1px solid var(--line);border-radius:14px}table{border-collapse:collapse;width:100%;font-family:Inter,sans-serif;font-size:13px}th,td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{background:#171d28;color:#cdd6e5}tr:last-child td{border-bottom:0}li{margin:7px 0}@media(max-width:900px){.app{grid-template-columns:1fr;padding:20px;gap:28px}.rail{position:relative;top:0;max-height:none}.rail nav{display:none}.note{font-size:16px}}
+</style><style id="atlas-theme-style">
+html{color-scheme:dark}
+#atlas-theme-toggle{position:fixed;top:14px;right:18px;z-index:10000;display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:9px 14px;border:1px solid #53617b;border-radius:999px;background:#182234;color:#f1f5ff;box-shadow:0 4px 18px #0003;font:600 13px/1.2 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;cursor:pointer}
+#atlas-theme-toggle:hover{border-color:#a2b8ee}
+#atlas-theme-toggle:focus-visible{outline:3px solid #79b7ff;outline-offset:3px}
+.topbar,.crumb{padding-right:136px}
+html[data-theme="light"]{color-scheme:light;--bg:#f5f7fb;--panel:#ffffff;--panel2:#edf1f8;--line:#cbd5e1;--text:#172338;--muted:#4b5d75;--accent:#6243b5}
+html[data-theme="light"] body{background:radial-gradient(circle at 55% -10%,#dce5ff88,transparent 34%),#f5f7fb;color:#172338}
+html[data-theme="light"] #atlas-theme-toggle{background:#fff;color:#172338;border-color:#8090aa}
+html[data-theme="light"] :is(.rail,.stat,.doc,.card2,.datecard,.box,.recent-releases,.branch,.repo,.next,.control,.panel,.panel-head,.toolbar){background:#fff;color:#172338;border-color:#cbd5e1}
+html[data-theme="light"] .controls{background:#f5f7fbf2}
+html[data-theme="light"] :is(.search,.chip,.button,.ghost,.variant,select){background:#edf1f8;color:#253b5a;border-color:#bdc9da}
+html[data-theme="light"] :is(.chip.active,.button.primary){background:#304b8b;color:#fff;border-color:#304b8b}
+html[data-theme="light"] :is(.brand,.hero p,.lead,.lead2,.footnote,.team p,.meta,.stat span,.leaf time,.leaf .status,.branch-pack>summary,.lane-title,.empty,.legend,.recent-note,.recent-head p,.recent-releases details,.recent-scroll small,.rail nav a,.back,.crumb a,blockquote){color:#4b5d75}
+html[data-theme="light"] :is(.kicker,.vault,.callout-title,.recent-head h2){color:#315aa3}
+html[data-theme="light"] :is(.note a,.recent-scroll a,.recent-links a,.box a,.open){color:#2455ad}
+html[data-theme="light"] .wikilink{color:#6741a5!important}
+html[data-theme="light"] .recent-links .recent-note{color:#136344}
+html[data-theme="light"] :is(th,.recent-scroll th){background:#e5ecf6;color:#2a4162}
+html[data-theme="light"] :is(th,td,.recent-scroll th,.recent-scroll td,.branch-pack,.branch-lane){border-color:#cbd5e1}
+html[data-theme="light"] pre{background:#e9eef6;color:#25334a;border-color:#bdc9da}
+html[data-theme="light"] :is(.note p code,.note li code,code){background:#e9eef6;color:#25334a}
+html[data-theme="light"] .code-lang{color:#53657e}
+html[data-theme="light"] .callout{background:#ede7fa}
+html[data-theme="light"] .callout.tldr{background:#e1edfc}
+html[data-theme="light"] .callout.insight{background:#dcf3ee}
+html[data-theme="light"] .badge{background:#e0e9f8;color:#304b76}
+html[data-theme="light"] .leaf:before{border-color:#fff}
+html[data-theme="light"] :is(.branch-name,.team h2,.leaf:hover b){color:color-mix(in srgb,var(--team),#172338 58%)}
+html[data-theme="light"] .branch-scroll .leaf b{color:#172338}
+/* Survey tree originally used a paper palette; use a true dark first view. */
+html[data-theme="dark"] body:has(.forest){background:#0f1117;color:#e8edf6;background-image:none}
+html[data-theme="dark"] .forest :is(.team-box,.trunk a,.twig a){background:#171d28;color:#e8edf6;border-color:#3c485e}
+html[data-theme="dark"] .forest :is(.trunk,.twig){border-color:#3c485e}
+html[data-theme="dark"] body:has(.forest) .nav a{background:#171d28;color:#aec8ff;border-color:#4a5870}
+html[data-theme="light"] :is(.team-box,.grid>article,.trunk a,.twig a,.audit-main a,.audit-branch a){background:#fff;color:#253b5a;border-color:#bdc9da}
+html[data-theme="light"] :is(.lead,.lead2,.sub,.recent-releases p,.recent-status,.recent-heading>span,.lane-title,.branch-label){color:#4b5d75!important}
+html[data-theme="light"] :is(.card,.doc-card){background:#fff;color:#172338;border-color:#cbd5e1}
+html[data-theme="light"] :is(.card p,.doc-card p,.card h2,.doc-card h2){color:#253b5a}
+/* Preserve the original AgentScaler dimensions/type; only alternate colors. */
+html[data-theme="light"] .poster{background:#faf8f4;color:#30251e}
+html[data-theme="light"] .poster :is(.bottom-strip,.fig-cap){background:#f0e9df}
+html[data-theme="light"] .poster :is(p.body,.gap-box p,.stage-item p,.trick-box p,.bstrip p,.rtable td,.ood-table td,.abl-card .adesc){color:#463c34}
+html[data-theme="light"] .poster :is(.sec-head h2,.gap-box .title,.stitle,.flabel,.trick-title,.hl,.rtable td.left,.ood-table td.left,.abl-card .aname){color:#785011}
+html[data-theme="light"] .poster :is(.rtable .ours td,.ood-table .ours td,.rtable .cat td){background:#fff0cb;color:#624209}
+html[data-theme="light"] .poster :is(.rtable th,.ood-table th){background:#eadac2;color:#543a17}
+html[data-theme="light"] .poster :is(.abl-card,.formula-box){background:#f4ede3;border-color:#d8c5aa}
+html[data-theme="light"] .poster :is(.fig-cap,.bhead){color:#65584c}
+html[data-theme="light"] .poster :is(.hl,.stitle,.trick-title,.flabel){color:#785011!important}
+html[data-theme="light"] .quality-warning .callout-title{color:#805000!important}
+html[data-theme="light"] .poster :is(.backlinks a,.adelta){color:#9b5108}
+html[data-theme="light"] .poster .score-box .sub{color:#e7d9c8}
+html[data-theme="light"] .poster .score-box .num{color:#fbbf24}
+html[data-theme="light"] mjx-container,html[data-theme="light"] mjx-container *{color:#3d3026!important}
+html[data-theme="light"] mjx-container svg,html[data-theme="light"] mjx-container svg *{fill:#3d3026!important}
+@media(max-width:700px){#atlas-theme-toggle{top:10px;right:10px}.topbar{padding-top:42px;padding-right:0}.crumb{padding-top:42px;padding-right:0}}
+</style></head><body><div class="app"><aside class="rail"><a class="back" href="../../../../library.html">← 资料馆</a><div class="vault">BRAINHAO / NOTE</div><h2>Persistent reasoning</h2><div class="meta">note · <br></div><nav><a class="toc-l1" href="#persistent-reasoning">Persistent reasoning</a><a class="toc-l2" href="#using-persistent-reasoning">Using persistent reasoning</a><a class="toc-l2" href="#persistent-reasoning-versus-reasoning-effort">Persistent reasoning versus reasoning effort</a><a class="toc-l2" href="#steer-the-model-while-it-works">Steer the model while it works</a><a class="toc-l2" href="#read-timing-items">Read timing items</a><a class="toc-l2" href="#manage-a-deadline-across-requests">Manage a deadline across requests</a><a class="toc-l3" href="#renew-a-deadline-before-the-model-finishes">Renew a deadline before the model finishes</a><a class="toc-l2" href="#handle-an-expired-deadline">Handle an expired deadline</a><a class="toc-l2" href="#limitations">Limitations</a></nav></aside><main class="note"><h1 id="persistent-reasoning">Persistent reasoning</h1><blockquote>For the complete documentation index, see <a href="https://developers.openai.com/llms.txt">llms.txt</a>. Markdown versions of documentation pages are available by appending <code>.md</code> to the page URL.</blockquote><p>Persistent mode gives <a href="https://developers.openai.com/api/docs/models/gpt-6.3-astra" target="_blank" rel="noopener">GPT-6.3 Astra</a> more time to work on a single task than it would typically spend, even at <code>max</code> reasoning effort. It allows Astra to question its assumptions and use what it learns from each attempt to improve the next. Astra can work for up to 24 hours to work on complex tasks, like code migrations or game development, or monitor long running jobs.</p><p>Persistent reasoning is in beta in the Responses API. The API may change.</p><h2 id="using-persistent-reasoning">Using persistent reasoning</h2><p>When you <a href="https://developers.openai.com/api/reference/resources/responses/methods/create" target="_blank" rel="noopener">create a model response</a>, set <code>reasoning.experimental.persistent.deadline</code> to <code>&quot;24h&quot;</code>, the only supported value. Include the hosted <code>clock</code> tool and leave <a href="#persistent-reasoning-versus-reasoning-effort">reasoning effort</a> unset.</p><p>Plan a soccer season</p><pre><div class="code-lang">bash</div><code>curl -fsS https://api.openai.com/v1/responses \
+  -H &quot;Authorization: Bearer $OPENAI_API_KEY&quot; \
+  --json &#x27;{
+    &quot;model&quot;: &quot;gpt-6.3-astra&quot;,
+    &quot;background&quot;: true,
+    &quot;input&quot;: &quot;Schedule an 11-week soccer season for 12 teams. Each team plays once a week and faces every other team once. Balance home and away games and check for conflicts.&quot;,
+    &quot;tools&quot;: [{ &quot;type&quot;: &quot;clock&quot; }],
+    &quot;reasoning&quot;: { &quot;experimental&quot;: { &quot;persistent&quot;: { &quot;deadline&quot;: &quot;24h&quot; } } }
+  }&#x27;</code></pre><pre><div class="code-lang">typescript</div><code>import OpenAI from &quot;openai&quot;;
+
+const client = new OpenAI();
+let response = await client.responses.create({
+  model: &quot;gpt-6.3-astra&quot;,
+  background: true,
+  input:
+    &quot;Schedule an 11-week soccer season for 12 teams. Each team plays once a week and faces every other team once. Balance home and away games and check for conflicts.&quot;,
+  tools: [{ type: &quot;clock&quot; }],
+  reasoning: { experimental: { persistent: { deadline: &quot;24h&quot; } } },
+});</code></pre><pre><div class="code-lang">python</div><code>from openai import OpenAI
+
+client = OpenAI()
+response = client.responses.create(
+    model=&quot;gpt-6.3-astra&quot;,
+    background=True,
+    input=(
+        &quot;Schedule an 11-week soccer season for 12 teams. Each team plays once a week &quot;
+        &quot;and faces every other team once. Balance home and away games and check for conflicts.&quot;
+    ),
+    tools=[{&quot;type&quot;: &quot;clock&quot;}],
+    reasoning={&quot;experimental&quot;: {&quot;persistent&quot;: {&quot;deadline&quot;: &quot;24h&quot;}}},
+)</code></pre><pre><div class="code-lang">go</div><code>client := openai.NewClient()
+ctx := context.Background()
+response, err := client.Responses.New(ctx, responses.ResponseNewParams{
+	Model:      &quot;gpt-6.3-astra&quot;,
+	Background: openai.Bool(true),
+	Input: responses.ResponseNewParamsInputUnion{
+		OfString: openai.String(&quot;Schedule an 11-week soccer season for 12 teams. &quot; +
+			&quot;Each team plays once a week and faces every other team once. &quot; +
+			&quot;Balance home and away games and check for conflicts.&quot;),
+	},
+	Tools: []responses.ToolUnionParam{{OfClock: &amp;responses.ClockToolParam{}}},
+	Reasoning: openai.ReasoningParam{
+		Experimental: openai.ReasoningExperimentalParam{
+			Persistent: openai.ReasoningExperimentalPersistentParam{Deadline: &quot;24h&quot;},
+		},
+	},
+})
+if err != nil {
+	panic(err)
+}</code></pre><pre><div class="code-lang">java</div><code>import com.openai.models.Reasoning;
+import com.openai.models.Reasoning.Experimental.Persistent;
+import com.openai.models.responses.*;
+
+var persistent = Persistent.builder().deadline(Persistent.Deadline._24H).build();
+var settings = Reasoning.Experimental.builder().persistent(persistent).build();
+var params =
+    ResponseCreateParams.builder()
+        .model(&quot;gpt-6.3-astra&quot;)
+        .background(true)
+        .input(
+            &quot;Schedule an 11-week soccer season for 12 teams. Each team plays once a week&quot;
+                + &quot; and faces every other team once. Balance home and away games and check&quot;
+                + &quot; for conflicts.&quot;)
+        .addTool(ClockTool.builder().build())
+        .reasoning(Reasoning.builder().experimental(settings).build())
+        .build();
+
+var response = client.responses().create(params);</code></pre><pre><div class="code-lang">ruby</div><code>require &quot;openai&quot;
+
+client = OpenAI::Client.new
+response = client.responses.create(
+  model: &quot;gpt-6.3-astra&quot;,
+  background: true,
+  input: &quot;Schedule an 11-week soccer season for 12 teams. Each team plays once a week and faces every other team once. Balance home and away games and check for conflicts.&quot;,
+  tools: [{ type: :clock }],
+  reasoning: { experimental: { persistent: { deadline: &quot;24h&quot; } } }
+)</code></pre><h2 id="persistent-reasoning-versus-reasoning-effort">Persistent reasoning versus reasoning effort</h2><p>You can use a fixed <a href="https://developers.openai.com/api/docs/guides/reasoning.md" target="_blank" rel="noopener">reasoning effort</a> or persistent reasoning, but not both in the same request. High <strong>reasoning efforts</strong> encourage the model to spend more reasoning tokens on a task, such as diagnosing a bug. <strong>Persistent reasoning</strong> lets the model manage its time across repeated attempts to fix the bug and verify the fix before the deadline.</p><p>Persistent reasoning is especially useful for tasks where the model can evaluate its own progress, such as refining a design, resolving scheduling conflicts, or testing a solution against each constraint.</p><p>The two requests below use the same prompt and run in the background. The first sets <code>effort</code> to <code>&quot;high&quot;</code>. The second omits <code>effort</code>, sets <code>deadline</code> to <code>&quot;24h&quot;</code>, and adds the <code>clock</code> tool.</p><p>Fix a leap year calculation</p><pre><div class="code-lang">bash</div><code>curl -fsS https://api.openai.com/v1/responses \
+  -H &quot;Authorization: Bearer $OPENAI_API_KEY&quot; \
+  --json &#x27;{
+    &quot;model&quot;: &quot;gpt-6.3-astra&quot;,
+    &quot;input&quot;: &quot;Fix `year % 4 == 0` to detect leap years. Check 1900, 2000, and 2024.&quot;,
+    &quot;background&quot;: true,
+    &quot;reasoning&quot;: { &quot;effort&quot;: &quot;high&quot; }
+  }&#x27;</code></pre><pre><div class="code-lang">typescript</div><code>const high = await client.responses.create({
+  model: &quot;gpt-6.3-astra&quot;,
+  input:
+    &quot;Fix `year % 4 == 0` to detect leap years. Check 1900, 2000, and 2024.&quot;,
+  background: true,
+  reasoning: { effort: &quot;high&quot; },
+});</code></pre><pre><div class="code-lang">python</div><code>high = client.responses.create(
+    model=&quot;gpt-6.3-astra&quot;,
+    input=&quot;Fix `year % 4 == 0` to detect leap years. Check 1900, 2000, and 2024.&quot;,
+    background=True,
+    reasoning={&quot;effort&quot;: &quot;high&quot;},
+)</code></pre><pre><div class="code-lang">go</div><code>client := openai.NewClient()
+response, err := client.Responses.New(context.Background(), responses.ResponseNewParams{
+	Model: &quot;gpt-6.3-astra&quot;,
+	Input: responses.ResponseNewParamsInputUnion{
+		OfString: openai.String(&quot;Fix `year % 4 == 0` to detect leap years. Check 1900, 2000, and 2024.&quot;),
+	},
+	Background: openai.Bool(true),
+	Reasoning:  openai.ReasoningParam{Effort: openai.ReasoningEffortHigh},
+})
+if err != nil {
+	panic(err)
+}
+fmt.Println(response.ID)</code></pre><pre><div class="code-lang">java</div><code>var high =
+    ResponseCreateParams.builder()
+        .model(&quot;gpt-6.3-astra&quot;)
+        .input(&quot;Fix `year % 4 == 0` to detect leap years. Check 1900, 2000, and 2024.&quot;)
+        .background(true)
+        .reasoning(Reasoning.builder().effort(ReasoningEffort.HIGH).build())
+        .build();
+System.out.println(client.responses().create(high).idOrThrow());</code></pre><pre><div class="code-lang">ruby</div><code>high = client.responses.create(
+  model: &quot;gpt-6.3-astra&quot;,
+  input: &quot;Fix `year % 4 == 0` to detect leap years. Check 1900, 2000, and 2024.&quot;,
+  background: true,
+  reasoning: { effort: :high }
+)</code></pre><p>Fix a leap year calculation</p><pre><div class="code-lang">bash</div><code>curl -fsS https://api.openai.com/v1/responses \
+  -H &quot;Authorization: Bearer $OPENAI_API_KEY&quot; \
+  --json &#x27;{
+    &quot;model&quot;: &quot;gpt-6.3-astra&quot;,
+    &quot;input&quot;: &quot;Fix `year % 4 == 0` to detect leap years. Check 1900, 2000, and 2024.&quot;,
+    &quot;background&quot;: true,
+    &quot;reasoning&quot;: { &quot;experimental&quot;: { &quot;persistent&quot;: { &quot;deadline&quot;: &quot;24h&quot; } } },
+    &quot;tools&quot;: [{ &quot;type&quot;: &quot;clock&quot; }]
+  }&#x27;</code></pre><pre><div class="code-lang">typescript</div><code>const persistent = await client.responses.create({
+  model: &quot;gpt-6.3-astra&quot;,
+  input:
+    &quot;Fix `year % 4 == 0` to detect leap years. Check 1900, 2000, and 2024.&quot;,
+  background: true,
+  reasoning: { experimental: { persistent: { deadline: &quot;24h&quot; } } },
+  tools: [{ type: &quot;clock&quot; }],
+});</code></pre><pre><div class="code-lang">python</div><code>persistent = client.responses.create(
+    model=&quot;gpt-6.3-astra&quot;,
+    input=&quot;Fix `year % 4 == 0` to detect leap years. Check 1900, 2000, and 2024.&quot;,
+    background=True,
+    reasoning={&quot;experimental&quot;: {&quot;persistent&quot;: {&quot;deadline&quot;: &quot;24h&quot;}}},
+    tools=[{&quot;type&quot;: &quot;clock&quot;}],
+)</code></pre><pre><div class="code-lang">go</div><code>client := openai.NewClient()
+response, err := client.Responses.New(context.Background(), responses.ResponseNewParams{
+	Model: &quot;gpt-6.3-astra&quot;,
+	Input: responses.ResponseNewParamsInputUnion{
+		OfString: openai.String(&quot;Fix `year % 4 == 0` to detect leap years. Check 1900, 2000, and 2024.&quot;),
+	},
+	Background: openai.Bool(true),
+	Tools:      []responses.ToolUnionParam{{OfClock: &amp;responses.ClockToolParam{}}},
+	Reasoning: openai.ReasoningParam{
+		Experimental: openai.ReasoningExperimentalParam{
+			Persistent: openai.ReasoningExperimentalPersistentParam{Deadline: &quot;24h&quot;},
+		},
+	},
+})
+if err != nil {
+	panic(err)
+}
+fmt.Println(response.ID)</code></pre><pre><div class="code-lang">java</div><code>var persistent = Persistent.builder().deadline(Persistent.Deadline._24H).build();
+var settings = Reasoning.Experimental.builder().persistent(persistent).build();
+var request =
+    ResponseCreateParams.builder()
+        .model(&quot;gpt-6.3-astra&quot;)
+        .input(&quot;Fix `year % 4 == 0` to detect leap years. Check 1900, 2000, and 2024.&quot;)
+        .background(true)
+        .reasoning(Reasoning.builder().experimental(settings).build())
+        .addTool(ClockTool.builder().build())
+        .build();
+System.out.println(client.responses().create(request).idOrThrow());</code></pre><pre><div class="code-lang">ruby</div><code>persistent = client.responses.create(
+  model: &quot;gpt-6.3-astra&quot;,
+  input: &quot;Fix `year % 4 == 0` to detect leap years. Check 1900, 2000, and 2024.&quot;,
+  background: true,
+  reasoning: { experimental: { persistent: { deadline: &quot;24h&quot; } } },
+  tools: [{ type: :clock }]
+)</code></pre><p>You can use <a href="https://developers.openai.com/api/docs/guides/background.md" target="_blank" rel="noopener">background mode</a> to run the request asynchronously and retrieve the result later. When using background mode, the request may spend some time in the queue before it gets picked up for inference. This time spent in the queue counts towards the deadline you set when creating the request.</p><p>Persistent reasoning can increase token usage and cost. You may want to compare output quality and <a href="https://developers.openai.com/api/docs/guides/reasoning.md#controlling-costs" target="_blank" rel="noopener">token usage</a> between using a reasoning effort setting and using persistent reasoning before making a decision on what to use at scale.</p><h2 id="steer-the-model-while-it-works">Steer the model while it works</h2><p>When using the Responses API with <a href="https://developers.openai.com/api/docs/guides/websocket-mode.md" target="_blank" rel="noopener">WebSockets</a>, you can use <a href="https://developers.openai.com/api/docs/guides/steering.md" target="_blank" rel="noopener">Mid-turn steering</a> to steer the model as it pursues a goal.</p><p>Steering messages that are sent mid-turn don't extend the deadline. If the steering message only arrives once the model finishes its existing turn, your update starts a new turn with a fresh 24-hour window.</p><p>Here is an example of steering the soccer scheduling task mid-turn:</p><p>Add a scheduling constraint</p><pre><div class="code-lang">typescript</div><code>import OpenAI from &quot;openai&quot;;
+import { ResponsesWS } from &quot;openai/resources/responses/ws&quot;;
+
+const ws = new ResponsesWS(new OpenAI());
+ws.once(&quot;response.created&quot;, ({ response }) =&gt; {
+  ws.send({
+    type: &quot;response.steer&quot;,
+    previous_response_id: response.id,
+    input: &quot;Make sure no team plays three consecutive away games.&quot;,
+  });
+});
+
+ws.send({
+  type: &quot;response.create&quot;,
+  model: &quot;gpt-6.3-astra&quot;,
+  store: false,
+  reasoning: { experimental: { persistent: { deadline: &quot;24h&quot; } } },
+  tools: [{ type: &quot;clock&quot; }],
+  input:
+    &quot;Schedule an 11-week soccer season for 12 teams. Each team plays once a week and faces every other team once. Balance home and away games and check for conflicts. End with a brief check of each constraint.&quot;,
+});</code></pre><pre><div class="code-lang">python</div><code>from openai import OpenAI
+
+client = OpenAI()
+with client.responses.connect() as ws:
+    ws.response.create(
+        model=&quot;gpt-6.3-astra&quot;,
+        store=False,
+        reasoning={&quot;experimental&quot;: {&quot;persistent&quot;: {&quot;deadline&quot;: &quot;24h&quot;}}},
+        tools=[{&quot;type&quot;: &quot;clock&quot;}],
+        input=(
+            &quot;Schedule an 11-week soccer season for 12 teams. Each team plays once &quot;
+            &quot;a week and faces every other team once. Balance home and away games &quot;
+            &quot;and check for conflicts. End with a brief check of each constraint.&quot;
+        ),
+    )
+    original_id = None
+    for event in ws:
+        if event.type == &quot;response.created&quot; and original_id is None:
+            original_id = event.response.id
+            ws.response.steer(
+                previous_response_id=original_id,
+                input=&quot;Make sure no team plays three consecutive away games.&quot;,
+            )
+        elif event.type == &quot;response.completed&quot; and event.response.id != original_id:
+            print(event.response.output_text)
+            break</code></pre><pre><div class="code-lang">go</div><code>client := openai.NewClient()
+ctx := context.Background()
+conn, err := client.Responses.Connect(ctx, responses.ResponseConnectionOptions{})
+if err != nil {
+	panic(err)
+}
+defer conn.Close()
+
+err = conn.Create(ctx, responses.ResponsesClientEventResponseCreateParam{
+	Model: &quot;gpt-6.3-astra&quot;,
+	Store: openai.Bool(false),
+	Input: responses.ResponsesClientEventResponseCreateInputUnionParam{
+		OfString: openai.String(&quot;Schedule an 11-week soccer season for 12 teams. &quot; +
+			&quot;Each team plays once a week and faces every other team once. &quot; +
+			&quot;Balance home and away games and check for conflicts. &quot; +
+			&quot;End with a brief check of each constraint.&quot;),
+	},
+	Tools: []responses.ToolUnionParam{{OfClock: &amp;responses.ClockToolParam{}}},
+	Reasoning: openai.ReasoningParam{
+		Experimental: openai.ReasoningExperimentalParam{
+			Persistent: openai.ReasoningExperimentalPersistentParam{Deadline: &quot;24h&quot;},
+		},
+	},
+})
+if err != nil {
+	panic(err)
+}
+
+var originalID string
+for originalID == &quot;&quot; {
+	event, err := conn.Recv(ctx)
+	if err != nil {
+		panic(err)
+	}
+	switch event.Type {
+	case &quot;response.created&quot;:
+		originalID = event.OfResponsesServerEventResponseWsCreated.Response.ID
+	case &quot;response.failed&quot;, &quot;error&quot;:
+		panic(event.Type)
+	}
+}
+err = conn.Send(ctx, responses.ResponsesClientEventParamOfResponseSteer(
+	&quot;Make sure no team plays three consecutive away games.&quot;, originalID,
+))
+if err != nil {
+	panic(err)
+}</code></pre><pre><div class="code-lang">java</div><code>import com.openai.models.Reasoning;
+import com.openai.models.Reasoning.Experimental.Persistent;
+import com.openai.models.responses.*;
+
+var persistent = Persistent.builder().deadline(Persistent.Deadline._24H).build();
+var settings = Reasoning.Experimental.builder().persistent(persistent).build();
+var request =
+    ResponsesClientEvent.ResponseCreate.builder()
+        .model(&quot;gpt-6.3-astra&quot;)
+        .store(false)
+        .reasoning(Reasoning.builder().experimental(settings).build())
+        .addTool(ClockTool.builder().build())
+        .input(
+            &quot;Schedule an 11-week soccer season for 12 teams. Each team plays once a week&quot;
+                + &quot; and faces every other team once. Balance home and away games and check&quot;
+                + &quot; for conflicts. End with a brief check of each constraint.&quot;)
+        .build();
+
+var socket = client.responses().connect();
+
+socket.send(ResponsesClientEvent.ofResponseCreate(request));
+ResponsesServerEvent event;
+do {
+  event = socket.receive();
+  if (event.isError() || event.isResponseFailed()) {
+    throw new IllegalStateException(event.toString());
+  }
+} while (!event.isResponseCreated());
+
+var originalId = event.asResponseCreated().responseOrThrow().idOrThrow();
+var update =
+    ResponseSteerEvent.builder()
+        .previousResponseId(originalId)
+        .input(&quot;Make sure no team plays three consecutive away games.&quot;)
+        .build();
+socket.send(ResponsesClientEvent.ofResponseSteer(update));</code></pre><pre><div class="code-lang">ruby</div><code>require &quot;async&quot;
+require &quot;openai&quot;
+
+client = OpenAI::Client.new
+Sync do
+  client.responses.connect do |ws|
+    ws.response.create(
+      model: &quot;gpt-6.3-astra&quot;,
+      store: false,
+      input: &quot;Schedule an 11-week soccer season for 12 teams. Each team plays once a week and faces every other team once. Balance home and away games and check for conflicts. End with a brief check of each constraint.&quot;,
+      tools: [{ type: :clock }],
+      reasoning: { experimental: { persistent: { deadline: &quot;24h&quot; } } }
+    )
+
+    original_id = &quot;&quot;
+    loop do
+      event = ws.receive
+      raise &quot;Connection closed before the updated response finished&quot; unless event
+
+      case event
+      when OpenAI::Responses::ResponseCreatedEvent
+        next unless original_id.empty?
+
+        original_id = event.response.id
+        ws.send_event(
+          type: &quot;response.steer&quot;,
+          previous_response_id: original_id,
+          input: &quot;Make sure no team plays three consecutive away games.&quot;
+        )
+      when OpenAI::Responses::ResponseCompletedEvent
+        next if event.response.id == original_id
+
+        puts(event.response.output_text)
+        break
+
+      end
+    end
+  end
+end</code></pre><p>The API sends <code>response.steer.accepted</code> when it queues your update. Keep listening for the next <code>response.created</code> event, which gives you the new response ID. <a href="https://developers.openai.com/api/docs/guides/steering.md" target="_blank" rel="noopener">Learn more about mid-turn steering</a>.</p><h2 id="read-timing-items">Read timing items</h2><p>The API returns the absolute UTC cutoff in a <code>reasoning_deadline</code> item. Each <code>current_time_reminder</code> shows the current time. When the model checks the hosted clock, the API returns a <code>clock_call</code> and a <code>clock_call_output</code> with the same <code>call_id</code>. You don't need to send a tool result for the clock.</p><p>In this response excerpt, the turn starts at 14:00 UTC on December 7. When the model checks the time at 14:20, it has 23 hours and 40 minutes left.</p><pre><div class="code-lang">json</div><code>{
+  &quot;output&quot;: [
+    {
+      &quot;type&quot;: &quot;reasoning_deadline&quot;,
+      &quot;id&quot;: &quot;rd_1&quot;,
+      &quot;deadline&quot;: &quot;2026-12-08T14:00:00Z&quot;,
+      &quot;reason&quot;: &quot;activated&quot;
+    },
+    {
+      &quot;type&quot;: &quot;current_time_reminder&quot;,
+      &quot;id&quot;: &quot;ctr_1&quot;,
+      &quot;current_time&quot;: &quot;2026-12-07T14:00:00Z&quot;
+    },
+    {
+      &quot;type&quot;: &quot;clock_call&quot;,
+      &quot;id&quot;: &quot;cc_1&quot;,
+      &quot;call_id&quot;: &quot;call_1&quot;
+    },
+    {
+      &quot;type&quot;: &quot;clock_call_output&quot;,
+      &quot;id&quot;: &quot;cco_1&quot;,
+      &quot;call_id&quot;: &quot;call_1&quot;,
+      &quot;output&quot;: &quot;2026-12-07T14:20:00Z&quot;
+    }
+  ]
+}</code></pre><h2 id="manage-a-deadline-across-requests">Manage a deadline across requests</h2><p>To retain the deadline across requests, you should repeat the original <code>reasoning</code> settings and <code>tools</code>, including <code>clock</code>, on each continuation. How you supply the history depends on your preferred integration path:</p><ul><li><strong>Stored response.</strong> Set <code>previous_response_id</code> to the last response's <code>id</code>. Send only new input, such as a <code>function_call_output</code> with the matching <code>call_id</code>.</li><li><strong>Stateless HTTP.</strong> Set <code>store: false</code> and add <code>reasoning.encrypted_content</code> to <code>include</code> from the first request. Wait for each response to finish, including in background mode. Append every item in <code>response.output</code> to the previous input in order, then append the new input. Preserve timing items, encrypted reasoning, assistant <code>phase</code> values, and tool calls and results.</li><li><strong>WebSocket.</strong> With <code>store: false</code>, you can still use the latest ID on the active connection for that stream. Keep the same replayable history as for stateless HTTP. If you reconnect or get <code>previous_response_not_found</code>, omit <code>previous_response_id</code> and <a href="https://developers.openai.com/api/docs/guides/websocket-mode.md#reconnect-and-recover" target="_blank" rel="noopener">replay the history</a>.</li></ul><p>In each response, look for a <code>reasoning_deadline</code> item in the <code>output</code> array. Compare <code>deadline</code> with the previous UTC cutoff and use the table below to interpret <code>reason</code>. If there's no new item, the previous deadline still applies.</p><div class="table-wrap"><table><thead><tr><th>Event</th><th>Deadline</th><th>Reason</th></tr></thead><tbody><tr><td>You enable persistent reasoning.</td><td>Starts a 24-hour window</td><td><code>activated</code></td></tr><tr><td>A user starts a new turn after the model's final answer.</td><td>Renews for 24 hours</td><td><code>turn_start</code></td></tr><tr><td>You explicitly set persistent reasoning again with <code>configuration_update</code>.</td><td>Renews for 24 hours</td><td><code>updated</code></td></tr><tr><td>You return a tool result or add instructions while the model is working.</td><td>Keeps the current cutoff</td><td>No new item</td></tr><tr><td>The model resumes after context compaction.</td><td>Keeps the current cutoff</td><td><code>activated</code></td></tr></tbody></table></div><p>After compaction, the API can return <code>activated</code> again with the same <code>deadline</code>. The model doesn't get another 24 hours.</p><h3 id="renew-a-deadline-before-the-model-finishes">Renew a deadline before the model finishes</h3><p>To renew the deadline for 24 hours during the current turn, append this item to <code>input</code> after the tool result. Keep the original tools, including <code>clock</code>.</p><pre><div class="code-lang">json</div><code>{
+  &quot;type&quot;: &quot;configuration_update&quot;,
+  &quot;reasoning&quot;: { &quot;experimental&quot;: { &quot;persistent&quot;: { &quot;deadline&quot;: &quot;24h&quot; } } }
+}</code></pre><p>The API returns a <code>reasoning_deadline</code> item with the new <code>deadline</code> and <code>reason</code> set to <code>&quot;updated&quot;</code>.</p><h2 id="handle-an-expired-deadline">Handle an expired deadline</h2><p>Time spent waiting for tools counts toward the deadline. A step already in progress can finish after the cutoff. If time runs out before the model starts its next step, the response has a <code>status</code> of <code>incomplete</code>. In the response's <code>incomplete_details</code> object, the <code>reason</code> is <code>reasoning_deadline_exceeded</code>. If you're streaming, listen for <code>response.incomplete</code>.</p><p>If the model calls a tool in your app at hour 23 and you return the result at hour 25, the API rejects the request with HTTP 400. Setting <code>&quot;24h&quot;</code> again in the request's top-level reasoning settings doesn't renew the deadline. To continue the unfinished turn, send the tool result followed by the <a href="#renew-a-deadline-before-the-model-finishes"><code>configuration_update</code> item</a> in the same <code>input</code> array.</p><p>Your client and proxy can time out sooner. For long requests, consider <a href="https://developers.openai.com/api/docs/guides/background.md" target="_blank" rel="noopener">background mode</a> so you can poll for the result.</p><h2 id="limitations">Limitations</h2><p>Persistent reasoning is not supported with the Conversations API, the <code>truncation</code> parameter in the Responses API, or with multi-agent in the Responses API.</p></main></div><button id="atlas-theme-toggle" type="button" aria-label="切换为浅色主题" aria-pressed="false">☀️ 浅色</button>
+<script id="atlas-theme-script">
+(()=>{
+  const root=document.documentElement;
+  const button=document.getElementById('atlas-theme-toggle');
+  button.addEventListener('click',()=>{
+    const light=root.dataset.theme!=='light';
+    root.dataset.theme=light?'light':'dark';
+    button.textContent=light?'🌙 深色':'☀️ 浅色';
+    button.setAttribute('aria-pressed',String(light));
+    button.setAttribute('aria-label',light?'切换为深色主题':'切换为浅色主题');
+    window.dispatchEvent(new Event('atlas-theme-change'));
+  });
+})();
+</script></body></html>

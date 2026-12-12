@@ -1,0 +1,381 @@
+<!doctype html><html lang="zh-CN" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Audio understanding · BrainHao</title><style>
+:root{--bg:#0b0d12;--panel:#11151d;--line:#283244;--text:#e8edf6;--muted:#8d99ad;--accent:#a78bfa}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(circle at 70% -15%,#4338ca2b,transparent 34%),var(--bg);color:var(--text);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}.app{max-width:1320px;margin:auto;display:grid;grid-template-columns:290px minmax(0,820px);gap:56px;padding:42px 28px 100px}.rail{position:sticky;top:24px;align-self:start;max-height:calc(100vh - 48px);overflow:auto;padding:24px;border:1px solid var(--line);border-radius:20px;background:#11151dcc}.back,.rail nav a{display:block;color:#aeb9ca;text-decoration:none}.vault{font-size:10px;letter-spacing:.18em;color:#8ab4ff;margin:34px 0 12px}.rail h2{font-size:20px;line-height:1.3;margin:0 0 12px}.meta{font-size:11px;line-height:1.7;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:16px}.rail nav a{font-size:12px;padding:6px 0}.rail nav .toc-l3{padding-left:12px;color:#748096}.note{min-width:0;font-family:ui-serif,"Source Han Serif SC","Noto Serif CJK SC",Georgia,serif;font-size:17px;line-height:1.86}.note h1,.note h2,.note h3,.note h4{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:-.025em;scroll-margin-top:24px}.note h1{font-size:clamp(42px,7vw,72px);line-height:1.05;margin:16px 0 42px}.note h2{font-size:30px;margin:58px 0 18px;padding-bottom:10px;border-bottom:1px solid var(--line)}.note h3{font-size:22px;margin:38px 0 12px}.note p{margin:16px 0}.note a{color:#9db7ff;text-decoration:none;border-bottom:1px solid #9db7ff55}.wikilink{font-family:Inter,sans-serif;color:#b9a4ff!important}.unresolved{opacity:.72}.callout{margin:24px 0;padding:18px 20px;border-left:4px solid var(--accent);border-radius:0 14px 14px 0;background:#a78bfa12;font-family:Inter,sans-serif;font-size:15px}.callout-title{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#c4b5fd;margin-bottom:8px}.callout.insight{--accent:#2dd4bf;background:#2dd4bf12}.callout.tldr{--accent:#60a5fa;background:#60a5fa12}blockquote{margin:20px 0;padding:8px 20px;color:#b9c2d1;border-left:2px solid #475569}pre{position:relative;background:#0a0d13;border:1px solid #252e3e;border-radius:14px;padding:38px 18px 18px;overflow:auto;font-size:13px;line-height:1.65}.code-lang{position:absolute;top:10px;right:14px;color:#68758a;font-family:Inter,sans-serif;font-size:10px;text-transform:uppercase}.note code{font-family:"SFMono-Regular",Consolas,monospace}.note p code,.note li code{background:#202737;padding:2px 6px;border-radius:5px;font-size:.84em}.note img{max-width:100%;height:auto;border-radius:14px;border:1px solid var(--line)}.table-wrap{overflow:auto;margin:24px 0;border:1px solid var(--line);border-radius:14px}table{border-collapse:collapse;width:100%;font-family:Inter,sans-serif;font-size:13px}th,td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{background:#171d28;color:#cdd6e5}tr:last-child td{border-bottom:0}li{margin:7px 0}@media(max-width:900px){.app{grid-template-columns:1fr;padding:20px;gap:28px}.rail{position:relative;top:0;max-height:none}.rail nav{display:none}.note{font-size:16px}}
+</style><style id="atlas-theme-style">
+html{color-scheme:dark}
+#atlas-theme-toggle{position:fixed;top:14px;right:18px;z-index:10000;display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:9px 14px;border:1px solid #53617b;border-radius:999px;background:#182234;color:#f1f5ff;box-shadow:0 4px 18px #0003;font:600 13px/1.2 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;cursor:pointer}
+#atlas-theme-toggle:hover{border-color:#a2b8ee}
+#atlas-theme-toggle:focus-visible{outline:3px solid #79b7ff;outline-offset:3px}
+.topbar,.crumb{padding-right:136px}
+html[data-theme="light"]{color-scheme:light;--bg:#f5f7fb;--panel:#ffffff;--panel2:#edf1f8;--line:#cbd5e1;--text:#172338;--muted:#4b5d75;--accent:#6243b5}
+html[data-theme="light"] body{background:radial-gradient(circle at 55% -10%,#dce5ff88,transparent 34%),#f5f7fb;color:#172338}
+html[data-theme="light"] #atlas-theme-toggle{background:#fff;color:#172338;border-color:#8090aa}
+html[data-theme="light"] :is(.rail,.stat,.doc,.card2,.datecard,.box,.recent-releases,.branch,.repo,.next,.control,.panel,.panel-head,.toolbar){background:#fff;color:#172338;border-color:#cbd5e1}
+html[data-theme="light"] .controls{background:#f5f7fbf2}
+html[data-theme="light"] :is(.search,.chip,.button,.ghost,.variant,select){background:#edf1f8;color:#253b5a;border-color:#bdc9da}
+html[data-theme="light"] :is(.chip.active,.button.primary){background:#304b8b;color:#fff;border-color:#304b8b}
+html[data-theme="light"] :is(.brand,.hero p,.lead,.lead2,.footnote,.team p,.meta,.stat span,.leaf time,.leaf .status,.branch-pack>summary,.lane-title,.empty,.legend,.recent-note,.recent-head p,.recent-releases details,.recent-scroll small,.rail nav a,.back,.crumb a,blockquote){color:#4b5d75}
+html[data-theme="light"] :is(.kicker,.vault,.callout-title,.recent-head h2){color:#315aa3}
+html[data-theme="light"] :is(.note a,.recent-scroll a,.recent-links a,.box a,.open){color:#2455ad}
+html[data-theme="light"] .wikilink{color:#6741a5!important}
+html[data-theme="light"] .recent-links .recent-note{color:#136344}
+html[data-theme="light"] :is(th,.recent-scroll th){background:#e5ecf6;color:#2a4162}
+html[data-theme="light"] :is(th,td,.recent-scroll th,.recent-scroll td,.branch-pack,.branch-lane){border-color:#cbd5e1}
+html[data-theme="light"] pre{background:#e9eef6;color:#25334a;border-color:#bdc9da}
+html[data-theme="light"] :is(.note p code,.note li code,code){background:#e9eef6;color:#25334a}
+html[data-theme="light"] .code-lang{color:#53657e}
+html[data-theme="light"] .callout{background:#ede7fa}
+html[data-theme="light"] .callout.tldr{background:#e1edfc}
+html[data-theme="light"] .callout.insight{background:#dcf3ee}
+html[data-theme="light"] .badge{background:#e0e9f8;color:#304b76}
+html[data-theme="light"] .leaf:before{border-color:#fff}
+html[data-theme="light"] :is(.branch-name,.team h2,.leaf:hover b){color:color-mix(in srgb,var(--team),#172338 58%)}
+html[data-theme="light"] .branch-scroll .leaf b{color:#172338}
+/* Survey tree originally used a paper palette; use a true dark first view. */
+html[data-theme="dark"] body:has(.forest){background:#0f1117;color:#e8edf6;background-image:none}
+html[data-theme="dark"] .forest :is(.team-box,.trunk a,.twig a){background:#171d28;color:#e8edf6;border-color:#3c485e}
+html[data-theme="dark"] .forest :is(.trunk,.twig){border-color:#3c485e}
+html[data-theme="dark"] body:has(.forest) .nav a{background:#171d28;color:#aec8ff;border-color:#4a5870}
+html[data-theme="light"] :is(.team-box,.grid>article,.trunk a,.twig a,.audit-main a,.audit-branch a){background:#fff;color:#253b5a;border-color:#bdc9da}
+html[data-theme="light"] :is(.lead,.lead2,.sub,.recent-releases p,.recent-status,.recent-heading>span,.lane-title,.branch-label){color:#4b5d75!important}
+html[data-theme="light"] :is(.card,.doc-card){background:#fff;color:#172338;border-color:#cbd5e1}
+html[data-theme="light"] :is(.card p,.doc-card p,.card h2,.doc-card h2){color:#253b5a}
+/* Preserve the original AgentScaler dimensions/type; only alternate colors. */
+html[data-theme="light"] .poster{background:#faf8f4;color:#30251e}
+html[data-theme="light"] .poster :is(.bottom-strip,.fig-cap){background:#f0e9df}
+html[data-theme="light"] .poster :is(p.body,.gap-box p,.stage-item p,.trick-box p,.bstrip p,.rtable td,.ood-table td,.abl-card .adesc){color:#463c34}
+html[data-theme="light"] .poster :is(.sec-head h2,.gap-box .title,.stitle,.flabel,.trick-title,.hl,.rtable td.left,.ood-table td.left,.abl-card .aname){color:#785011}
+html[data-theme="light"] .poster :is(.rtable .ours td,.ood-table .ours td,.rtable .cat td){background:#fff0cb;color:#624209}
+html[data-theme="light"] .poster :is(.rtable th,.ood-table th){background:#eadac2;color:#543a17}
+html[data-theme="light"] .poster :is(.abl-card,.formula-box){background:#f4ede3;border-color:#d8c5aa}
+html[data-theme="light"] .poster :is(.fig-cap,.bhead){color:#65584c}
+html[data-theme="light"] .poster :is(.hl,.stitle,.trick-title,.flabel){color:#785011!important}
+html[data-theme="light"] .quality-warning .callout-title{color:#805000!important}
+html[data-theme="light"] .poster :is(.backlinks a,.adelta){color:#9b5108}
+html[data-theme="light"] .poster .score-box .sub{color:#e7d9c8}
+html[data-theme="light"] .poster .score-box .num{color:#fbbf24}
+html[data-theme="light"] mjx-container,html[data-theme="light"] mjx-container *{color:#3d3026!important}
+html[data-theme="light"] mjx-container svg,html[data-theme="light"] mjx-container svg *{fill:#3d3026!important}
+@media(max-width:700px){#atlas-theme-toggle{top:10px;right:10px}.topbar{padding-top:42px;padding-right:0}.crumb{padding-top:42px;padding-right:0}}
+</style></head><body><div class="app"><aside class="rail"><a class="back" href="../../../../library.html">← 资料馆</a><div class="vault">BRAINHAO / NOTE</div><h2>Audio understanding</h2><div class="meta">note · <br></div><nav><a class="toc-l1" href="#audio-understanding">Audio understanding</a><a class="toc-l2" href="#analyze-an-uploaded-recording">Analyze an uploaded recording</a><a class="toc-l2" href="#send-a-recording-inline">Send a recording inline</a><a class="toc-l2" href="#analyze-a-long-call">Analyze a long call</a><a class="toc-l2" href="#reuse-a-recording-with-prompt-caching">Reuse a recording with prompt caching</a><a class="toc-l2" href="#manage-audio-across-turns">Manage audio across turns</a><a class="toc-l2" href="#formats-and-limits">Formats and limits</a></nav></aside><main class="note"><h1 id="audio-understanding">Audio understanding</h1><blockquote>For the complete documentation index, see <a href="https://developers.openai.com/llms.txt">llms.txt</a>. Markdown versions of documentation pages are available by appending <code>.md</code> to the page URL.</blockquote><p>In the <a href="https://developers.openai.com/api/reference/resources/responses/methods/create" target="_blank" rel="noopener">Responses API</a>, you can send audio files and embedded audio data as inputs for generated responses. The model can analyze speech, music, and background sounds, and use that information when generating a response to the prompt.</p><h2 id="analyze-an-uploaded-recording">Analyze an uploaded recording</h2><p>To try out audio understanding in the Responses API, first upload the <a href="https://developers.openai.com/audio/audio-understanding/clip.mp3" target="_blank" rel="noopener">sample MP3</a> with the <a href="https://developers.openai.com/api/reference/resources/files/methods/create" target="_blank" rel="noopener">Files API</a> and set <code>purpose</code> to <code>user_data</code>. Then, set the audio file ID in the request below to the ID you get from the Files API.</p><p>Identify what interrupted the speaker</p><pre><div class="code-lang">bash</div><code>curl -fsS https://api.openai.com/v1/responses \
+  -H &quot;Authorization: Bearer $OPENAI_API_KEY&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  --data-binary &#x27;{
+    &quot;model&quot;: &quot;gpt-6.3-astra&quot;,
+    &quot;input&quot;: [{
+      &quot;role&quot;: &quot;user&quot;,
+      &quot;content&quot;: [
+        {&quot;type&quot;: &quot;input_audio&quot;, &quot;file_id&quot;: &quot;file-abc123&quot;},
+        {&quot;type&quot;: &quot;input_text&quot;, &quot;text&quot;: &quot;What interrupted the speaker? When did it happen, and what did they do next?&quot;}
+      ]
+    }]
+  }&#x27;</code></pre><pre><div class="code-lang">typescript</div><code>import OpenAI from &quot;openai&quot;;
+
+const client = new OpenAI();
+const response = await client.responses.create({
+  model: &quot;gpt-6.3-astra&quot;,
+  input: [
+    {
+      role: &quot;user&quot;,
+      content: [
+        { type: &quot;input_audio&quot;, file_id: &quot;file-abc123&quot; },
+        {
+          type: &quot;input_text&quot;,
+          text: &quot;What interrupted the speaker? When did it happen, and what did they do next?&quot;,
+        },
+      ],
+    },
+  ],
+});
+console.log(response.output_text);</code></pre><pre><div class="code-lang">python</div><code>from openai import OpenAI
+
+client = OpenAI()
+audio_file_id = &quot;file-abc123&quot;
+
+response = client.responses.create(
+    model=&quot;gpt-6.3-astra&quot;,
+    input=[
+        {
+            &quot;role&quot;: &quot;user&quot;,
+            &quot;content&quot;: [
+                {&quot;type&quot;: &quot;input_audio&quot;, &quot;file_id&quot;: audio_file_id},
+                {
+                    &quot;type&quot;: &quot;input_text&quot;,
+                    &quot;text&quot;: &quot;What interrupted the speaker? When did it happen, and what did they do next?&quot;,
+                },
+            ],
+        }
+    ],
+)
+print(response.output_text)</code></pre><pre><div class="code-lang">go</div><code>client := openai.NewClient()
+content := []responses.ResponseUserInputContentUnionParam{
+	responses.ResponseUserInputContentParamOfAudioFile(&quot;file-abc123&quot;),
+	responses.ResponseUserInputContentParamOfInputText(
+		&quot;What interrupted the speaker? When did it happen, and what did they do next?&quot;,
+	),
+}
+response, err := client.Responses.New(context.Background(), responses.ResponseNewParams{
+	Model: &quot;gpt-6.3-astra&quot;,
+	Input: responses.ResponseNewParamsInputUnion{
+		OfMediaInputItemList: []responses.ResponseMediaInputItemUnionParam{
+			responses.ResponseMediaInputItemParamOfUser(content, &quot;user&quot;),
+		},
+	},
+})
+if err != nil {
+	panic(err)
+}
+fmt.Println(response.OutputText())</code></pre><pre><div class="code-lang">java</div><code>import com.openai.models.responses.*;
+import java.util.List;
+
+var question = &quot;What interrupted the speaker? When did it happen, and what did they do next?&quot;;
+var userMessage =
+    ResponseMediaUserMessage.builder()
+        .role(ResponseMediaUserMessage.Role.USER)
+        .addContent(ResponseInputAudioFile.builder().fileId(&quot;file-abc123&quot;).build())
+        .addContent(ResponseInputText.builder().text(question).build())
+        .build();
+
+var params =
+    ResponseCreateParams.builder()
+        .model(&quot;gpt-6.3-astra&quot;)
+        .inputOfMediaInputItemList(List.of(ResponseMediaInputItem.ofUserMessage(userMessage)))
+        .build();
+var response = client.responses().create(params);</code></pre><pre><div class="code-lang">ruby</div><code>require &quot;openai&quot;
+
+client = OpenAI::Client.new
+response = client.responses.create(
+  model: &quot;gpt-6.3-astra&quot;,
+  input: [
+    {
+      role: :user,
+      content: [
+        {
+          type: :input_audio,
+          file_id: &quot;file-abc123&quot;
+        },
+        {
+          type: :input_text,
+          text: &quot;What interrupted the speaker? When did it happen, and what did they do next?&quot;
+        }
+      ]
+    }
+  ]
+)
+puts(response.output_text)</code></pre><p>Upload the sample MP3</p><pre><div class="code-lang">bash</div><code>curl -fsS https://api.openai.com/v1/files \
+  -H &quot;Authorization: Bearer $OPENAI_API_KEY&quot; \
+  -F purpose=user_data \
+  -F &#x27;file=@clip.mp3;type=audio/mpeg&#x27;</code></pre><pre><div class="code-lang">typescript</div><code>import { readFile } from &quot;node:fs/promises&quot;;
+import OpenAI, { toFile } from &quot;openai&quot;;
+
+const client = new OpenAI();
+const recording = await client.files.create({
+  file: await toFile(await readFile(&quot;clip.mp3&quot;), &quot;clip.mp3&quot;, {
+    type: &quot;audio/mpeg&quot;,
+  }),
+  purpose: &quot;user_data&quot;,
+});
+console.log(recording.id);</code></pre><pre><div class="code-lang">python</div><code>from pathlib import Path
+
+from openai import OpenAI
+
+client = OpenAI()
+recording = client.files.create(file=Path(&quot;clip.mp3&quot;), purpose=&quot;user_data&quot;)
+print(recording.id)</code></pre><pre><div class="code-lang">go</div><code>client := openai.NewClient()
+file, err := os.Open(&quot;clip.mp3&quot;)
+if err != nil {
+	panic(err)
+}
+defer file.Close()
+
+uploaded, err := client.Files.New(context.Background(), openai.FileNewParams{
+	File:    openai.File(file, &quot;clip.mp3&quot;, &quot;audio/mpeg&quot;),
+	Purpose: openai.FilePurposeUserData,
+})
+if err != nil {
+	panic(err)
+}
+fmt.Println(uploaded.ID)</code></pre><pre><div class="code-lang">java</div><code>import com.openai.core.MultipartField;
+import com.openai.models.files.FileCreateParams;
+import com.openai.models.files.FilePurpose;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+try (var stream = Files.newInputStream(Path.of(&quot;clip.mp3&quot;))) {
+  var audio =
+      MultipartField.&lt;InputStream&gt;builder()
+          .value(stream)
+          .filename(&quot;clip.mp3&quot;)
+          .contentType(&quot;audio/mpeg&quot;)
+          .build();
+  var params = FileCreateParams.builder().purpose(FilePurpose.USER_DATA).file(audio).build();
+  System.out.println(client.files().create(params).idOrThrow());
+}</code></pre><pre><div class="code-lang">ruby</div><code>require &quot;openai&quot;
+require &quot;pathname&quot;
+
+client = OpenAI::Client.new
+file = client.files.create(
+  file: OpenAI::FilePart.new(Pathname(&quot;clip.mp3&quot;), content_type: &quot;audio/mpeg&quot;),
+  purpose: :user_data
+)
+puts(file.id)</code></pre><p>A doorbell rings around <strong>0:04</strong>, and the speaker pauses. You can reuse the file ID for follow-up questions. When you're done, <a href="https://developers.openai.com/api/reference/resources/files/methods/delete" target="_blank" rel="noopener">delete the file</a>.</p><p>Each minute of audio takes up about <strong>600 tokens</strong> in the context window. For <a href="https://developers.openai.com/api/docs/pricing.md#audio-understanding" target="_blank" rel="noopener">pricing</a>, count <strong>1,200 input tokens per minute</strong>. That figure already includes the 2× audio multiplier.</p><h2 id="send-a-recording-inline">Send a recording inline</h2><p>To send audio without uploading a file, pass an <code>input_audio</code> item with a base64 data URL in your Responses request. Replace the ellipsis with the complete base64 string.</p><pre><div class="code-lang">json snippet=reference reason=&quot;Inline audio content item for a Responses request&quot;</div><code>{ &quot;type&quot;: &quot;input_audio&quot;, &quot;audio_url&quot;: &quot;data:audio/mpeg;base64,...&quot; }</code></pre><h2 id="analyze-a-long-call">Analyze a long call</h2><p>For an hour-long call, split the recording into four 15-minute clips. Send each clip in a separate conversation. If you don't need the result of one clip to analyze the next, you can send the requests in parallel.</p><ol><li><strong>Ask for timestamps relative to each clip.</strong> For example, “When did the customer first ask for a refund? Give the time from the start of this clip in minutes and seconds, and quote what they said.”</li><li><strong>Add the clip's start time.</strong> If the model reports 02:10 in the clip that starts at 15:00, the customer asked at 17:10 in the full recording. Check the recording around that time before citing it.</li><li><strong>Match speakers across clips.</strong> Give the model any roles you know, such as customer and agent. Ask it to mark uncertain speakers as unknown. Check the labels before combining results. “Speaker 1” can refer to different people in different clips.</li></ol><p>For a full transcript, use <a href="https://developers.openai.com/api/docs/guides/speech-to-text.md" target="_blank" rel="noopener">file transcription</a>.</p><h2 id="reuse-a-recording-with-prompt-caching">Reuse a recording with prompt caching</h2><p>If you have more than one question about a recording, prompt caching can make follow-up requests faster and less expensive.</p><p>Start each request with the same instructions and recording, then put the question last. For example, ask “When did the customer request a refund?” In the next request, change only the question to “What did the agent offer?”</p><p>The shared part of the prompt needs at least 1,024 tokens to qualify for <a href="https://developers.openai.com/api/docs/guides/prompt-caching.md#how-caching-works" target="_blank" rel="noopener">prompt caching</a>. The doorbell clip alone is too short to qualify.</p><p>To cache everything through the recording, set <code>prompt_cache_options.mode</code> to <code>&quot;explicit&quot;</code> and add <code>&quot;prompt_cache_breakpoint&quot;: { &quot;mode&quot;: &quot;explicit&quot; }</code> to the audio item. By default, <a href="https://developers.openai.com/api/docs/guides/prompt-caching.md#cache-lifetime" target="_blank" rel="noopener">cache entries last at least 30 minutes</a>.</p><p>Check <a href="https://developers.openai.com/api/docs/guides/prompt-caching.md#monitor-cache-performance" target="_blank" rel="noopener"><code>usage.input_tokens_details</code></a> on each response. On the first request, <code>cache_write_tokens</code> counts tokens billed at the cache-write rate. On a follow-up, <code>cached_tokens</code> counts tokens billed at the cached-input rate. A value of zero means a miss. The question after the breakpoint uses the ordinary input rate.</p><h2 id="manage-audio-across-turns">Manage audio across turns</h2><p>When you use <code>previous_response_id</code>, audio that's still in context counts toward the next request's 64 MiB limit on decoded audio, even if you don't resend it.</p><p>Two 15-minute clips use about 18,000 context tokens but can exceed the audio limit.</p><p><a href="https://developers.openai.com/api/docs/guides/compaction.md" target="_blank" rel="noopener">Compaction</a> can summarize audio along with the rest of the conversation. Automatic compaction runs when you reach the configured token threshold. Exceeding the audio limit causes the request to fail.</p><ul><li><strong>To compare findings across clips</strong>, ask for timestamped notes on each clip. Send the notes with the next clip in a new request, omitting <code>previous_response_id</code> and earlier recordings.</li><li><strong>To check a quote, tone of voice, or background sound</strong>, keep the relevant audio in context or resend just that segment. A summary may omit the detail you need.</li></ul><h2 id="formats-and-limits">Formats and limits</h2><p>Only <a href="https://developers.openai.com/api/docs/models/gpt-6.3-astra" target="_blank" rel="noopener">GPT-6.3 Astra</a> currently supports audio understanding in the Responses API.</p><p>Each recording can be up to <strong>20 minutes</strong> long. The size limit is <strong>100 MiB</strong> for an uploaded file or <strong>50 MiB</strong> for an inline data URL, including its prefix and base64 encoding. For inline audio, use the media type that matches the file format.</p><p>Each request can include up to <strong>64 MiB of decoded audio</strong> across all recordings, including audio from earlier turns and tool results. A compressed file can fit the upload limit and still exceed this limit after decoding. If you get <code>audio_too_large</code>, start a new conversation with fewer or shorter clips.</p><div class="table-wrap"><table><thead><tr><th>File extension</th><th>Media type</th></tr></thead><tbody><tr><td><code>.wav</code></td><td><code>audio/wav</code></td></tr><tr><td><code>.mp3</code></td><td><code>audio/mpeg</code></td></tr><tr><td><code>.m4a</code></td><td><code>audio/mp4</code></td></tr><tr><td><code>.webm</code></td><td><code>audio/webm</code></td></tr><tr><td><code>.ogg</code></td><td><code>audio/ogg</code></td></tr><tr><td><code>.pcm</code></td><td><code>audio/pcm</code></td></tr></tbody></table></div><p>For raw PCM, use mono, signed 16-bit little-endian samples. Set <code>format.type</code> on the audio item to <code>audio/pcm</code> and <code>format.sample_rate</code> to the recording’s sample rate, an integer from 8,000 to 48,000 Hz.</p><p>To convert the sample MP3 to 16 kHz PCM, run <code>ffmpeg -i clip.mp3 -ac 1 -ar 16000 -f s16le clip.pcm</code>. Then send <code>clip.pcm</code> inline.</p><p>Send raw PCM audio inline</p><pre><div class="code-lang">bash</div><code>pcm=$(base64 &lt; clip.pcm | tr -d &#x27;\r\n&#x27;)
+
+curl -fsS https://api.openai.com/v1/responses \
+  -H &quot;Authorization: Bearer $OPENAI_API_KEY&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  --data-binary @- &lt;&lt;JSON
+  {
+    &quot;model&quot;: &quot;gpt-6.3-astra&quot;,
+    &quot;input&quot;: [{
+      &quot;role&quot;: &quot;user&quot;,
+      &quot;content&quot;: [
+        {
+          &quot;type&quot;: &quot;input_audio&quot;,
+          &quot;audio_url&quot;: &quot;data:audio/pcm;base64,$pcm&quot;,
+          &quot;format&quot;: {&quot;type&quot;: &quot;audio/pcm&quot;, &quot;sample_rate&quot;: 16000}
+        },
+        {&quot;type&quot;: &quot;input_text&quot;, &quot;text&quot;: &quot;What interrupted the speaker?&quot;}
+      ]
+    }]
+  }
+JSON</code></pre><pre><div class="code-lang">typescript</div><code>import { readFile } from &quot;node:fs/promises&quot;;
+import OpenAI from &quot;openai&quot;;
+
+const client = new OpenAI();
+const pcm = (await readFile(&quot;clip.pcm&quot;)).toString(&quot;base64&quot;);
+const response = await client.responses.create({
+  model: &quot;gpt-6.3-astra&quot;,
+  input: [
+    {
+      role: &quot;user&quot;,
+      content: [
+        {
+          type: &quot;input_audio&quot;,
+          audio_url: `data:audio/pcm;base64,${pcm}`,
+          format: { type: &quot;audio/pcm&quot;, sample_rate: 16000 },
+        },
+        { type: &quot;input_text&quot;, text: &quot;What interrupted the speaker?&quot; },
+      ],
+    },
+  ],
+});
+console.log(response.output_text);</code></pre><pre><div class="code-lang">python</div><code>import base64
+from pathlib import Path
+
+from openai import OpenAI
+
+client = OpenAI()
+pcm = base64.b64encode(Path(&quot;clip.pcm&quot;).read_bytes()).decode(&quot;ascii&quot;)
+response = client.responses.create(
+    model=&quot;gpt-6.3-astra&quot;,
+    input=[
+        {
+            &quot;role&quot;: &quot;user&quot;,
+            &quot;content&quot;: [
+                {
+                    &quot;type&quot;: &quot;input_audio&quot;,
+                    &quot;audio_url&quot;: f&quot;data:audio/pcm;base64,{pcm}&quot;,
+                    &quot;format&quot;: {&quot;type&quot;: &quot;audio/pcm&quot;, &quot;sample_rate&quot;: 16000},
+                },
+                {&quot;type&quot;: &quot;input_text&quot;, &quot;text&quot;: &quot;What interrupted the speaker?&quot;},
+            ],
+        }
+    ],
+)
+print(response.output_text)</code></pre><pre><div class="code-lang">go</div><code>client := openai.NewClient()
+pcm, err := os.ReadFile(&quot;clip.pcm&quot;)
+if err != nil {
+	panic(err)
+}
+content := []responses.ResponseUserInputContentUnionParam{
+	{OfAudioURL: &amp;responses.ResponseInputAudioURLParam{
+		AudioURL: &quot;data:audio/pcm;base64,&quot; + base64.StdEncoding.EncodeToString(pcm),
+		Format:   responses.ResponseInputAudioFormatParamOfRawAudioFormat(16000, &quot;audio/pcm&quot;),
+	}},
+	responses.ResponseUserInputContentParamOfInputText(&quot;What interrupted the speaker?&quot;),
+}
+response, err := client.Responses.New(context.Background(), responses.ResponseNewParams{
+	Model: &quot;gpt-6.3-astra&quot;,
+	Input: responses.ResponseNewParamsInputUnion{
+		OfMediaInputItemList: []responses.ResponseMediaInputItemUnionParam{
+			responses.ResponseMediaInputItemParamOfUser(content, &quot;user&quot;),
+		},
+	},
+})
+if err != nil {
+	panic(err)
+}
+fmt.Println(response.OutputText())</code></pre><pre><div class="code-lang">java</div><code>import com.openai.models.responses.*;
+import com.openai.models.responses.ResponseInputAudioFormat.RawAudioFormatParam;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Base64;
+import java.util.List;
+
+var pcm = Base64.getEncoder().encodeToString(Files.readAllBytes(Path.of(&quot;clip.pcm&quot;)));
+var format =
+    RawAudioFormatParam.builder()
+        .type(RawAudioFormatParam.Type.AUDIO_PCM)
+        .sampleRate(16000)
+        .build();
+var audio =
+    ResponseInputAudioUrl.builder()
+        .audioUrl(&quot;data:audio/pcm;base64,&quot; + pcm)
+        .format(format)
+        .build();
+var userMessage =
+    ResponseMediaUserMessage.builder()
+        .role(ResponseMediaUserMessage.Role.USER)
+        .addContent(audio)
+        .addContent(ResponseInputText.builder().text(&quot;What interrupted the speaker?&quot;).build())
+        .build();
+
+var params =
+    ResponseCreateParams.builder()
+        .model(&quot;gpt-6.3-astra&quot;)
+        .inputOfMediaInputItemList(List.of(ResponseMediaInputItem.ofUserMessage(userMessage)))
+        .build();
+var response = client.responses().create(params);</code></pre><pre><div class="code-lang">ruby</div><code>require &quot;base64&quot;
+require &quot;openai&quot;
+
+client = OpenAI::Client.new
+pcm = Base64.strict_encode64(File.binread(&quot;clip.pcm&quot;))
+response = client.responses.create(
+  model: &quot;gpt-6.3-astra&quot;,
+  input: [
+    {
+      role: :user,
+      content: [
+        {
+          type: :input_audio,
+          audio_url: &quot;data:audio/pcm;base64,#{pcm}&quot;,
+          format_: {
+            type: &quot;audio/pcm&quot;,
+            sample_rate: 16_000
+          }
+        },
+        {
+          type: :input_text,
+          text: &quot;What interrupted the speaker?&quot;
+        }
+      ]
+    }
+  ]
+)
+puts(response.output_text)</code></pre></main></div><button id="atlas-theme-toggle" type="button" aria-label="切换为浅色主题" aria-pressed="false">☀️ 浅色</button>
+<script id="atlas-theme-script">
+(()=>{
+  const root=document.documentElement;
+  const button=document.getElementById('atlas-theme-toggle');
+  button.addEventListener('click',()=>{
+    const light=root.dataset.theme!=='light';
+    root.dataset.theme=light?'light':'dark';
+    button.textContent=light?'🌙 深色':'☀️ 浅色';
+    button.setAttribute('aria-pressed',String(light));
+    button.setAttribute('aria-label',light?'切换为深色主题':'切换为浅色主题');
+    window.dispatchEvent(new Event('atlas-theme-change'));
+  });
+})();
+</script></body></html>

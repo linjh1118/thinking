@@ -32,10 +32,13 @@ jobs:
       - name: Generate index.html
         run: python3 scripts/gen_index.py
 
+      - name: Build Pages bundle
+        run: python3 scripts/build_pages_bundle.py --output "$RUNNER_TEMP/thinking-pages" --revision "$GITHUB_SHA"
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: '.'  # 上传整个仓库，GitHub Pages 会从 root Serving
+          path: ${{ runner.temp }}/thinking-pages
 
       - name: Deploy to GitHub Pages
         id: deployment
