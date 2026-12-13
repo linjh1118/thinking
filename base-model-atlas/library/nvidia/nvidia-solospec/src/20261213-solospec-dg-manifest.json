@@ -1,0 +1,150 @@
+{
+  "model": "nvidia/diffusiongemma-26B-A4B-it-NVFP4-SoloSpec",
+  "weight_revision": "ab18a69696f6a0a3f3a9e730a4be987872cc5db2",
+  "license": "apache-2.0",
+  "target": {
+    "model": "nvidia/diffusiongemma-26B-A4B-it-NVFP4",
+    "reference_revision": "ec4ff3df205028f4e81c954c2227f9312b3ec2ea",
+    "decoder": "causal text decoder"
+  },
+  "training_base": {
+    "model": "google/diffusiongemma-26B-A4B-it",
+    "revision": "cd40195554d3cfcb56f34b9adfb66efc790ed5b6",
+    "precision": "BF16",
+    "byte_identical_causal_tensors": 657
+  },
+  "pytorch_reference": {
+    "implementation": "https://github.com/NVlabs/SoloSpec/blob/f65ee108616dc101c72ace0642a1e2d9cc7315d2/serving/diffusiongemma/run_pytorch.py",
+    "config_tokenizer": {
+      "model": "google/gemma-4-26B-A4B-it",
+      "revision": "4d7ae4984b7db7de8f8457170b3f1a419ee76d52"
+    },
+    "decoder_layer_key_mapping": {
+      "from": "model.decoder.layers.",
+      "to": "model.language_model.layers."
+    },
+    "decoder_key_mappings": {
+      "model.decoder.layers.": "model.language_model.layers.",
+      "model.decoder.embed_tokens.": "model.language_model.embed_tokens.",
+      "model.decoder.norm.": "model.language_model.norm."
+    },
+    "optional_vision_key_mappings": {
+      "model.encoder.vision_tower.": "model.vision_tower.",
+      "model.encoder.embed_vision.": "model.embed_vision."
+    },
+    "verification": "chain",
+    "target_precision": "BF16",
+    "block_size": 32,
+    "carry_top_k": 8,
+    "mask_token_id": 4,
+    "stop_token_ids": [
+      1,
+      106
+    ],
+    "enable_thinking": false,
+    "source_revision": "f65ee108616dc101c72ace0642a1e2d9cc7315d2",
+    "training_guide": "https://github.com/NVlabs/SoloSpec/blob/f65ee108616dc101c72ace0642a1e2d9cc7315d2/serving/diffusiongemma/README.md#train-a-new-adapter-in-pytorch",
+    "base_shard_checksums": "https://github.com/NVlabs/SoloSpec/blob/f65ee108616dc101c72ace0642a1e2d9cc7315d2/serving/diffusiongemma/bf16-shards.sha256",
+    "source_sha256": {
+      "run_pytorch.py": "18164a852ba40c9c8762485f2b3c4babb59d48de540ff822d911b5927b4ea092",
+      "train_pytorch.py": "705af4a6d0188e45805d53b021708bf008cf4f0b248577117b39b6d3f8fca565",
+      "model.py": "2fd4485dcc5f418c7857aa184c5fdb12a58766a84e65dd2e8f722f427fa10ce9",
+      "bf16-shards.sha256": "33c86bcc5fe20a2e7876e8068ed3314743cb2128051eaced7341e1082a78c074",
+      "test_pytorch.py": "73aa3a7e9a6c105e6e5272ac032079863d6b61d39a2c5c7e305b6d48b96f9e7a"
+    }
+  },
+  "sglang_reference": {
+    "implementation": "https://github.com/NVlabs/SoloSpec/blob/f65ee108616dc101c72ace0642a1e2d9cc7315d2/serving/diffusiongemma/README.md#sglang-on-gb200",
+    "target_precision": "ModelOpt NVFP4 experts, BF16 attention",
+    "kv_cache_dtype": "BF16",
+    "verification_modes": [
+      "linear_chain",
+      "headless_tree"
+    ],
+    "tree_nodes": 32,
+    "tree_branch_top_k": 8,
+    "tree_verifier_carry_top_k": 10,
+    "enable_thinking": false,
+    "source_revision": "f65ee108616dc101c72ace0642a1e2d9cc7315d2",
+    "source_sha256": {
+      "launch_sglang.py": "a2284fc27be3b04375b535884b5761827b89cf0dc58f33522a8355b7f28e13ae",
+      "check_sglang.py": "7e05cc83b38707f26ef8a4b1c85f4e2913587062f606e3d8aad3bc1957f7a010",
+      "sglang-gemma-window.patch": "df0d72a4e91aab0bd3674b0c86b2ecd41fccfba7ec0b1e4d86688c8c5b3bc672",
+      "sglang-tree-sampling.patch": "4ff1d1069241909ef409ee4c07dc3139035b14d52dec00d8eb22e4f759324297",
+      "test_sglang_window.py": "834cd926440bb4ea113920e1ef9e59802332ffa6b85dab8a205270dcce146ca0",
+      "test_tree_sampling.py": "f956d6c6537cf863575578a0f0624c8d61fc4fd6e908bde11bbc3eb4f16a89e6",
+      "sglang-block-stop.patch": "5760c04351f52001e3eef794a65b2533243d862bc67992e2e6f6fe856de9ec36"
+    },
+    "long_prompt_validation": {
+      "coding": {
+        "prompt_tokens": 22,
+        "greedy_output_tokens_matching_ar": 32,
+        "verification_modes": [
+          "linear_chain",
+          "headless_tree"
+        ]
+      },
+      "arithmetic": {
+        "prompt_tokens": 1092,
+        "output_ids_on_all_three_routes": [
+          236812,
+          106
+        ],
+        "temperatures": [
+          0,
+          1
+        ],
+        "stop_id": 106
+      },
+      "histogram": {
+        "prompt_tokens": 1088,
+        "temperature": 0,
+        "max_new_tokens": 32,
+        "shared_prefix_output_tokens": 8,
+        "first_divergent_output_position": 9,
+        "divergent_ids": {
+          "ar": 7132,
+          "linear_chain": 15779,
+          "headless_tree": 15779
+        },
+        "first_chain_tree_difference_position": 24,
+        "output_lengths": {
+          "ar": 32,
+          "linear_chain": 29,
+          "headless_tree": 29
+        },
+        "next_id_with_shared_eight_in_prefill": 7132,
+        "frozen_ar_prefill_split_changed_greedy_id": true,
+        "reproduction": "https://github.com/NVlabs/SoloSpec/blob/f65ee108616dc101c72ace0642a1e2d9cc7315d2/serving/diffusiongemma/README.md#long-prompt-greedy-comparison"
+      }
+    },
+    "upstream_revision": "fec613184480bd6fc5bfc9967bfb24a6125f684c",
+    "container": "lmsysorg/sglang@sha256:ee63304703432429d55cf2e4579b70c5a334ed4cc49194fb5290c077fcbbd4a0",
+    "setup_script_sha256": "774f4d3e84578fec02d5bee6152c9c43d69cada84cc32a410af712e8ac9a42bc"
+  },
+  "adapter": {
+    "rank": 512,
+    "alpha": 1024,
+    "training_step": 30000,
+    "parameters": 367656960,
+    "tensors": 230,
+    "dtype": "F32"
+  },
+  "files": {
+    "adapter_model.safetensors": {
+      "sha256": "70b7b67d56767abd8dbed73bf9f1116c6e8f1f06df988135c96fa7a7cb5fe125",
+      "bytes": 1470663096
+    },
+    "adapter_config.json": {
+      "sha256": "04118e7929f084e185e912ce33f8bf3760c6a3e42645c15dc7b42c89bb1743ca",
+      "bytes": 793
+    }
+  },
+  "sliding_attention": {
+    "draft_backward_radius_inclusive": 1024,
+    "causal_backward_radius_inclusive": 1023,
+    "draft_block_size": 32,
+    "causal_window_including_current_token": 1024,
+    "tree_verifier_boundary": "per-node depth"
+  }
+}
