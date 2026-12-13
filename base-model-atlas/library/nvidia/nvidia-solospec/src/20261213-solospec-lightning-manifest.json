@@ -1,0 +1,261 @@
+{
+  "model": "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-SoloSpec",
+  "license": "OpenMDW-1.1",
+  "pair_revision": "litetree-v2",
+  "target": {
+    "model": "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4",
+    "reference_revision": "cc84af2fe71647d87f4486c064f320e1e7535243"
+  },
+  "adapter": {
+    "rank": 512,
+    "alpha": 1024,
+    "training_step": 5000,
+    "parameters": 292651008,
+    "tensors": 140,
+    "dtype": "F32"
+  },
+  "litetree": {
+    "parameters": 4505176,
+    "tensors": 19,
+    "dtype": "F32",
+    "source_checkpoint_sha256": "198e02958f9b304e085c0914a779ff01efb9376d87d36c984d45eb56615c23e5",
+    "matched_adapter_sha256": "9790ef6b8ccc42b70e22ef8f7564dc792d60cba3aa5123636eecfca91353f891",
+    "trained_drafter_merged_projection_sha256": "c50a1d4b0dc64d01f303f57976aa69eaefaf9ef80a47fa73cbed3234db7904e5",
+    "target_embedding_sha256": "b27f15417f1c019accb442334dab081e396c109789530fd45a50d41f512698a1",
+    "num_draft_positions": 7,
+    "candidates_per_position": 20,
+    "weights": "tree_head/model.safetensors",
+    "serving_configuration": "solospec_config.json"
+  },
+  "research_reference": {
+    "verification_tree_nodes": 8,
+    "markov_features": "zero",
+    "sampler": "sample_and_match",
+    "enable_thinking": false
+  },
+  "files": {
+    "adapter_model.safetensors": {
+      "sha256": "9790ef6b8ccc42b70e22ef8f7564dc792d60cba3aa5123636eecfca91353f891",
+      "bytes": 1170622968
+    },
+    "adapter_config.json": {
+      "sha256": "95add979173f61b5517c2dcdd32f5787cc48efbf97daa3551892531214d550c8",
+      "bytes": 1209
+    },
+    "tree_head/model.safetensors": {
+      "sha256": "d1725e29e3c245a0f58fe89258920977f3fe2176bed3f71bc6d07a9bc0010afd",
+      "bytes": 18022160
+    },
+    "solospec_config.json": {
+      "sha256": "170fb03e745aadddc46a6779d034a288874d38927b8702bcfbc8f47867fde69c",
+      "bytes": 887
+    }
+  },
+  "implementations": {
+    "pytorch": {
+      "source_revision": "a2a984cc7785c0d9e67e6ecc8e5cf33b56dc5b3b",
+      "guide": "https://github.com/NVlabs/SoloSpec/blob/a2a984cc7785c0d9e67e6ecc8e5cf33b56dc5b3b/serving/nemotron_lightning/README.md#run-the-released-pair",
+      "training_guide": "https://github.com/NVlabs/SoloSpec/blob/a2a984cc7785c0d9e67e6ecc8e5cf33b56dc5b3b/serving/nemotron_lightning/README.md#train-a-draft-adapter",
+      "code_sha256": {
+        "run_pytorch.py": "b6235ac4f6b1d7af039b81654104ce883bcf5cbf7c6d33151eff056696e12765",
+        "base.py": "99a3f5ab1fddb878e31227e572931753f0f2a5bb188689cddf53fef27e4121d3",
+        "drafter.py": "7c5e47787562ca30b2dbcff36891c61e8f7ddd7bef936024e9e46129478c65b9",
+        "head.py": "3cb954935a5d7945c1a48233706be236d5d9b123bd2c20f95a63d1de846bb401"
+      },
+      "target": "BF16 weight expansion, FP32 routing",
+      "bit_identical_verifier_tensors": 6243,
+      "bit_identical_verifier_bytes": 63171713408,
+      "gb200_greedy_paris_token_ids": [
+        42572,
+        11
+      ],
+      "gb300_fresh_training_steps": 3,
+      "gb300_continuation_steps": 1
+    },
+    "vllm": {
+      "source_revision": "fc6842d219f51e2ef7a1b4d3f200c72bcd12acd5",
+      "guide": "https://github.com/NVlabs/SoloSpec/blob/fc6842d219f51e2ef7a1b4d3f200c72bcd12acd5/serving/vllm/nemotron-lightning/README.md#download-and-prepare",
+      "trace_guide": "https://github.com/NVlabs/SoloSpec/blob/fc6842d219f51e2ef7a1b4d3f200c72bcd12acd5/serving/vllm/nemotron-lightning/README.md#trace-a-learned-tree-for-one-request",
+      "code_sha256": {
+        "prepare.py": "1baa2748fcf5183ac3f216b15f0195000b4717b29e4bada43933b34749eba35a",
+        "runtime.py": "c7c4d8ad7607a1afe3f30da304374af9c6afe6d7349048f09a7ef72596476bb9",
+        "trace_tree.py": "9d421e36f0a14483af9ed870132c615160d899fd3665d694984db59e8e2529df"
+      },
+      "target": "NVFP4, GB200",
+      "wheel": "0.35.0rc1.dev376+g899943466",
+      "composed_source_sha256": "bfa69fc124d42706a0dd8180fa13fec640fd68c264753761eaaaa4425710cfe0",
+      "fibonacci_28_tokens": {
+        "greedy_ar_ids_matched": 28,
+        "sampled_ar_ids_matched": 28,
+        "learned_draft_accepted": 24,
+        "learned_draft_proposed": 28,
+        "learned_draft_rounds": 4,
+        "sampling_temperature": 1,
+        "sampling_top_p": 0.95,
+        "sampling_top_k": 20,
+        "sampling_seed": 1246
+      },
+      "train_station_48_tokens": {
+        "tested_tracer_revision": "6c6969fb412a14c0d4892353500309bbfc50dce7",
+        "tokens_returned": 48,
+        "head_forwards": 18,
+        "decode_calls": 17,
+        "learned_calls": 17,
+        "proven_learned_calls": 17,
+        "branched_calls": 16,
+        "first_branched_parents": [
+          -1,
+          0,
+          1,
+          1,
+          1,
+          0,
+          1,
+          2
+        ],
+        "scheduler_counts_on_this_worker": {
+          "draft_rounds": 16,
+          "proposed_draft_tokens": 112,
+          "accepted_draft_tokens": 35
+        }
+      },
+      "train_station_fixed_seed_checks": {
+        "tested_source_revision": "3a94a416be38a6b5b16f311af187398e48cc48b5",
+        "request": {
+          "prompt": "Invent an unexpected opening line for a novel set at a train station.",
+          "max_tokens": 48,
+          "temperature": 1,
+          "top_p": 0.95,
+          "top_k": 20,
+          "seed": 1246
+        },
+        "workers_mode": "learned tree on GB200",
+        "max_num_seqs": 1,
+        "enable_prefix_caching": false,
+        "same_seed_request_order": [
+          "first",
+          "immediate repeat",
+          "after a different seed and a different prompt",
+          "next repeat"
+        ],
+        "workers": {
+          "traced": {
+            "diagnostic_extension_enabled": true,
+            "prior_seed_on_same_prompt": null,
+            "matching_id_positions_against_first": [
+              48,
+              48,
+              48,
+              48
+            ],
+            "first_different_position_against_first": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "untraced_first_run": {
+            "diagnostic_extension_enabled": false,
+            "prior_seed_on_same_prompt": null,
+            "matching_id_positions_against_first": [
+              48,
+              2,
+              2,
+              2
+            ],
+            "first_different_position_against_first": [
+              null,
+              3,
+              3,
+              3
+            ]
+          },
+          "untraced_control": {
+            "diagnostic_extension_enabled": false,
+            "prior_seed_on_same_prompt": null,
+            "matching_id_positions_against_first": [
+              48,
+              48,
+              48,
+              48
+            ],
+            "first_different_position_against_first": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "untraced_primed_control": {
+            "diagnostic_extension_enabled": false,
+            "prior_seed_on_same_prompt": 2718,
+            "matching_id_positions_against_first": [
+              48,
+              48,
+              2,
+              48
+            ],
+            "first_different_position_against_first": [
+              null,
+              null,
+              3,
+              null
+            ]
+          }
+        },
+        "first_outputs_across_untraced_control_workers": {
+          "lengths": [
+            48,
+            48
+          ],
+          "matched_positions": 35,
+          "first_different_position": 29,
+          "first_different_ids": [
+            16663,
+            1356
+          ]
+        }
+      },
+      "train_station_scheduler_counts": {
+        "source": "vLLM Prometheus scheduler counters",
+        "learned_tree": {
+          "draft_rounds": 17,
+          "accepted_draft_tokens": 30,
+          "proposed_draft_tokens": 119
+        },
+        "linear_chain": {
+          "draft_rounds": 23,
+          "accepted_draft_tokens": 25,
+          "proposed_draft_tokens": 161
+        },
+        "second_tree_start": {
+          "draft_rounds": 16,
+          "accepted_draft_tokens": 34,
+          "proposed_draft_tokens": 112
+        }
+      },
+      "historical_train_station_callbacks": {
+        "tracer_revision": "3a94a416be38a6b5b16f311af187398e48cc48b5",
+        "scoring_forwards": 17,
+        "learned_verification_callbacks": 17,
+        "active_node_counts_recorded": false
+      },
+      "short_greedy_4_tokens": {
+        "tested_tracer_revision": "6c6969fb412a14c0d4892353500309bbfc50dce7",
+        "tokens_returned": 4,
+        "head_forwards": 3,
+        "decode_calls": 2,
+        "learned_calls": 2,
+        "proven_learned_calls": 2,
+        "branched_calls": 0,
+        "first_branched_parents": null,
+        "scheduler_counts_on_this_worker": {
+          "draft_rounds": 1,
+          "proposed_draft_tokens": 7,
+          "accepted_draft_tokens": 7
+        }
+      }
+    }
+  }
+}
