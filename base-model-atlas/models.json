@@ -26332,13 +26332,17 @@
     "rawDate": "2612",
     "name": "SoloSpec · Qwen / DiffusionGemma / Lightning",
     "dateBasis": "12/4仅未公开论文草稿引用，不能认证公告；保守12月级family，HF publish北京12/12为权重开放事件。",
-    "summary": "共享目标权重与因果验证；Qwen配对r128/LiteTree已开放，DG r512与Lightning step5K同族扩展。公开服务、论文配置与固定seed反例分别说明。 同族更新（2026-12-12）：公开适配器；研究rank128速度不直接迁移。 同族更新（2026-12-12）：SVD后继续120K步及配对树头实际发布；GB200公开patch decode3.22×、端到端2.59×，同seed不要求与AR逐字相同。 同族更新（2026-12-13）：DiffusionGemma r512、Lightning step5K r512+配对LiteTree HF公开；DG因果验证与原生diffusion分布不同，论文学习头/70K配置不冒充发布权重。",
+    "summary": "同一冻结主干的two-pass与one-pass调度；Qwen分别匹配r128/r160及各自LiteTree。DG与Lightning专项共族；公开配对、论文旧检查点和离线训练recipe分开。 同族更新（2026-12-12）：公开适配器；研究rank128速度不直接迁移。 同族更新（2026-12-12）：SVD后继续120K步及配对树头实际发布；GB200公开patch decode3.22×、端到端2.59×，同seed不要求与AR逐字相同。 同族更新（2026-12-13）：DiffusionGemma r512、Lightning step5K r512+配对LiteTree HF公开；DG因果验证与原生diffusion分布不同，论文学习头/70K配置不冒充发布权重。 同族更新（2026-12-13）：独立r160适配器+配对LiteTree；64物理行打包验证当前树并草稿下一块。GB300公开新配对与论文旧检查点、GB200服务条件分开。",
     "source": "https://huggingface.co/nvidia/Qwen3.8-27B-SoloSpec",
     "sourceType": "HF Model Card · Qwen配对r128",
     "thesis": "开放模型 + 数据 + recipe + 推理栈共同服务 enterprise agents。",
     "lineageType": "variant",
-    "lineageLabel": "投机解码 · 三目标同族",
+    "lineageLabel": "投机解码 · 两调度/三目标",
     "officialSources": [
+      {
+        "label": "HF Release Commit · 实际新增权重",
+        "url": "https://huggingface.co/nvidia/Qwen3.8-27B-SoloSpec/commit/f47cc6638fd677064678d5e48528802c78ce1617"
+      },
       {
         "label": "HF Release Commit · 实际权重",
         "url": "https://huggingface.co/nvidia/Qwen3.8-27B-SoloSpec/commit/2e1c77c5e46b2553cb15bafde6ea8a33852eb879"
@@ -26362,6 +26366,22 @@
       {
         "label": "Official Source · 固定版本指南",
         "url": "https://github.com/NVlabs/SoloSpec/tree/00587be20057173fef664dbca2a4c138f0c5285e"
+      },
+      {
+        "label": "HF One-pass Files",
+        "url": "https://huggingface.co/nvidia/Qwen3.8-27B-SoloSpec/tree/f47cc6638fd677064678d5e48528802c78ce1617/one-pass"
+      },
+      {
+        "label": "Official Serving Guide · One-pass pinned",
+        "url": "https://github.com/NVlabs/SoloSpec/blob/e81c63c9b5ff27a3a4f953034d65b43cbbfc9752/serving/sglang_qwen38_onepass/README.md"
+      },
+      {
+        "label": "Official Training Recipe · ModelOpt PR3712",
+        "url": "https://github.com/NVIDIA/Model-Optimizer/blob/9e1a96255b6184cb7a2184660968004cef275ba1/examples/speculative_decoding/doc/solospec.md"
+      },
+      {
+        "label": "Tech Report · PDF link only",
+        "url": "https://nvlabs.github.io/SoloSpec/downloads/SoloSpec.pdf"
       }
     ],
     "incrementalRelease": true,
@@ -26412,6 +26432,24 @@
           }
         ],
         "dateBasis": "官方HF publish UTC12/12 17:01:19.026、17:05:18.705→北京12/13 01:01、01:05；卡上的12/12无时区另保留，不认证全局更早公告。"
+      },
+      {
+        "slug": "nvidia-solospec",
+        "date": "2026-12-13",
+        "name": "SoloSpec · Qwen one-pass配对权重",
+        "lineageLabel": "同族调度配对权重更新",
+        "summary": "独立r160适配器+配对LiteTree；64物理行打包验证当前树并草稿下一块。GB300公开新配对与论文旧检查点、GB200服务条件分开。",
+        "officialSources": [
+          {
+            "label": "HF Release Commit · 实际新增权重",
+            "url": "https://huggingface.co/nvidia/Qwen3.8-27B-SoloSpec/commit/f47cc6638fd677064678d5e48528802c78ce1617"
+          },
+          {
+            "label": "HF One-pass Model Files",
+            "url": "https://huggingface.co/nvidia/Qwen3.8-27B-SoloSpec/tree/f47cc6638fd677064678d5e48528802c78ce1617/one-pass"
+          }
+        ],
+        "dateBasis": "实际新增one-pass adapter/head提交UTC2026-12-13 10:51:11→北京12/13 18:51:11；不是12/14文档修订或lastModified。"
       }
     ],
     "note": "library/nvidia/nvidia-solospec/SoloSpec.html",
@@ -26504,6 +26542,66 @@
         "path": "library/nvidia/nvidia-solospec/src/20261213-solospec-qwen-training.md.html",
         "kind": "readable",
         "name": "20261213-solospec-qwen-training.md"
+      },
+      {
+        "label": "20261214-Card-Nvidia--Diffusiongemma-26B-A4B-It-Nvfp4-Solospec · Markdown 阅读版",
+        "path": "library/nvidia/nvidia-solospec/src/20261214-card-nvidia--diffusiongemma-26B-A4B-it-NVFP4-SoloSpec.md.html",
+        "kind": "readable",
+        "name": "20261214-card-nvidia--diffusiongemma-26B-A4B-it-NVFP4-SoloSpec.md"
+      },
+      {
+        "label": "20261214-Card-Nvidia--Nvidia-Nemotron-3.5-Lightning-30B-A3B-Solospec · Markdown 阅读版",
+        "path": "library/nvidia/nvidia-solospec/src/20261214-card-nvidia--NVIDIA-Nemotron-3.5-Lightning-30B-A3B-SoloSpec.md.html",
+        "kind": "readable",
+        "name": "20261214-card-nvidia--NVIDIA-Nemotron-3.5-Lightning-30B-A3B-SoloSpec.md"
+      },
+      {
+        "label": "20261214-Card-Nvidia--Qwen3.8-27B-Solospec · Markdown 阅读版",
+        "path": "library/nvidia/nvidia-solospec/src/20261214-card-nvidia--Qwen3.8-27B-SoloSpec.md.html",
+        "kind": "readable",
+        "name": "20261214-card-nvidia--Qwen3.8-27B-SoloSpec.md"
+      },
+      {
+        "label": "20261214-Dg-Serving · Markdown 阅读版",
+        "path": "library/nvidia/nvidia-solospec/src/20261214-dg-serving.md.html",
+        "kind": "readable",
+        "name": "20261214-dg-serving.md"
+      },
+      {
+        "label": "20261214-Lightning-Serving · Markdown 阅读版",
+        "path": "library/nvidia/nvidia-solospec/src/20261214-lightning-serving.md.html",
+        "kind": "readable",
+        "name": "20261214-lightning-serving.md"
+      },
+      {
+        "label": "20261214-Qwen-Onepass-Commit · 网页静态阅读",
+        "path": "library/nvidia/nvidia-solospec/src/20261214-qwen-onepass-commit.html",
+        "kind": "static-html",
+        "name": "20261214-qwen-onepass-commit.html"
+      },
+      {
+        "label": "20261214-Qwen-Onepass-Serving · Markdown 阅读版",
+        "path": "library/nvidia/nvidia-solospec/src/20261214-qwen-onepass-serving.md.html",
+        "kind": "readable",
+        "name": "20261214-qwen-onepass-serving.md"
+      },
+      {
+        "label": "20261214-Solospec-Code-Readme · Markdown 阅读版",
+        "path": "library/nvidia/nvidia-solospec/src/20261214-solospec-code-readme.md.html",
+        "kind": "readable",
+        "name": "20261214-solospec-code-readme.md"
+      },
+      {
+        "label": "20261214-Solospec-Offline-Training · Markdown 阅读版",
+        "path": "library/nvidia/nvidia-solospec/src/20261214-solospec-offline-training.md.html",
+        "kind": "readable",
+        "name": "20261214-solospec-offline-training.md"
+      },
+      {
+        "label": "20261214-Solospec-Standalone-Training · Markdown 阅读版",
+        "path": "library/nvidia/nvidia-solospec/src/20261214-solospec-standalone-training.md.html",
+        "kind": "readable",
+        "name": "20261214-solospec-standalone-training.md"
       },
       {
         "label": "Model-Card · Markdown 阅读版",
