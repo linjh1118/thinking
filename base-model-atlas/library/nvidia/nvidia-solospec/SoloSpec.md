@@ -1,9 +1,10 @@
 ---
 title: "SoloSpec — 共享主干的投机解码：Qwen、DiffusionGemma 与 Lightning"
 type: model-note
+html_tabs: true
 tags: [model, speculative-decoding, lora, nvidia]
 created: 2026-12-12
-updated: 2026-12-14
+updated: 2026-12-15
 status: read
 ---
 
@@ -18,6 +19,19 @@ status: read
 ![两种调度与状态提交边界](src/assets/solospec-schedules-handdrawn-20261214.png)
 
 此前三目标手绘仍保留作 two-pass 分支说明：[12/13图](src/assets/solospec-family-20261213.png)。
+
+## 2026-12-15 当前可用性更正：main已恢复two-pass
+
+> [!warning] 当前入口与历史归档分开
+> 本轮官方主卡只列two-pass，main/one-pass目录接口返回404；昨日引用的f47cc663固定manifest也返回404。当前官方提交历史把相同UTC12/13 10:51:11的一次加入one-pass标为 **f133f403358150884f83e4f74294bd8e91096f11**，该历史revision的manifest与原卡仍能读取。**这次不覆盖昨日原始快照，不把旧链接404说成权重已全网撤回，也不保证当前main仍有one-pass。** 12/13同族开放日期保留，日期未因文档修订重计。
+
+当前README恢复two-pass的提交为7be9519（UTC12/14 02:43:34）。下文one-pass分析基于带日期历史材料；当前推荐入口是two-pass，历史one-pass需固定仍可读取的revision并先验完整文件可得性。本轮只读manifest/卡，没有下载适配器/头，未重新模型实测。旧f47cc663引用保留为当时证据，不能作为当前可用链接。
+
+- [当前HF模型卡](https://huggingface.co/nvidia/Qwen3.8-27B-SoloSpec)
+- [当前历史one-pass提交](https://huggingface.co/nvidia/Qwen3.8-27B-SoloSpec/commit/f133f403358150884f83e4f74294bd8e91096f11)
+- [可读取的历史manifest](https://huggingface.co/nvidia/Qwen3.8-27B-SoloSpec/blob/f133f403358150884f83e4f74294bd8e91096f11/one-pass/manifest.json)
+
+同轮Lightning/DiffusionGemma卡更新了服务代码pin、图标与隐私说明，原图benchmark数字未变；这些是文档/部署条件变化，不另记新模型。当前one-pass训练与原始数据逐行溯源缺口仍保留。
 
 ## 发布沿革：实际开放事件与 family 日期分开
 

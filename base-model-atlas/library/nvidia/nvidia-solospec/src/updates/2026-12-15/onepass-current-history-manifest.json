@@ -1,0 +1,68 @@
+{
+  "format": "SoloSpec one-pass LoRA and LiteTree",
+  "checkpoint": {
+    "repository": "nvidia/Qwen3.8-27B-SoloSpec",
+    "subfolder": "one-pass"
+  },
+  "base_model": {
+    "repository": "nvidia/Qwen3.8-27B-NVFP4",
+    "revision": "482ca0f3832238542f8f5295dde86b5f22711d80",
+    "precision": "NVFP4"
+  },
+  "adapter": {
+    "weights": "adapter_model.safetensors",
+    "config": "adapter_config.json",
+    "dtype": "float32",
+    "peft_writer_version": "0.20.0",
+    "parameters": 403775488,
+    "tensors": 608,
+    "rank": 160,
+    "alpha": 320,
+    "rank_pattern": {
+      "in_proj_a": 16,
+      "in_proj_b": 16
+    },
+    "alpha_pattern": {
+      "in_proj_a": 32,
+      "in_proj_b": 32
+    },
+    "target_modules": [
+      "in_proj_a",
+      "in_proj_b",
+      "in_proj_qkv",
+      "in_proj_z",
+      "k_proj",
+      "o_proj",
+      "out_proj",
+      "q_proj",
+      "v_proj"
+    ]
+  },
+  "litetree": {
+    "weights": "head.safetensors",
+    "config": "head_config.json",
+    "dtype": "float32",
+    "parameters": 4283769,
+    "tensors": 21,
+    "block_size": 32,
+    "candidates_per_position": 20,
+    "input_hidden_size": 5120
+  },
+  "files_sha256": {
+    "adapter_config.json": "76e88668a2737fdf0f177db4e0ea89c604520877a5e61d59fb47df13bdc8ae95",
+    "adapter_model.safetensors": "e5dae222e361f380cd86f2d2daa5503652e2a3fe312017b5749352c268615808",
+    "head.safetensors": "5e268afdacd3527f3634ac97f4f7dff45c94cb427e74477fe23b780e21fe7748",
+    "head_config.json": "f9cdd277dfce88659ef5e7bb7668d34530b32ebffadfff5da57204f278f66d86"
+  },
+  "embedding": {
+    "dtype": "BF16",
+    "raw_tensor_sha256": "a158f24c6ad72736067768b4255e70a384e2e931f601b12f853e98ce83ec6bbe",
+    "safetensors_key": "model.language_model.embed_tokens.weight",
+    "shape": [
+      248320,
+      5120
+    ],
+    "shard": "model-00001-of-00003.safetensors",
+    "source": "base_model"
+  }
+}

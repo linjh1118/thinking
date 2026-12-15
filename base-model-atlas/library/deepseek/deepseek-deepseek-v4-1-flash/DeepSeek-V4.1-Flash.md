@@ -1,17 +1,18 @@
 ---
 title: "DeepSeek-V4.1-Flash — KV Cache Compression for Million-Token Agents"
 type: model-note
+html_tabs: true
 year: 2026
 url: "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash"
 tags: [model-note, base-model, deepseek, multimodal, agentic-workflow, long-context]
 status: read
 created: 2026-09-10
-updated: 2026-10-31
+updated: 2026-12-15
 ---
 
 # DeepSeek-V4.1-Flash — KV Cache Compression for Million-Token Agents
 
-> [!info] 资料充分度：9 月 family 充分；1017 更新资料有限
+> [!info] 资料充分度：9月家族/1017沿革保留，1214新增资料有限
 > 9 月 family 的架构精读沿用此前归档。**10 月 17 日增补**已逐项读取新 HF Model Card、官方带日期发布记录、encoding / inference README 与配置；更新部分单独注明证据边界，不把共享报告误写成 1017 新报告。
 
 > [!tldr]
@@ -20,6 +21,84 @@ updated: 2026-10-31
 ![DeepSeek-V4.1-Flash agentic performance](src/assets/dsv41_agentic_performance.png)
 
 > 上图为 **9 月 10 日 family 首发图**，不是 1017 的新评测。1017 的完整对照见下表；两版数字不要混用。
+
+## 2026-12-14 更新：V4.1-Flash-1214，把等待时间纳入能力
+
+> [!tldr]
+> 1214 是现有 V4.1 Flash 家族的新 checkpoint，沿用 9 月 10 日首发日。官方明确发布新权重和 Web/App/API 升级，不能将它当纯 API 功能；也不能据日期后缀拆出 V4.2。最清楚的增益是**相近输出长度下，以并行工具调用缩短任务耗时，同时提高长任务完成率**。Computer Use 是经过专项训练的新能力声明，完整新增训练配方没有公开。
+
+> [!warning] 资料边界：更新级精读，尚非独立完整训练报告
+> 本节亲读 1214 模型卡、12/14 官方博客/Change Log、配置、encoding/inference README、编码源码及 Computer Use 指南，并保存三张官方图和手绘机制图。没有取得独立的 1214 Tech Report、训练语料清单、RL 环境/reward/消融与完整安全报告，**不能达到 GLM-5.3-Flash/Kimi-K3 完整训练报告级深度**。下方保留的 9 月架构/训练结论仍属于原家族。本轮未调用模型，未执行厂商源码或安装部署脚本，未下载权重/PDF。
+
+### 发布证据与硬件声明
+
+官方发布页及 Change Log 标明 **2026-12-14**。HF 的 `8108c1f477ea07125394e8be834696f6f9b13cfe` 发布提交为 UTC 12/14 11:39:37，即北京 19:39:37；这只定位仓库发布提交，不证明新闻首次上线精确秒。更早的 initial/upload 提交不是公开日期证据；后续 README 修改也不重计发布。
+
+官方称该版在 NVIDIA 与 Ascend 950DT 上联合训练。资料没有拆分两类硬件的任务、算力、规模、耗时或成本，不能由此计算国产硬件替代率，也不能推断完整预训练重新进行。API 别名仍为 `deepseek-flash`，调用方法与价格不变；运行实验应冻结 1214 revision，不能只保存可移动别名。
+
+### 全部五项对照及跨模型结果
+
+所有数值是 **DeepSeek 官方报告**，不是本文独立复测。下表保持新卡的同表旧版基线，尤其 **TB4.1 的 39.2 不替换成旧文 TB4.0 的 42.3**。
+
+| Benchmark | 1017（本表） | 1214 | Δ分数 | MiniMax M4 | Kimi K3.1 Pro | GPT 6.2 Sol | Claude Opus 5.5 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Terminal-Bench 4.1 | 39.2 | 61.1 | +21.9 | 56.6 | 68.2 | 61.5 | 66.4 |
+| Terminal-Bench Science 0.1 | 11.3 | 46.5 | +35.2 | 42.9 | 38.1 | 67.1 | 63.3 |
+| SWE-sweep | 4.9 | 13.1 | +8.2 | 3.9 | 2.9 | 11.6 | 10.1 |
+| OSWorld V2.1 | 74.9* | 83.3* | +8.4 | 80.0 | 79.6 | 75.5* | 87.2* |
+| THU-ResearchMath | 42.7 | 65.7 | +23.0 | 44.3 | 53.9 | 86.2 | 81.3 |
+
+Coding-agent 结果采用 **Claude Code harness**；这不是要求调用 Claude 模型，本轮没有调用 Opus。OSWorld 带 * 项仅为官方 **82 题无网络离线子集**，无 * 竞品数字援引各自报告；这两类分母不可视为完全统一。THU-ResearchMath 是清华 **65 道研究级数学私有题**，不能作为可独立复现的公开 leaderboard。缺少重复次数/方差，不能给显著性结论。
+
+![1214官方全部五项对照](src/assets/20261215-ds-official-bench.png)
+
+我的判断：同表前后版本支持“长终端任务显著改善”，跨厂商只支持能力形状比较。1214 并非全面领先：Terminal-Bench4.1 仍低于 Kimi68.2/Opus66.4，数学65.7也低于 GPT86.2/Opus81.3；SWE-sweep13.1的领先也不能外推成所有编程任务第一。
+
+### 并行工具调用：关键是依赖图，不是更短答案
+
+![并行工具机制示意](src/assets/deepseek-parallel-handdrawn-20261215.png)
+
+官方称总输出长度相近，通过并行工具调用减少等待轮次。对于互不依赖的查询，串行等待近似求和，而并行等待由最慢分支和调度开销决定；有先后依赖的步骤仍须等待。上图只是解释这种关系，**没有声称旧版从不并行、没有发明训练 loss，也没有给统一加速倍数**。
+
+![官方性能—时间图](src/assets/20261215-ds-official-time.png)
+
+原图横轴是**任务端到端小时数**，纵轴是 Pass@1，不能当 tokens/s。两个基准均画 low/high/max：新版在更短时间内上移；DeepSWE 的 high 点还略高于 max 点，因此增加 effort 不保证单调提分。本文不从图片像素读出虚假精确时刻，也不把两个图的横轴范围混用。验收应同时记录成功率、工具次数/并发宽度、最长依赖链、失败重试、P50/P95 时间、输入输出 token 与总费用。
+
+### Computer Use 的能力、客户端和权限分工
+
+官方指南明确 1214 及更新版本支持 Computer Use，1017/V4-Pro 没有针对这类任务训练，不推荐用于该用途。模型读窗口信息后决定点击、输入、滚动，**客户端执行动作并返回结果**。DSH 默认关闭该功能，macOS 还需屏幕录制与辅助功能权限；应用授权逐个控制。支持 macOS14+ / Windows11 x64，WSL 不支持，锁屏/UAC或不支持自动化的应用会阻塞。
+
+这些是产品与执行协议事实，不等于在任意应用都成功。Codex、Cua Driver 或其他 harness 的观测、动作、权限和坐标接口要分别冻结；没有必要为读资料改用户客户端配置。本轮未申请任何新系统权限、执行安装脚本或运行 GUI rollout。三维场景视频仅保留官方链接，不将演示当固定基准成绩。
+
+### RSI：能力测试与自主训练闭环分开
+
+![官方内部训练基础设施与Ascend kernel评测](src/assets/20261215-ds-official-rsi.png)
+
+| 私有内部基准 | V4-Pro | 1017 | 1214 | 图中几何平均加速 |
+|---|---:|---:|---:|---|
+| Internal-RSI-Infra-Bench Pass@1 | 28.8% | 41.5% | 48.1% | 原图此组没有时间曲线，不补数 |
+| Internal-Ascend-Kernel-Bench Pass@1 | 6.7% | 50.0% | 65.3% | 相对1017分别0.73× / 1.00× / 3.57× |
+
+Infra 覆盖分布式并行通信、RL infra、harness、容错存储、集群故障与性能诊断；Kernel 测 Ascend950DT 复杂 kernel。右轴加速属于内核基准，**3.57×不是模型推理吞吐倍数，更不属于左侧 Infra**。私有题集、执行协议与全量用例未开放；这些实验支持训练相关工程能力，尚未证明模型自主完成训练迭代并稳定改善后继模型。
+
+### Prompt 编码的新证据与既有笔记更正
+
+1214 卡新增 **参考 Jinja template**，但明确与 `encoding` 冲突时以 Python 编码实现为准；下方旧版“没有 Jinja”的陈述仅描述 1017 当时材料，不适用于1214。温度1/top_p1、1M context、建议输出预算≥256K继续保留，配置 `max_position_embeddings=1048576`。
+
+更关键的新说明是 `encode_messages` 返回携带**控制 token 边界**的 `str` 子类。应直接交给 `tokenize_prompt`；转换为普通字符串、序列化后再 `tokenizer.encode` 会丢失这层边界。用户文本/工具返回里的特殊 token 拼写按普通文本编码，图像占位符和有效控制标记按规定保留。这是协议约束，不足以单独证明完整提示注入防护。多工具返回按原调用顺序合并，真实执行并发与记录顺序应分开。
+
+DSML 标签前导空格、effort1–100（low50/high75/max100、默认75）、有 tools 声明保留历史 thinking 等约定仍需一致。最小 inference 包含 DSpark forward path，但 `generation` 依然普通 AR sampling，不能写成已实现生产级并行工具调度/推测解码。生产协议库 deepseek-recipe 负责转换、编码和解析，不执行工具或 HTTP。
+
+> [!insight]
+> 对 Agent Training，1214 最值得迁移的是把“工具依赖与等待”纳入轨迹质量：构造可并发与必须串行两类任务，记录真实起止时间、依赖边和终态 verifier。评估优先比较同 checkpoint、同 harness、同工具/并发上限的成功率—端到端费用曲线，防止把系统调度收益全部归给模型。GUI 只是新增应用之一，不取代终端/代码/基础设施主线。
+
+### 本次一手材料
+
+- [HF模型卡 · 1214](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214) · [官方12/14发布页](https://api-docs.deepseek.com/news/news261214/)
+- [Change Log · 12/14](https://api-docs.deepseek.com/updates/#date-2026-12-14) · [Computer Use指南](https://api-docs.deepseek.com/guides/computer_use/)
+- [[src/updates/2026-12-14/HF-Model-Card|1214原卡]] · [[src/updates/2026-12-14/Release-Blog|原博客Markdown]] · [[src/updates/2026-12-14/Encoding|编码README]] · [[src/updates/2026-12-14/Inference|推理README]]
+- 原家族 Tech Report 继续仅保留官方链接；没有下载新PDF。原卡、HTML、config、编码源码与图的哈希见同目录归档账本。
+
 
 ## 2026-10-17 更新：V4.1-Flash-1017
 
