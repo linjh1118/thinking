@@ -3377,7 +3377,7 @@ def add_recent_releases(page: str, records: list[dict]) -> str:
     failures = watch.get("failures", [])
     status = f"最近检查：{checked} · 最近全量成功：{successful}"
     if failures:
-        status += f" · {len(failures)} 项核查失败待重试"
+        status += f" · {len(failures)} 项复合核查缺口"
     panel = f'''<section class="recent-releases" aria-labelledby="recent-title">
 <div class="recent-heading"><div><div class="kicker">Release Radar · Rolling 30 Days</div><h2 id="recent-title">近 30 天模型发布与更新</h2></div><span id="recent-count"></span></div>
 <p id="recent-range"></p><p class="recent-status">{html.escape(status)}</p>
