@@ -92,13 +92,21 @@ UniRoute 融合 router、top-k 和负载直方图，每步一次 all-reduce；Mo
 | 9 组长上下文平均 | 61.46 | Qwen 55.09；DeepSeekPro 61.44；Kimi 62.29 |
 | 代码 | MBPP 88.10 / HE+ 71.34 | LCB v6 14.86，不能只挑高分 |
 | 视觉强弱 | RealWorld 79.61 / Count 94.87 | RefCOCO 82.17，Qwen 90.42；OCR 仍弱 |
-| 长距离强弱 | RULER256K 83.94 | MRCRe2 hard 28.58；LongBench medium 43.72 |
+| 长距离强弱 | RULER256K 83.94 | MRCR v2 128K–256K 28.58、32K–128K 35.90，均为表内该长度组最高；RULER256K则低于全部对照 |
 
 文本以 4K 及 few-shot likelihood / greedy 为主，视觉采用 3-shot greedy，开放回答由 LLM judge。不是 chat reasoning 或工具 Agent 协议。Kimi 的部分长测用 YaRN 扩到窗口，超过模型窗口的输入排除；跨模型的窗口处理也属于实验条件。
 
-延迟测试为单 8-GPU 节点、BF16、TP=EP=8、concurrency1，3 次预热后测 10 次，固定 256 greedy 输出 token，缓存复用关闭，报 P90。4K 时文本 TPOT 约 2.5 vs 3.3ms、视觉约 3.0 vs 3.8ms。不同图像分辨率、并发和输入长度不能照搬这两个数。
+延迟测试为单 8-GPU 节点、BF16、TP=EP=8、concurrency1，3 次预热后测 10 次，固定 256 greedy 输出 token，缓存复用关闭，报 P90。延迟对照为Qwen3.6-35B-A3B，不是前述质量表的Qwen3.5 Base。4K 时文本 TPOT 约 2.5 vs 3.3ms、视觉约 3.0 vs 3.8ms。不同图像分辨率、并发和输入长度不能照搬这两个数。
 
 ![官方延迟曲线；超256K部分仅运行时证据](src/assets/official-report-5.png)
+
+### BPBench：低BPB更好，不能拿平均表作统一排行榜
+
+当前HF卡还给出BPBench三域结果：本模型arXiv十一月0.6797、code十一月0.4354、parliament七月0.6058，三域无权平均0.5736；Qwen3.5-35B-A3B Base对应0.6726/0.4253/0.5993，平均0.5657。BPB越低越好，故本模型三域均未超过同尺度Qwen Base，不能只展示下游任务优势。
+
+仅Youtu与Qwen3.5-35B Base由作者本地测量，其余引用BPBench七月/十一月发布。附表a把部分七月议会数据换成十一月Hansard/Congressional Record，b的均值含替换仅近似，c为MiniMax排除31失败chunks，d为厂商估计参数。平均是作者自己跨域无权均值，不是官方BPBench排行榜。Base与post-trained模型、月份和缺失chunk不同，不能把这张混合表作公平的通用能力排名。
+
+长上下文也不应只按数值大小判断：MRCR v2最难128K–256K组28.58反而为表内最高，32K–128K组35.90同样最高；RULER256K83.94却低于所有对照。任务类型、长度与分母需要一起看。
 
 ## 消融与对 Agent 训练的判断
 
