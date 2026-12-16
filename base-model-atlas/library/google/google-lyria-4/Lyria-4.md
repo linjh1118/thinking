@@ -1,7 +1,7 @@
 ---
 title: "Lyria 4：歌曲计划与局部编辑形成的迭代接口"
 type: model-note
-release: "2026-12-15"
+release: "2026-12-16（北京时间）"
 year: 2026
 url: "https://blog.google/innovation-and-ai/models-and-research/google-deepmind/lyria-4/"
 tags: [model-note, base-model, google, specialist]
@@ -18,7 +18,7 @@ updated: 2026-12-16
 > 相比一次“抽卡”出整首歌，Lyria4把段落、BPM、乐器与歌词组织成时间戳计划，再围绕片段或音轨修改。产品能力不能全部套到API：当前API只允许器乐音频上传，人声上传仍未开放。
 
 > [!warning] 首发与资料不足
-> 两份官方公告均12/15，Model Card只标December，采用明确公告日。亲读DeepMind/GoogleLabs公告和模型卡，保存HTML、官方song plan图与手绘。未下载音频/PDF或调用服务；参数量、数据规模、完整损失、量化偏好胜率和置信区间未披露。
+> 两份官方原始HTML的datePublished均为UTC12/15 18:00（北京12/16 02:00）；页面可见日期12/15是UTC公告日，Model Card只标December，采用明确首次发布时间换算北京日期。亲读DeepMind/GoogleLabs公告和模型卡，保存HTML、官方song plan图与手绘。未下载音频/PDF或调用服务；参数量、数据规模、完整损失、量化偏好胜率和置信区间未披露。
 
 ## 从意图到可修改的计划
 
@@ -73,6 +73,10 @@ updated: 2026-12-16
 
 ## 官方来源与关联
 
+> [!warning] 首次发布时间与时区
+> 官方原始HTML datePublished=2026-12-15T18:00:00+00:00，北京时间2026-12-16T02:00:00+08:00；页面可见12/15为UTC公告日期，不用dateModified。
+
+
 > [!tldr]
 > 下列为一手材料；本地src保留原件与来源映射，报告PDF只链接，不下载正文。
 
@@ -81,5 +85,5 @@ updated: 2026-12-16
 - [new-lyria-card.html](https://deepmind.google/models/model-cards/lyria-4/)
 - [official-publish-evidence.json](https://blog.google/innovation-and-ai/models-and-research/google-deepmind/lyria-4/)
 
-> 📊 相关可视化: [[Topics/13_base_model/Google_Gemini/Variants/261215_Lyria_4/lyria4_poster_zh.html|中文 Poster]]
+> 📊 相关可视化: [[Topics/13_base_model/Google_Gemini/Variants/261216_Lyria_4/lyria4_poster_zh.html|中文 Poster]]
 
