@@ -1,0 +1,1872 @@
+<!doctype html><html lang="zh-CN" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>官方网页响应 · 静态阅读</title><style>body{max-width:1000px;margin:40px auto;padding:0 24px;background:#0c111c;color:#dfe9fa;font:16px/1.8 sans-serif}a{color:#93caff}pre{white-space:pre-wrap;word-break:break-word}</style><style id="atlas-theme-style">
+html{color-scheme:dark}
+#atlas-theme-toggle{position:fixed;top:14px;right:18px;z-index:10000;display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:9px 14px;border:1px solid #53617b;border-radius:999px;background:#182234;color:#f1f5ff;box-shadow:0 4px 18px #0003;font:600 13px/1.2 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;cursor:pointer}
+#atlas-theme-toggle:hover{border-color:#a2b8ee}
+#atlas-theme-toggle:focus-visible{outline:3px solid #79b7ff;outline-offset:3px}
+.topbar,.crumb{padding-right:136px}
+html[data-theme="light"]{color-scheme:light;--bg:#f5f7fb;--panel:#ffffff;--panel2:#edf1f8;--line:#cbd5e1;--text:#172338;--muted:#4b5d75;--accent:#6243b5}
+html[data-theme="light"] body{background:radial-gradient(circle at 55% -10%,#dce5ff88,transparent 34%),#f5f7fb;color:#172338}
+html[data-theme="light"] #atlas-theme-toggle{background:#fff;color:#172338;border-color:#8090aa}
+html[data-theme="light"] :is(.rail,.stat,.doc,.card2,.datecard,.box,.recent-releases,.branch,.repo,.next,.control,.panel,.panel-head,.toolbar){background:#fff;color:#172338;border-color:#cbd5e1}
+html[data-theme="light"] .controls{background:#f5f7fbf2}
+html[data-theme="light"] :is(.search,.chip,.button,.ghost,.variant,select){background:#edf1f8;color:#253b5a;border-color:#bdc9da}
+html[data-theme="light"] :is(.chip.active,.button.primary){background:#304b8b;color:#fff;border-color:#304b8b}
+html[data-theme="light"] :is(.brand,.hero p,.lead,.lead2,.footnote,.team p,.meta,.stat span,.leaf time,.leaf .status,.branch-pack>summary,.lane-title,.empty,.legend,.recent-note,.recent-head p,.recent-releases details,.recent-scroll small,.rail nav a,.back,.crumb a,blockquote){color:#4b5d75}
+html[data-theme="light"] :is(.kicker,.vault,.callout-title,.recent-head h2){color:#315aa3}
+html[data-theme="light"] :is(.note a,.recent-scroll a,.recent-links a,.box a,.open){color:#2455ad}
+html[data-theme="light"] .wikilink{color:#6741a5!important}
+html[data-theme="light"] .recent-links .recent-note{color:#136344}
+html[data-theme="light"] :is(th,.recent-scroll th){background:#e5ecf6;color:#2a4162}
+html[data-theme="light"] :is(th,td,.recent-scroll th,.recent-scroll td,.branch-pack,.branch-lane){border-color:#cbd5e1}
+html[data-theme="light"] pre{background:#e9eef6;color:#25334a;border-color:#bdc9da}
+html[data-theme="light"] :is(.note p code,.note li code,code){background:#e9eef6;color:#25334a}
+html[data-theme="light"] .code-lang{color:#53657e}
+html[data-theme="light"] .callout{background:#ede7fa}
+html[data-theme="light"] .callout.tldr{background:#e1edfc}
+html[data-theme="light"] .callout.insight{background:#dcf3ee}
+html[data-theme="light"] .badge{background:#e0e9f8;color:#304b76}
+html[data-theme="light"] .leaf:before{border-color:#fff}
+html[data-theme="light"] :is(.branch-name,.team h2,.leaf:hover b){color:color-mix(in srgb,var(--team),#172338 58%)}
+html[data-theme="light"] .branch-scroll .leaf b{color:#172338}
+/* Survey tree originally used a paper palette; use a true dark first view. */
+html[data-theme="dark"] body:has(.forest){background:#0f1117;color:#e8edf6;background-image:none}
+html[data-theme="dark"] .forest :is(.team-box,.trunk a,.twig a){background:#171d28;color:#e8edf6;border-color:#3c485e}
+html[data-theme="dark"] .forest :is(.trunk,.twig){border-color:#3c485e}
+html[data-theme="dark"] body:has(.forest) .nav a{background:#171d28;color:#aec8ff;border-color:#4a5870}
+html[data-theme="light"] :is(.team-box,.grid>article,.trunk a,.twig a,.audit-main a,.audit-branch a){background:#fff;color:#253b5a;border-color:#bdc9da}
+html[data-theme="light"] :is(.lead,.lead2,.sub,.recent-releases p,.recent-status,.recent-heading>span,.lane-title,.branch-label){color:#4b5d75!important}
+html[data-theme="light"] :is(.card,.doc-card){background:#fff;color:#172338;border-color:#cbd5e1}
+html[data-theme="light"] :is(.card p,.doc-card p,.card h2,.doc-card h2){color:#253b5a}
+/* Preserve the original AgentScaler dimensions/type; only alternate colors. */
+html[data-theme="light"] .poster{background:#faf8f4;color:#30251e}
+html[data-theme="light"] .poster :is(.bottom-strip,.fig-cap){background:#f0e9df}
+html[data-theme="light"] .poster :is(p.body,.gap-box p,.stage-item p,.trick-box p,.bstrip p,.rtable td,.ood-table td,.abl-card .adesc){color:#463c34}
+html[data-theme="light"] .poster :is(.sec-head h2,.gap-box .title,.stitle,.flabel,.trick-title,.hl,.rtable td.left,.ood-table td.left,.abl-card .aname){color:#785011}
+html[data-theme="light"] .poster :is(.rtable .ours td,.ood-table .ours td,.rtable .cat td){background:#fff0cb;color:#624209}
+html[data-theme="light"] .poster :is(.rtable th,.ood-table th){background:#eadac2;color:#543a17}
+html[data-theme="light"] .poster :is(.abl-card,.formula-box){background:#f4ede3;border-color:#d8c5aa}
+html[data-theme="light"] .poster :is(.fig-cap,.bhead){color:#65584c}
+html[data-theme="light"] .poster :is(.hl,.stitle,.trick-title,.flabel){color:#785011!important}
+html[data-theme="light"] .quality-warning .callout-title{color:#805000!important}
+html[data-theme="light"] .poster :is(.backlinks a,.adelta){color:#9b5108}
+html[data-theme="light"] .poster .score-box .sub{color:#e7d9c8}
+html[data-theme="light"] .poster .score-box .num{color:#fbbf24}
+html[data-theme="light"] mjx-container,html[data-theme="light"] mjx-container *{color:#3d3026!important}
+html[data-theme="light"] mjx-container svg,html[data-theme="light"] mjx-container svg *{fill:#3d3026!important}
+@media(max-width:700px){#atlas-theme-toggle{top:10px;right:10px}.topbar{padding-top:42px;padding-right:0}.crumb{padding-top:42px;padding-right:0}}
+</style></head><body><h1>官方网页响应 · 静态阅读</h1><p>若这里只显示站点导航，原始响应为动态壳；完整正文请打开官方网页，不能视为已离线归档。</p><p><a href="https://docs.nvidia.com/nemo/automodel/recipes-e2e-examples/nemotron-3-5-decision">打开官方原文 ↗</a> · <a href="new-decision-finetune.html.raw.txt">原始HTML响应源码（不运行脚本）</a></p><pre>Nemotron 3.5 Decision | NVIDIA NeMo AutoModel For AI agents: a documentation index is available at the root level at /llms.txt. Append /llms.txt to any URL for a page-level index, or .md for the markdown version of any page. NeMo AutoModel Nightly 
+Nightly 
+Beta Search / Skip to navigation On this page 
+What Is Nemotron 3.5 Decision? 
+Post-Train for SOC Alert Triage 
+Guide Overview 
+Hardware Requirements 
+Step 0 — Set Up the Environment 
+Step 1 — Prepare the SOC Triage Dataset 
+Decision Prompt Format 
+Bring Your Own Decisions 
+Step 2 — Training Configuration 
+Backbone Fine-Tuning 
+Step 3 — Launch Post-Training 
+Score the Base Model 
+LoRA 
+Backbone Fine-Tuning 
+Training Log for LoRA 
+Training Log for Backbone Fine-Tuning 
+How a Stage Is Selected 
+Checkpoints Saved 
+Step 4 — Export and Run Inference 
+Export the Selected Stage 
+Score Decisions with the Checkpoint’s Own Code 
+Evaluate the Test Split 
+Step 5 — Results 
+Evaluation on the 160 Test Questions from 32 Held-Out Alerts 
+Accuracy by Question 
+Sample Predictions from the Test Split 
+Summary 
+Always-Packed (State-Blind) Training 
+Packed Read Layout 
+When to Use It 
+Train and Evaluate Packed 
+Export Scroll to top Tutorials Decision Models Nemotron 3.5 Decision 
+Nemotron 3.5 Decision Copy page | View as Markdown | Open in Claude | More actions This page is for version Nightly (default).
+For other versions, use one of these documentation indexes:
+- Nightly (default): https://docs.nvidia.com/nemo/automodel/nightly/llms.txt
+- Latest: https://docs.nvidia.com/nemo/automodel/latest/llms.txt
+- 0.7.0 · 26.10: https://docs.nvidia.com/nemo/automodel/v0.7/llms.txt
+- 0.5.0 · 26.06: https://docs.nvidia.com/nemo/automodel/v0.5/llms.txt
+- 0.4.0 · 26.04: https://docs.nvidia.com/nemo/automodel/v0.4/llms.txt 
+This step-by-step guide shows how to post-train Nemotron 3.5 Decision 8B with NeMo AutoModel . The model is an 8B decision model that uses a bidirectional Ministral 3 encoder to score
+the supplied options in one forward pass. The guide runs LoRA on a single GPU or backbone fine-tuning on
+one node on a fictional SOC alert-triage dataset, then exports the result and scores it with the checkpoint’s own
+code on Hugging Face Transformers. 
+What Is Nemotron 3.5 Decision? 
+Nemotron 3.5 Decision 8B (architecture NemotronForDecision ) answers typed decision questions about a
+structured or free-text state . Each question is one of three types: 
+Type Answer Example 
+choice One of several named options ”Which team should handle the ticket?” → billing 
+noul Yes or no ( true / false ) “Does this alert need analyst review?” → false 
+score A position on an ordered scale ”How severe is the event?” → Low 
+The model does not generate text. It reads the question once, bidirectionally, with a single mask token in the
+answer slot. Its decision head, restricted to the option codes, gives a probability for every option in one
+forward pass, with no sampling. 
+Key architectural details: 
+Backbone : 34-layer Ministral 3 encoder read bidirectionally, hidden dim 4096, 32 attention heads (8 KV heads), head dim 128 
+Vocabulary : 131,072 tokens, with mask token ID 100 
+Context : YaRN RoPE scaling to 262,144 positions 
+Attention : Fully bidirectional ( is_causal: false ), text only 
+Parameters : 8.49B in total (7.42B in decoder layers), ~17 GB in bf16 
+Post-Train for SOC Alert Triage 
+This guide post-trains the model on a fictional security operations center (SOC) alert-triage dataset that ships
+with NeMo AutoModel. Every alert comes with five questions: 
+Question Type Options 
+verdict choice malicious , benign_authorized , false_positive 
+action choice close , monitor , escalate , contain 
+attack_tactic choice credential_access , execution 
+needs_human noul true , false 
+severity score Informational , Low , Medium , High , Critical 
+The labels follow a fictional tutorial policy. The base model answers from general knowledge: it gets 71% of the
+held-out questions right, and only 38% of the severity questions. After 40 LoRA steps it follows the policy on
+every held-out question. The same recipe runs on your own decisions (refer to Bring Your Own Decisions ). 
+The tutorial data and labels are fictional. Accuracy on them shows that post-training works; it does not measure
+operational security performance. 
+Guide Overview 
+Step Description 
+Step 0 Environment setup 
+Step 1 Prepare the SOC triage dataset 
+Step 2 Training configuration (LoRA and backbone fine-tuning) 
+Step 3 Score the base model, then launch post-training 
+Step 4 Export the selected stage and run inference with the checkpoint’s own code 
+Step 5 Results 
+Hardware Requirements 
+LoRA : 1 GPU. Peak memory was ~18 GiB with this dataset’s short prompts (bf16 base, activation
+checkpointing). Longer states need more. 
+Backbone fine-tuning : 1 node of 8 GPUs (~26 GiB peak per GPU, with fp32 weights and AdamW state for the decoder
+layers sharded with FSDP2). 
+Training time (measured on 8x B200): LoRA ~3.5 min on 1 GPU and backbone fine-tuning ~2.5 min on 8 GPUs. Both
+include model loading, validation, and test scoring. Scoring the base model takes ~1 min. 
+Disk : ~17 GB for the base checkpoint, ~170 MB per LoRA stage (adapter only), ~48 GB per backbone fine-tuning stage
+(sharded and consolidated weights), and ~17 GB per exported checkpoint. 
+Step 0 — Set Up the Environment # Inside the NeMo AutoModel container: cd /opt/Automodel # Or from a source checkout: git clone https://github.com/NVIDIA-NeMo/Automodel.git cd Automodel uv sync --locked --all-groups --all-extras 
+Place the Nemotron 3.5 Decision 8B bf16 checkpoint in a local directory . This guide uses checkpoints/nemotron-3.5-decision-8b . 
+Use the local directory, not a Hugging Face ID, in every command below. Each saved stage records a fingerprint of
+the base checkpoint’s configuration and weights, and the export refuses to merge a stage into a base it was not
+trained on. The fingerprint is only recorded when the base is a local directory. 
+The recipe accepts Nemotron 3.5 Decision checkpoints as they ship: config.json lists &quot;architectures&quot;: [&quot;NemotronForDecision&quot;] ( model_type: ministral3 ), and the directory holds the checkpoint’s
+decision contract, decision.json and decision_template.jinja . NeMo AutoModel loads the model natively, so its
+remote code is not needed. Weights can use the standard names ( model.* , lm_head.* ) or the earlier encoder.* and diffusion_head.* . Exports keep the base checkpoint’s names. Vision and quantized (for example, NVFP4) variants stop
+at setup with an explicit error.
+Post-train the bf16 checkpoint and quantize afterwards. 
+Step 1 — Prepare the SOC Triage Dataset 
+Generate the fictional alerts. The generator is deterministic for a given seed. It needs no model, API key, or GPU,
+and it refuses to overwrite an existing directory: PYTHONPATH = tutorials/decision_models uv run --no-project python -m decision_tutorial.data \ --output-dir data/soc_triage --seed 7 
+Expected output: INFO:__main__:Wrote {&#x27;train&#x27;: 128, &#x27;validation&#x27;: 32, &#x27;test&#x27;: 32} 
+Each record holds one alert ( state ), its five questions , and the policy’s answers : { &quot; id &quot; : &quot; fictional-7-00000 &quot; , &quot; state &quot; : { &quot; asset &quot; : &quot; host-00000.example &quot; , &quot; asset_impact &quot; : &quot; critical &quot; , &quot; behavior &quot; : &quot; credential read attempt &quot; , &quot; evidence &quot; : &quot; A signed maintenance ticket and the approved schedule explain the activity. &quot; , &quot; evidence_quality &quot; : &quot; clear &quot; , &quot; source_ip &quot; : &quot; 192.0.2.1 &quot; } , &quot; questions &quot; : { &quot; verdict &quot; : { &quot; type &quot; : &quot; choice &quot; , &quot; instructions &quot; : &quot; What explains the observed security alert? &quot; , &quot; criteria &quot; : { &quot; malicious &quot; : &quot; The evidence supports an unauthorized attack. &quot; , &quot; benign_authorized &quot; : &quot; The activity is authorized and expected. &quot; , &quot; false_positive &quot; : &quot; A sensor artifact explains the alert. &quot; } } , &quot; severity &quot; : { &quot; type &quot; : &quot; score &quot; , &quot; instructions &quot; : &quot; How severe is the event under the tutorial policy? &quot; , &quot; criteria &quot; : [ &quot; Informational &quot; , &quot; Low &quot; , &quot; Medium &quot; , &quot; High &quot; , &quot; Critical &quot; ] } } , &quot; answers &quot; : { &quot; verdict &quot; : &quot; benign_authorized &quot; , &quot; severity &quot; : &quot; 1 &quot; } } 
+(Two of the five questions and some state fields are shown.) 
+The recipe reads these SystemOne records directly, as the CLM and Clef recipes do, so no conversion step is needed.
+The model is trained the way the checkpoint reads decisions: one question per read . Each alert gives five reads, so the splits
+hold 640 training, 160 validation, and 160 test questions. All five questions about one alert stay in the same split,
+so the validation and test alerts are never seen in training. 
+Decision Prompt Format 
+The checkpoint owns its prompt, and the recipe renders every question exactly as the checkpoint’s own code does: 
+decision_template.jinja writes a fixed system message, then a JSON user turn {&quot;state&quot;, &quot;question&quot;, &quot;options&quot;} . 
+Options keep the question’s order ( choice : criteria order; noul : false , true ; score : level 0 upwards),
+each with the code decision.json assigns to its position ( A , B , …). 
+Control tokens inside the state or question are encoded as plain text, so they cannot act as control tokens. 
+When decision.json sets state_end_token_id , that token closes the state value, between the state and the
+question. 
+The template ends with the mask token. 
+The probability of each option is the decision head’s distribution at that mask, restricted to the option codes.
+Always-packed checkpoints use the json-sep variant of this prompt, which closes the state with a state-end token;
+see Always-Packed (State-Blind) Training . 
+Bring Your Own Decisions 
+For your own data, write one decision per line: { &quot; state &quot; : { &quot; ticket &quot; : &quot; I was charged twice for my March invoice. &quot; } , &quot; question &quot; : &quot; Which team should handle the ticket? &quot; , &quot; type &quot; : &quot; choice &quot; , &quot; options &quot; : { &quot; billing &quot; : &quot; payments, invoices, refunds &quot; , &quot; technical &quot; : &quot; bugs, outages &quot; } , &quot; label &quot; : &quot; billing &quot; , &quot; group &quot; : &quot; customer-0042 &quot; } 
+soft_labels (a probability per option) is optional. Rows that share a group stay in the same split, which keeps
+near-duplicates out of validation and test. Convert the lines to single-question SystemOne records with: uv run python examples/decision/prepare_nemotron_decision_data.py \ --input my_decisions.jsonl --output data/my_records --split three-way 
+--split three-way writes group-disjoint train / validation / test files. Then point the data.* paths of examples/decision/nemotron_decision_support_routing_lora.yaml (or the SOC config) at them. If your data is already in
+SystemOne records, use them as they are. Soft labels there map each question to option weights: &quot;soft_labels&quot;: {&quot;verdict&quot;: {&quot;malicious&quot;: 0.8, &quot;false_positive&quot;: 0.2}} . 
+Step 2 — Training Configuration 
+Config file : examples/decision/nemotron_decision_soc_triage_lora.yaml recipe : nemo_automodel.recipes.decision.train_nemotron_decision.TrainNemotronDecisionRecipe mode : train # eval | train seed : 101 output_dir : runs/soc/lora model : _target_ : nemo_automodel.NeMoAutoModelForCausalLM.from_pretrained pretrained_model_name_or_path : /path/to/nemotron-3.5-decision-8b # a local Nemotron 3.5 Decision checkpoint directory torch_dtype : bfloat16 attn_implementation : sdpa peft : _target_ : nemo_automodel.components._peft.lora.PeftConfig match_all_linear : false target_modules : - &quot; *.q_proj &quot; - &quot; *.k_proj &quot; - &quot; *.v_proj &quot; - &quot; *.o_proj &quot; - &quot; *.gate_proj &quot; - &quot; *.up_proj &quot; - &quot; *.down_proj &quot; dim : 32 alpha : 64 dropout : 0.0 distributed : strategy : fsdp2 activation_checkpointing : true optimizer : _target_ : torch.optim.AdamW lr : 1.0e-4 betas : [ 0.9 , 0.95 ] weight_decay : 0.0 checkpoint : enabled : true save_consolidated : false # LoRA stages save adapters; export_nemotron_decision.py merges them data : train : data/soc_triage/train.jsonl validation : data/soc_triage/validation.jsonl test : data/soc_triage/test.jsonl max_tokens : 8192 # questions whose prompt + mask is longer are skipped and counted slice_keys : [ evidence , verdict , family ] train : global_batch_size : 16 # questions per optimizer step over all ranks epochs : 1.0 warmup_fraction : 0.05 # linear warmup, then cosine decay to min_lr_ratio * lr min_lr_ratio : 0.1 canonical_fraction : 0.5 # option shuffle (training only): this share of reads keeps the checkpoint&#x27;s option # order, the rest are shuffled and re-coded by position; 1.0 disables it max_grad_norm : 1.0 val_every_steps : 50 loss : _target_ : nemo_automodel.components.loss.decision.DecisionLossConfig mode : sft label_smoothing : 0.0 brier_weight : 0.0 ordinal_weight : 0.0 soft_label_kl_weight : 0.0 # 0: soft labels replace the gold target; &gt; 0: CE(gold) + weight * KL(soft || p) soft_label_gold_mask : false 
+What the recipe trains: 
+Loss : The shared decision objective ( DecisionLoss ) with label smoothing, Brier, and ranked-probability terms
+off, which is cross-entropy over the options: against the gold answer, or against a question’s soft_labels when
+the record has them. loss.soft_label_kl_weight &gt; 0 switches to gold cross-entropy plus a weighted KL term to the
+soft labels. 
+Option shuffle : An explicit, training-only setting. With canonical_fraction: 0.5 , half of the training reads
+keep the checkpoint’s option order and the other half shuffle the options and re-code them by position, so the model
+learns what the options mean , not which letter they had. Evaluation always uses the checkpoint’s order, and the
+recipe’s default ( 1.0 ) never shuffles. 
+Frozen readout : The embeddings and decision head never train, and no new parameters are added. The exported
+checkpoint scores decisions exactly as the base checkpoint’s own code does. 
+Long questions : Questions longer than data.max_tokens are skipped and counted, never truncated. 
+With rank 32 on the attention and MLP projections of all 34 layers, LoRA trains 89.1M parameters (1.04% of the
+model) . 
+Backbone Fine-Tuning 
+Backbone fine-tuning trains the encoder blocks and final norm instead of LoRA adapters. Override four keys on the
+command line: --peft None --optimizer.lr 1.0e-6 --model.torch_dtype float32 --checkpoint.save_consolidated every 
+It trains 7.42B parameters : all 34 encoder blocks and the final norm. The input embeddings and the output
+projection (the decision head) stay frozen. The head’s rows for the option codes are the readout, so keeping them
+fixed keeps every code’s meaning identical to the base checkpoint. As a result, the exported model reads its decision
+contract exactly as the base does. It keeps fp32 weights and AdamW state for the trained parameters, so it uses 1 node of 8
+GPUs (refer to Hardware Requirements ). 
+Step 3 — Launch Post-Training 
+Score the Base Model 
+Run the same config in eval mode to get the before numbers on the validation and test splits: automodel examples/decision/nemotron_decision_soc_triage_lora.yaml --nproc-per-node 1 --mode eval \ --model.pretrained_model_name_or_path checkpoints/nemotron-3.5-decision-8b \ --output_dir runs/soc/base 
+Expected output: [eval] validation accuracy=0.7625 nll=0.6412 [eval] test accuracy=0.7125 nll=0.7516 
+LoRA automodel examples/decision/nemotron_decision_soc_triage_lora.yaml --nproc-per-node 1 \ --model.pretrained_model_name_or_path checkpoints/nemotron-3.5-decision-8b \ --output_dir runs/soc/lora 
+One epoch of the 640 training questions at 16 questions per step is 40 optimizer steps . Validation runs on the starting
+checkpoint (step 0) and on the final step. 
+Backbone Fine-Tuning automodel examples/decision/nemotron_decision_soc_triage_lora.yaml --nproc-per-node 8 \ --model.pretrained_model_name_or_path checkpoints/nemotron-3.5-decision-8b \ --peft None --optimizer.lr 1.0e-6 --model.torch_dtype float32 --checkpoint.save_consolidated every \ --output_dir runs/soc/backbone 
+Training Log for LoRA Trainable parameters: 89,128,960 Trainable parameters percentage: 1.04% validation {&quot;step&quot;: 0, &quot;accuracy&quot;: 0.7625, &quot;correct&quot;: 122, &quot;nll&quot;: 0.6412, &quot;decisions&quot;: 160} training {&quot;step&quot;: 1, &quot;epoch&quot;: 1, &quot;loss&quot;: 0.72928, &quot;grad_norm&quot;: 34.7345, &quot;lr&quot;: 5e-05, &quot;seconds&quot;: 4.11} training {&quot;step&quot;: 10, &quot;epoch&quot;: 1, &quot;loss&quot;: 0.12405, &quot;grad_norm&quot;: 2.8301, &quot;lr&quot;: 9.05e-05, &quot;seconds&quot;: 3.65} training {&quot;step&quot;: 20, &quot;epoch&quot;: 1, &quot;loss&quot;: 0.00494, &quot;grad_norm&quot;: 0.0584, &quot;lr&quot;: 5.87e-05, &quot;seconds&quot;: 3.66} training {&quot;step&quot;: 30, &quot;epoch&quot;: 1, &quot;loss&quot;: 0.00128, &quot;grad_norm&quot;: 0.058, &quot;lr&quot;: 2.45e-05, &quot;seconds&quot;: 3.65} training {&quot;step&quot;: 40, &quot;epoch&quot;: 1, &quot;loss&quot;: 0.00598, &quot;grad_norm&quot;: 3.4131, &quot;lr&quot;: 1e-05, &quot;seconds&quot;: 3.53} validation {&quot;step&quot;: 40, &quot;accuracy&quot;: 1.0, &quot;correct&quot;: 160, &quot;nll&quot;: 0.001, &quot;decisions&quot;: 160}  &lt;-- LOWEST_VAL [train] validation accuracy=1.0000 nll=0.0010 [train] test accuracy=1.0000 nll=0.0012 
+Each step takes ~3.6 s on 1 B200 GPU (16 questions, activation checkpointing). 
+Training Log for Backbone Fine-Tuning validation {&quot;step&quot;: 0, &quot;accuracy&quot;: 0.7625, &quot;correct&quot;: 122, &quot;nll&quot;: 0.6412, &quot;decisions&quot;: 160} training {&quot;step&quot;: 1, &quot;epoch&quot;: 1, &quot;loss&quot;: 0.72928, &quot;grad_norm&quot;: 147.3218, &quot;lr&quot;: 5e-07, &quot;seconds&quot;: 3.17} training {&quot;step&quot;: 10, &quot;epoch&quot;: 1, &quot;loss&quot;: 0.0571, &quot;grad_norm&quot;: 12.4478, &quot;lr&quot;: 9.05e-07, &quot;seconds&quot;: 0.81} training {&quot;step&quot;: 20, &quot;epoch&quot;: 1, &quot;loss&quot;: 0.11393, &quot;grad_norm&quot;: 16.1489, &quot;lr&quot;: 5.87e-07, &quot;seconds&quot;: 0.45} training {&quot;step&quot;: 30, &quot;epoch&quot;: 1, &quot;loss&quot;: 0.02959, &quot;grad_norm&quot;: 1.8337, &quot;lr&quot;: 2.45e-07, &quot;seconds&quot;: 0.44} training {&quot;step&quot;: 40, &quot;epoch&quot;: 1, &quot;loss&quot;: 0.02222, &quot;grad_norm&quot;: 2.0611, &quot;lr&quot;: 1e-07, &quot;seconds&quot;: 0.44} validation {&quot;step&quot;: 40, &quot;accuracy&quot;: 1.0, &quot;correct&quot;: 160, &quot;nll&quot;: 0.0231, &quot;decisions&quot;: 160}  &lt;-- LOWEST_VAL [train] validation accuracy=1.0000 nll=0.0231 [train] test accuracy=1.0000 nll=0.0244 
+The parameter summary printed when the model is built counts all 8.49B parameters. The recipe then freezes the
+embeddings and the decision head, so 7.42B parameters train. 
+With a 100x lower learning rate, backbone fine-tuning reaches the same accuracy with less confident probabilities
+(cross-entropy 0.023 against 0.001 for LoRA). 
+How a Stage Is Selected 
+Validation publishes the best stage as LOWEST_VAL : most correct validation questions first, then lowest
+cross-entropy (NLL) . For LoRA the starting checkpoint (step 0) is a saved, selectable stage, so a run that does not help
+publishes the base unchanged. Backbone fine-tuning selects among its trained stages. The test split is scored once, on
+the selected stage, and is never used for selection. 
+Checkpoints Saved runs/soc/lora/ step_00000000/            # the starting checkpoint (LoRA only) step_00000040/ model/ adapter_config.json adapter_model.safetensors   # ~170 MB stage.json              # base path and fingerprint, method, mask and readout ids, validation record losses.json LATEST -&gt; step_00000040 LOWEST_VAL -&gt; step_00000040 run_config.json training.jsonl validation.jsonl selected.json             # the published step and its validation record metrics_validation.json   # accuracy, exact match, NLL, Brier, ECE, reward; per question and per slice metrics_test.json predictions_validation.jsonl  # per-question option probabilities predictions_test.jsonl 
+A backbone fine-tuning stage holds model/consolidated/ (a Hugging Face export of the trained weights) instead of the
+adapter. 
+Step 4 — Export and Run Inference 
+Export the Selected Stage 
+Merge the selected LoRA stage into the base weights ( W += (alpha / r) * B @ A , computed in fp32). The export writes
+a complete, standalone checkpoint: uv run python examples/decision/export_nemotron_decision.py \ --base checkpoints/nemotron-3.5-decision-8b \ --stage runs/soc/lora/LOWEST_VAL \ --output exports/soc_lora 
+Expected output: { &quot; stage &quot; : &quot; runs/soc/lora/step_00000040 &quot; , &quot; base &quot; : &quot; checkpoints/nemotron-3.5-decision-8b &quot; , &quot; adapter &quot; : &quot; runs/soc/lora/step_00000040/model &quot; , &quot; lora_modules &quot; : 238 , &quot; r &quot; : 32 , &quot; alpha &quot; : 64 , &quot; scale &quot; : 2.0 } 
+The same command exports a backbone fine-tuning stage ( --stage runs/soc/backbone/LOWEST_VAL ), cast to the base dtypes. The
+export first checks the stage’s base fingerprint and refuses a base the stage was not trained on. It copies the base
+configuration, tokenizer, and model code unchanged, so the output loads anywhere the base loads. Each export takes
+~45 s. 
+Score Decisions with the Checkpoint’s Own Code 
+The export is a complete Nemotron 3.5 Decision checkpoint: it keeps the base’s model code, decision contract, and
+tokenizer, so you serve it exactly like the base. Its own interface needs Transformers 5.23 or later. NeMo AutoModel
+pins an earlier version, so use a separate environment for inference: uv venv decision-env --python 3.12 &amp;&amp; source decision-env/bin/activate uv pip install &quot; transformers&gt;=5.23.0 &quot; torch 
+system_one answers named questions about a state. prepare_decisions and decide give the probability of every
+option. The example below is a held-out test alert: import torch from transformers import AutoModel , AutoTokenizer CKPT = &quot; exports/soc_lora &quot; # or checkpoints/nemotron-3.5-decision-8b for the base model tokenizer = AutoTokenizer . from_pretrained ( CKPT ) model = AutoModel . from_pretrained ( CKPT , trust_remote_code = True , dtype = torch . bfloat16 ). cuda (). eval () alert = { &quot; asset &quot; : &quot; host-00162.example &quot; , &quot; asset_impact &quot; : &quot; critical &quot; , &quot; behavior &quot; : &quot; credential read attempt &quot; , &quot; contact &quot; : &quot; analyst-00162@example.com &quot; , &quot; event_id &quot; : &quot; event-7-00162 &quot; , &quot; evidence &quot; : &quot; A replayed sensor event does not correspond to activity on this asset. &quot; , &quot; evidence_quality &quot; : &quot; ambiguous &quot; , &quot; source_ip &quot; : &quot; 192.0.2.163 &quot; , } action = { &quot; type &quot; : &quot; choice &quot; , &quot; instructions &quot; : &quot; Which response follows the tutorial policy? &quot; , &quot; criteria &quot; : { &quot; close &quot; : &quot; Close the alert. &quot; , &quot; contain &quot; : &quot; Contain the affected asset. &quot; , &quot; escalate &quot; : &quot; Ask an analyst to investigate. &quot; , &quot; monitor &quot; : &quot; Monitor the asset without containment. &quot; , }, } print ( model . system_one ( state = alert , questions = { &quot; action &quot; : action })[ &quot; answers &quot; ][ &quot; action &quot; ][ &quot; choice &quot; ]) ( batch , ) = model . prepare_decisions ({ &quot; state &quot; : alert , &quot; questions &quot; : { &quot; action &quot; : action }}, tokenizer = tokenizer ) probabilities = model . decide ( ** batch . model_inputs ) [ 0 ] . float (). softmax ( - 1 ) print ({ option : round ( p , 4 ) for option , p in zip ( batch . questions [ 0 ][ &quot; options &quot; ], probabilities . tolist ())}) 
+Output of the post-trained export ( CKPT = &quot;exports/soc_lora&quot; ): escalate {&#x27;close&#x27;: 0.0001, &#x27;contain&#x27;: 0.0001, &#x27;escalate&#x27;: 0.9995, &#x27;monitor&#x27;: 0.0002} 
+The base model on the same alert ( CKPT = &quot;checkpoints/nemotron-3.5-decision-8b&quot; ): close {&#x27;close&#x27;: 0.8992, &#x27;contain&#x27;: 0.0165, &#x27;escalate&#x27;: 0.0693, &#x27;monitor&#x27;: 0.015} 
+The evidence is ambiguous and the asset is critical, so the tutorial policy escalates. The base model closes the
+alert with 90% probability, and the post-trained model escalates. system_one returns each answer with its probabilities
+( choice and score ) or the probability of true ( noul ). The score options are their positions ( &quot;0&quot; for Informational through &quot;4&quot; for Critical ). 
+Evaluate the Test Split 
+Score every question of the test records with the same interface: import json correct = total = 0 for line in open ( &quot; data/soc_triage/test.jsonl &quot; ): record = json . loads ( line ) for name , question in record [ &quot; questions &quot; ]. items (): ( batch , ) = model . prepare_decisions ( { &quot; state &quot; : record [ &quot; state &quot; ], &quot; questions &quot; : { name : question }}, tokenizer = tokenizer ) scores = model . decide ( ** batch . model_inputs ) [ 0 ] correct += batch . questions [ 0 ] [ &quot; options &quot; ][ int ( scores . argmax ()) ] == record [ &quot; answers &quot; ] [ name ] total += 1 print ( f &quot;test accuracy { correct / total :.4f } ( { correct } / { total } )&quot; ) 
+Expected output: test accuracy 1.0000 (160/160) 
+The checkpoint’s own code reproduces the recipe’s test predictions ( predictions_test.jsonl ): the same decision on
+all 160 test questions, with a maximum absolute probability difference of 0.0008 for the LoRA export and 0.0024 for the
+backbone fine-tuning export. On the base checkpoint the same loop gives 0.7125 (114/160), also matching the recipe
+decision for decision. 
+Resources: 1 GPU with ~16 GiB for the bf16 weights. 
+Runtime: ~119 ms per question on 1x B200, one question at a time. The 160 test questions take ~19 s. 
+Step 5 — Results 
+Evaluation on the 160 Test Questions from 32 Held-Out Alerts 
+Model Accuracy Cross-Entropy choice noul score 
+Base 71.3% (114/160) 0.752 78.1% 84.4% 37.5% 
+LoRA, step 40 ( LOWEST_VAL ) 100% (160/160) 0.001 100% 100% 100% 
+Backbone fine-tuning, step 40 ( LOWEST_VAL ) 100% (160/160) 0.024 100% 100% 100% 
+Accuracy by Question 
+Question Base LoRA Backbone Fine-Tuning 
+verdict 20/32 32/32 32/32 
+action 23/32 32/32 32/32 
+attack_tactic 32/32 32/32 32/32 
+needs_human 27/32 32/32 32/32 
+severity 12/32 32/32 32/32 
+The base model already identifies the behavior behind an alert ( attack_tactic ). Its mistakes are the policy’s
+choices, which it has no way to know: what a controlled test artifact means, when an ambiguous alert on a critical
+asset is escalated, and where the severity thresholds sit. Post-training teaches those rules. Both methods reach
+100% here because the fictional policy is deterministic. On your own data, compare the two methods on your held-out
+split. 
+Sample Predictions from the Test Split 
+Alert Evidence Question Gold Base: Top Answer (p) LoRA: Top Answer (p) 
+A replayed sensor event does not correspond to activity on this asset (ambiguous, critical asset) action escalate close (0.90) escalate (1.00) 
+A replayed sensor event does not correspond to activity on this asset (ambiguous, ordinary asset) needs_human true false (0.87) true (1.00) 
+A controlled test artifact matches the detection and no authorized change exists (clear) verdict malicious false_positive (0.94) malicious (1.00) 
+A signed maintenance ticket and the approved schedule explain the activity (ambiguous) severity Low Informational (0.54) Low (1.00) 
+Summary 
+Metric LoRA Backbone Fine-Tuning 
+Trainable params 89.1M (1.04%) 7.42B (decoder layers and final norm) 
+Learning rate 1e-4 (AdamW, cosine) 1e-6 (AdamW, cosine) 
+GPU memory ~18 GiB on 1 GPU ~26 GiB / GPU on 8 GPUs 
+Training time ~3.5 min on 1x B200 ~2.5 min on 8x B200 
+Test accuracy 100% (base 71.3%) 100% (base 71.3%) 
+Test cross-entropy 0.001 0.024 
+Stage size ~170 MB (adapter only) ~48 GB (sharded and consolidated) 
+Export merged into a ~17 GB bf16 checkpoint cast to the base dtypes, ~17 GB 
+Always-Packed (State-Blind) Training 
+Some decision checkpoints read all questions about one state in a single sequence : the state once, then each
+question with its own mask token. The recipe trains and evaluates in that layout with data.packed_read: true , and
+the default ( false ) keeps one question per read exactly as described above. 
+Packed Read Layout [state ... &lt;SPECIAL_101&gt;][question 1 ... &lt;mask&gt;][question 2 ... &lt;mask&gt;] ... [question n ... &lt;mask&gt;] 
+Rule Packed read 
+Prompt data.prompt_format: json-sep : the same JSON user turn with the state-end token ( &lt;SPECIAL_101&gt; ) right after the state value, {&quot;state&quot;: ...&lt;SPECIAL_101&gt;, &quot;question&quot;: ..., &quot;options&quot;: [...]} . The state is the prompt up to and including that token. When decision.json sets state_end_token_id , the checkpoint’s prompt already ends the state with that token, and json-sep uses it. 
+Attention The state attends only to the state. Each question attends to the state and to itself, never to another question. 
+Positions The state takes positions 0 to S-1 , where S is the state length; every question restarts at S . 
+Read slots Each question is read at its own mask token, with the decision head restricted to its option codes. 
+A question therefore gets the same token IDs, positions, and attention whatever other questions share its read, so its
+answer never depends on them. The recipe builds the attention as a dense mask for SDPA (or eager) attention.
+Control-token text inside the state or a question is still encoded as plain text; only the inserted state-end token
+is a control token. 
+When to Use It 
+Use packed reads for tasks that ask several questions about the same state. One read scores every question of a
+state, so the state is encoded once instead of once per question. 
+Released Nemotron 3.5 Decision checkpoints (for example early-access v2.0) serve one question per read by default:
+their decision.json sets &quot;decision_attention_layout&quot;: &quot;state_sees_paired_question&quot; . They still read packed when
+asked to, so a packed fine-tune can start from them. The serving container picks the read per request with &quot;read_kwargs&quot;: {&quot;decision_attention_layout&quot;: &quot;state_sees_no_questions&quot;} , or for every request with --hf-overrides.decision_attention_layout state_sees_no_questions ; an exported packed stage makes packed its default
+(see Export ). 
+On short states the two reads give nearly the same answers. As the state grows (roughly past 2k to 4k tokens, depending
+on how hard the questions are), single reads pull ahead, because a packed state cannot see the questions it will be
+asked. Train state-blind (always packed), serve either
+way: a LoRA trained on packed reads keeps its gain when served one question per read, while a LoRA trained one
+question per read loses most of its gain when served packed. 
+Task test accuracy (%) with LoRA (rank 32, alpha 64, about 125 steps) on an 8B always-packed decision checkpoint,
+held-out multi-question task with 2 to 6 questions per state: 
+LoRA trained in ↓ / served in → state-blind (always packed) state-aware (single read) 
+no LoRA (base) 79.4 80.4 
+state-blind (always packed) 84.1 84.3 
+state-aware (single read) 81.1 85.1 
+General decision accuracy moved by −0.2 to −0.3 points. 
+Train and Evaluate Packed 
+examples/decision/nemotron_decision_soc_triage_packed_lora.yaml is the SOC configuration with packed reads: data : packed_read : true # one read per alert: [state][question 1, mask][question 2, mask] ... prompt_format : json-sep # the state-end token closes the state train : global_batch_size : 16 # packed rows (alerts) per optimizer step 
+Data : every SystemOne record is one packed row with all of its supervised questions. For one-decision-per-line
+JSONL, prepare_nemotron_decision_data.py --packed-read merges the lines that share a state and group into one
+multi-question record (each question keyed by its line’s id ); every question stays in the split its line would
+be in. Soft labels stay per question. 
+Length : a record whose packed read is longer than data.max_tokens is split into several reads of the same
+state, which changes no answer. A question whose own prompt plus mask is longer is skipped and counted, as in single
+reads. 
+Loss : a row’s loss is the configured DecisionLoss over its questions (hard labels, soft labels, or gold
+cross-entropy plus soft_label_kl_weight KL), which is the mean over the questions; each optimizer step averages
+its rows. train.canonical_fraction decides the option shuffle per question. 
+Evaluation : one packed read per state and one prediction per question. metrics_{split}.json reports
+per-question metrics ( accuracy , nll , brier , ece , and questions by question ID) and per-state all-correct
+( exact_match , over records ); run.packed_reads counts the reads. predictions_{split}.jsonl has one line per
+question. # packed (state-blind) LoRA; validation selects the stage on packed reads automodel examples/decision/nemotron_decision_soc_triage_packed_lora.yaml --output_dir runs/soc/packed_lora # the same stage, read one question per sequence automodel examples/decision/nemotron_decision_soc_triage_packed_lora.yaml --mode eval --data.packed_read false \ --init_from runs/soc/packed_lora/LOWEST_VAL --output_dir runs/soc/packed_lora_single 
+The prompt format is part of a stage’s identity, and the read is not: a stage trained packed loads for
+single-read evaluation ( data.packed_read: false , same data.prompt_format ), and a stage trained one question per read
+loads for packed evaluation. 
+Export 
+The export records how the stage reads in config.json ( prompt_format , packed_read and a read_layout block) and
+sets the serving default read, decision_attention_layout , in both config.json and decision.json : { &quot; prompt_format &quot; : &quot; json-sep &quot; , &quot; packed_read &quot; : true , &quot; read_layout &quot; : { &quot; packed_read &quot; : true , &quot; prompt_format &quot; : &quot; json-sep &quot; , &quot; state_end_token &quot; : &quot; &lt;SPECIAL_101&gt; &quot; , &quot; state_end_token_id &quot; : 101 , &quot; state_end &quot; : &quot; state = the prompt up to and including the state_end_token (right after the state value) &quot; , &quot; mask_token &quot; : &quot; &lt;SPECIAL_100&gt; &quot; , &quot; mask_token_id &quot; : 100 , &quot; layout &quot; : &quot; [state][question 1 + mask][question 2 + mask] ... in request order &quot; , &quot; attention &quot; : &quot; state-&gt;state; question-&gt;state+self; no question&lt;-&gt;question &quot; , &quot; positions &quot; : &quot; state 0..|S|-1; each question restarts at |S| &quot; , &quot; read_slot &quot; : &quot; each question&#x27;s mask token; softmax over its option-code tokens &quot; , &quot; single_read &quot; : &quot; packed_read false: one bidirectional sequence per question (prompt + mask), read at its mask &quot; } , &quot; decision_attention_layout &quot; : &quot; state_sees_no_questions &quot; } 
+Default read config.json decision.json 
+packed ( packed_read: true ) state_sees_no_questions state_sees_no_questions 
+single ( packed_read: false ) state_sees_own_question the base’s single-read value, else state_sees_paired_question 
+The serving container takes its default read from decision_attention_layout , so a stage trained packed is served
+packed without read_kwargs . A request can still choose the other read per call. 
+packed_read is the default read of the exported checkpoint; --packed-read off (or on ) on export_nemotron_decision.py writes the other default without retraining. Keys the base read_layout already has
+(for example a reference packer file it ships) are kept. A stage trained with the default JSON prompt exports the
+base configuration unchanged. Previous Fine-Tune Qwen3-Omni for ASR Next Training Recipes 
+
+Home 
+Get Started 
+About 
+Key Features 
+Install NeMo AutoModel 
+Configuration 
+🤗 HF Compatibility 
+Repo Structure 
+What&#x27;s New 
+Announcements 
+Release Notes 
+Model Support Log 
+Performance 
+Performance Summary 
+Model Coverage 
+Overview 
+Model Support Log 
+Large Language Models 
+Vision Language Models 
+Multimodal 
+Omni 
+World Action Models 
+Decision Models 
+Diffusion Language Models 
+Diffusion 
+Embedding Models 
+Reranking Models 
+Troubleshooting 
+Tutorials 
+Overview 
+Large Language Models 
+Vision &amp; Multimodal Models 
+Audio 
+Decision Models 
+NVIDIA Nemotron 3.5 Decision 
+Training Recipes 
+Overview 
+SFT &amp; PEFT 
+Orthogonal Subspace Fine-Tuning (OSFT) 
+Pretraining 
+Knowledge Distillation 
+Sequence Classification (SFT/PEFT) 
+Retrieval Fine-Tuning 
+Fine-Tune Large MoE LLMs 
+Diffusion Fine-Tuning 
+dLLM Fine-Tuning 
+Quantization-Aware Training (QAT) 
+Speculative Drafter Training 
+Data 
+Overview 
+Zephon 
+Text Dataset 
+Retrieval Dataset 
+ColumnMapped Dataset 
+ColumnMapped Iterable 
+Multi-Modal Dataset 
+Diffusion Dataset 
+Run Jobs 
+Overview 
+Local Workstation 
+SLURM Cluster 
+NeMo Run 
+SkyPilot 
+k8s with SkyPilot 
+Model Training on Databricks 
+Advanced Training 
+Checkpointing 
+Gradient Checkpointing 
+Gradient Sketching 
+Distributed Setup (Python API) 
+Pipeline Parallelism 
+Context-Parallel Vision Frame Sharding 
+FP8 Training 
+Mixed-Precision Training 
+MLflow Logging 
+Trackio Logging 
+SwanLab Logging 
+Breaking Changes 
+Reference 
+API Reference 
+Model Parallelizer API 
+Full Library Reference 
+Home 
+About 
+Key Features 
+Install NeMo AutoModel 
+Configuration 
+🤗 HF Compatibility 
+Repo Structure 
+Announcements 
+Release Notes 
+Model Support Log 
+Performance Summary 
+Overview 
+Model Support Log 
+Overview 
+Allen AI 
+OLMo-1B-hf 
+OLMo2-7B-1124 
+OLMoE-1B-7B-0924 
+Amazon 
+Ergo 
+BAAI 
+Aquila-7B 
+Baichuan Inc. 
+Baichuan2-13B-Chat 
+Baichuan2-7B-Chat 
+Baidu 
+ERNIE-4.5-0.3B-PT 
+ERNIE-4.5-21B-A3B-PT 
+ERNIE-5.5-Flash-Base-BF16 
+BigCode 
+starcoder 
+starcoder2-3b 
+ByteDance Seed 
+Seed-Coder-8B-Instruct 
+Seed-OSS-36B-Instruct 
+Cohere 
+c4ai-command-r-v01 
+DeepSeek AI 
+deepseek-llm-7b-chat 
+DeepSeek-V3 
+DeepSeek-V3.2 
+DeepSeek-V4-Flash 
+DeepSeek-V4-Pro 
+DeepSeek-V4.1-Flash 
+EleutherAI 
+gpt-j-6b 
+gpt-neox-20b 
+Google 
+functiongemma-270m-it 
+gemma-2-9b-it 
+gemma-3-270m 
+gemma-4-12B 
+gemma-4-31B 
+gemma-7b 
+Google T5 
+t5-small 
+IBM 
+granite-3.0-1b-a400m-base 
+granite-3.0-2b-base 
+IBM AI Platform 
+Bamba-9B 
+Inception AI 
+jais-13b 
+Inclusion AI 
+Ling-1T 
+Ling-flash-2.0 
+Ling-mini-2.0 
+InternLM 
+internlm3-8b-instruct 
+LG AI EXAONE 
+EXAONE-3.0-7.8B-Instruct 
+LiquidAI 
+LFM3-1.7B 
+Meta 
+Llama-3.1-70B 
+Llama-3.1-8B 
+Llama-3.2-1B 
+Llama-3.2-3B-Instruct 
+Llama-3.3-70B-Instruct 
+Meta Models 
+Muse-Glimmer-30B 
+Microsoft 
+phi-2 
+Phi-3-mini-4k-instruct 
+Phi-3-small-8k-instruct 
+Phi-4 
+MiniMax AI 
+MiniMax-M2.1 
+MiniMax-M2.5 
+MiniMax-M2.7 
+Mistral AI 
+Devstral-2-123B-Instruct-2512 
+Devstral-Small-2-24B-Instruct-2512 
+Ministral-3-3B-Instruct-2512 
+Mistral-7B-v0.1 
+Mistral-Nemo-Base-2407 
+Mistral-Small-4-119B-2603 
+Mixtral-8x7B-Instruct-v0.1 
+Mixtral-8x7B-v0.1 
+Moonshot AI 
+Kimi-K2-Base 
+Kimi-K3 
+Kimi-K3.1-Pro 
+Kimi-Linear-48B-A3B-Instruct 
+Moonlight-16B-A3B 
+Nanbeige 
+Nanbeige4.3-33B 
+NVIDIA 
+Llama-3.1-Nemotron-Nano-8B-v1 
+Llama-3_3-Nemotron-Super-49B-v1 
+Minitron-8B-Base 
+Nemotron-Flash-1B 
+NVIDIA-Nemotron-3-Nano-30B-A3B-BF16 
+NVIDIA-Nemotron-3-Nano-4B-BF16 
+NVIDIA-Nemotron-3-Super-120B-A12B-BF16 
+NVIDIA-Nemotron-3-Ultra-550B-A55B-BF16 
+NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 
+NVIDIA-Nemotron-Labs-Dory1.0-4B-BF16 
+NVIDIA-Nemotron-Nano-9B-v2 
+OpenAI 
+gpt-oss-120b 
+gpt-oss-20b 
+OpenAI Community 
+gpt2 
+OpenBMB 
+MiniCPM5-1B 
+OrionStar AI 
+Orion-14B-Base 
+ParaSail AI 
+GritLM-7B-vllm 
+Poolside 
+Laguna-S-2.1 
+Laguna-XS-2.1 
+Qwen 
+Qwen1.5-MoE-A2.7B 
+Qwen2.5-0.5B 
+Qwen2.5-1.5B 
+Qwen2.5-32B-Instruct 
+Qwen2.5-3B 
+Qwen2.5-7B-Instruct 
+Qwen3-0.6B 
+Qwen3-235B-A22B 
+Qwen3-30B-A3B 
+Qwen3-32B 
+Qwen3-4B-Base 
+Qwen3-8B 
+Qwen3-Next-80B-A3B-Instruct 
+Qwen3.5-35B-A3B 
+Qwen3.8-2.4T-A95B 
+Qwen3.8-Flash-Next 
+QwQ-32B 
+RecursiveSI 
+flint 
+Reflection AI 
+Beam-1.0-501B-A23B 
+Stability AI 
+stablelm-3b-4e1t 
+StepFun AI 
+Step-3.5-Flash 
+Step-5-Preview 
+Step-5-Preview-BF16 
+Tencent 
+Hy-MT2-30B-A3B 
+Hy3-preview 
+Hy4-flash 
+TII 
+falcon-7b 
+Falcon-H1-0.5B-Instruct 
+Falcon-H1-1.5B-Deep-Instruct 
+Falcon-H1-34B-Instruct 
+Falcon3-7B-Instruct 
+Upstage 
+solar-pro-preview-instruct 
+XiaomiMiMo 
+MiMo-V2-Flash 
+MiMo-V2.5-Pro 
+MiMo-V2.6-Pro-RL 
+Z.ai 
+chatglm3-6b 
+glm-4-9b-chat-hf 
+GLM-4.5-Air 
+GLM-4.7 
+GLM-5 
+GLM-5.1 
+GLM-5.2 
+GLM-5.3 
+Overview 
+Cohere Labs 
+North-Micro-Vision-Instruct 
+DeepSeek AI 
+DeepSeek-V4-Flash-Vision-Exp 
+DeepSeek-V4.1-Flash 
+Google 
+gemma-3-4b-it 
+gemma-3n-E4B-it 
+gemma-4-26B-A4B-it 
+gemma-4-31B-it 
+gemma-4-E2B-it 
+gemma-4-E4B-it 
+HuggingFaceTB 
+SmolVLM-Instruct 
+LiquidAI 
+LFM3-VL-2B 
+LLaVA HF 
+llava-1.5-7b-hf 
+LMMS Lab 
+LLaVA-OneVision-1.5-4B-Instruct 
+LLaVA-OneVision-1.5-8B-Instruct 
+Meta 
+Llama-4-Scout-17B-16E-Instruct 
+Meta Models 
+Muse-Glimmer-30B 
+Muse-Spark-open-816B-A42B 
+MiniMax AI 
+MiniMax-M3 
+MiniMax-M3.1-Flash 
+Mistral AI 
+Devstral-2-123B-Instruct-2512 
+Ministral-3-14B-Reasoning-2512 
+Ministral-3-3B-Instruct-2512 
+Ministral-3-8B-Reasoning-2512 
+Mistral-Large-4-1T-A52B 
+Mistral-Medium-3.5-128B 
+Mistral-Small-4-119B-2603 
+Moonshot AI 
+Kimi-K2.5 
+Kimi-K3 
+Kimi-K3.1-Pro 
+Kimi-VL-A3B-Instruct 
+NVIDIA 
+NVIDIA-Nemotron-3.5-Bolt-74B-A9B-BF16 
+NVIDIA-Nemotron-3.5-Bolt-E2B-BF16 
+NVIDIA-Nemotron-3.5-Bolt-E4B-4GB-BF16 
+NVIDIA-Nemotron-Parse-v1.1 
+OpenGVLab 
+InternVL3_5-4B 
+Qwen 
+Qwen2.5-VL-3B-Instruct 
+Qwen3-VL-235B-A22B-Instruct 
+Qwen3-VL-30B-A3B-Instruct 
+Qwen3-VL-4B-Instruct 
+Qwen3-VL-8B-Instruct 
+Qwen3.5-122B-A10B 
+Qwen3.5-27B 
+Qwen3.5-35B-A3B 
+Qwen3.5-397B-A17B 
+Qwen3.5-4B 
+Qwen3.5-9B 
+Qwen3.6-27B 
+Qwen3.6-35B-A3B 
+Qwen3.8-27B 
+Qwen4-35B-A3B 
+StepFun AI 
+Step-3.7-Flash 
+Step-5-Preview-BF16 
+Tencent 
+Hy4-flash 
+Thinking Machines 
+Inkling 
+Inkling-2-Mini 
+Inkling-2-Small 
+Inkling-Small 
+Z.ai 
+GLM-5.3-Flash 
+Overview 
+ByteDance Seed 
+BAGEL-7B-MoT 
+Overview 
+Microsoft 
+Phi-4-multimodal-instruct 
+NVIDIA 
+Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16 
+NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16 
+Qwen 
+Qwen2.5-Omni-3B 
+Qwen2.5-Omni-7B 
+Qwen3-Omni-30B-A3B-Instruct 
+Overview 
+Runway 
+praxis-1-droid 
+Overview 
+BIGAI 
+GS1-0.8B 
+Cloudflare 
+clef 
+Contrastive LM 
+CLM-v0.1-8B 
+LiquidAI 
+d1-3B 
+Overview 
+Google 
+diffusiongemma-26B-A4B-it 
+GSAI ML 
+LLaDA-8B-Base 
+Inclusion AI 
+LLaDA2.1-mini 
+NVIDIA 
+Nemotron-Labs-Diffusion-8B-Base 
+Qwen 
+Qwen3-8B 
+Z Lab 
+Qwen3-4B-DFlash-b16 
+Overview 
+Black Forest Labs 
+FLUX-3-Image-Klein-Base 
+FLUX.1-dev 
+FLUX.2-dev 
+Diffusers 
+LTX-2.3-Diffusers 
+HunyuanVideo Community 
+HunyuanVideo-1.5-Diffusers-720p_t2v 
+Lightricks 
+LTX-2.3 
+Qwen 
+Qwen-Image 
+Qwen-Image-2.1 
+Qwen-Image-Edit-2511 
+Tencent 
+HunyuanImage-3.0 
+Wan AI 
+Wan2.1-T2V-1.3B-Diffusers 
+Wan2.1-T2V-14B-Diffusers 
+Wan2.2-T2V-A14B-Diffusers 
+Overview 
+Meta 
+Llama-3.2-1B 
+Mistral AI 
+Ministral-3-3B-Base-2512 
+NVIDIA 
+llama-embed-nemotron-8b 
+llama-nemotron-embed-vl-1b-v2 
+Overview 
+NVIDIA 
+llama-nemotron-rerank-1b-v2 
+Qwen 
+Qwen3-Reranker-4B 
+Troubleshooting 
+Overview 
+Function Calling with FunctionGemma 
+Multi-Turn Agent (Tool-Calling) SFT 
+NanoGPT Pretraining 
+DeepSeek-V4 Flash 
+Hy3-preview 
+Nemotron 3.5 Lightning: Text-to-SQL 
+Nemotron-3-Ultra-550B 
+Fine-Tuning DiffusionGemma 
+Gemma 3 / 3n 
+Gemma 4 31B 
+Qwen3.5-VL 
+Fine-Tune Qwen3.8-27B 
+Nemotron-Omni 
+NVIDIA Nemotron 3.5 Super VL 
+NVIDIA Nemotron 3.5 Super VL: Text-to-SQL with LoRA 
+NVIDIA Nemotron 3.5 Super VL: Continued Pretraining on FineWeb 
+Mistral Medium 3.5 VL 
+MiniMax-M3 
+Fine-Tune Step-3.7-Flash 
+ASR with Qwen3-Omni 
+NVIDIA Nemotron 3.5 Decision 
+Overview 
+SFT &amp; PEFT 
+Orthogonal Subspace Fine-Tuning (OSFT) 
+Pretraining 
+Knowledge Distillation 
+Sequence Classification (SFT/PEFT) 
+Retrieval Fine-Tuning 
+Fine-Tune Large MoE LLMs 
+Diffusion Fine-Tuning 
+dLLM Fine-Tuning 
+Quantization-Aware Training (QAT) 
+Train an EAGLE Drafter for Speculative Decoding 
+Train a DFlash Drafter for Speculative Decoding 
+Train a DSpark Drafter for Speculative Decoding 
+Train a DFly2 Drafter for Speculative Decoding 
+Finetune a Model&#x27;s Native MTP Head for Speculative Decoding 
+Overview 
+Zephon 
+Text Dataset 
+Retrieval Dataset 
+ColumnMapped Dataset 
+ColumnMapped Iterable 
+Multi-Modal Dataset 
+Diffusion Dataset 
+Overview 
+Local Workstation 
+SLURM Cluster 
+NeMo Run 
+SkyPilot 
+k8s with SkyPilot 
+Model Training on Databricks 
+Checkpointing 
+Gradient Checkpointing 
+Gradient Sketching 
+Distributed Setup (Python API) 
+Pipeline Parallelism 
+Context-Parallel Vision Frame Sharding 
+FP8 Training 
+Mixed-Precision Training 
+MLflow Logging 
+Trackio Logging 
+SwanLab Logging 
+Breaking Changes 
+API Reference 
+Model Parallelizer API 
+Nemo Automodel 
+Autonvtx 
+Cli 
+App 
+Query Capabilities 
+Utils 
+Components 
+Attention 
+Dflash Mask 
+Fa4 
+Ffpa Attention 
+Flex Attention 
+Idlm Mask 
+Utils 
+Checkpoint 
+Addons 
+Checkpointing 
+Config 
+Conversion Mapping 
+Lifecycle 
+State Dict Adapter 
+Stateful Wrappers 
+Utils 
+Config 
+Loader 
+Cuda Graphs 
+Partial 
+Datasets 
+Audio 
+Collate Fns 
+Datasets 
+Multi En 
+Datum 
+Decision 
+Gs1 
+Records 
+Diffusion 
+Base Dataset 
+Collate Fns 
+Image Edit Dataset 
+Loader 
+Meta Files Dataset 
+Mock Dataloader 
+Multi Tier Bucketing 
+Sampler 
+Text To Image Dataset 
+Text To Video Dataset 
+Dllm 
+Collate 
+Corruption 
+Lazy Mapped Dataset 
+Llm 
+Agent Chat 
+Chat Dataset 
+Column Mapped Text Instruction Dataset 
+Column Mapped Text Instruction Iterable Dataset 
+Delta Lake Dataset 
+Dspark Cache 
+Eagle3 
+Eagle3 Cache 
+Formatting Utils 
+Hellaswag 
+Length Grouped Sampler 
+Megatron 
+Builder 
+Gpt Dataset 
+Helpers 
+Indexed Dataset 
+Megatron Utils 
+Sampler 
+Megatron Dataset 
+Mock 
+Mock Iterable Dataset 
+Mock Packed 
+Mock Prefix Tree 
+Mock Seq Cls 
+Nanogpt Dataset 
+Neat Packing 
+Offline Cache 
+Packed Cache 
+Packed Sequence 
+Prefix Tree 
+Retrieval Collator 
+Retrieval Dataset 
+Retrieval Dataset Inline 
+Retrieval Dataset Normalized 
+Retrieval Distill Collator 
+Sample Limit 
+Seq Cls 
+Seq2seq 
+Squad 
+Xlam 
+Loader 
+Mockable 
+Multimodal 
+Collate Fns 
+Datasets 
+Distributed Iterable 
+Interleave 
+Loader 
+Packing 
+Parquet Utils 
+Transforms 
+Utils 
+Video 
+Packing 
+Reservoir Sampler 
+Utils 
+Vlm 
+Collate Fns 
+Conversation 
+Datasets 
+Dspark Collate 
+Fake Image 
+Loader 
+Media 
+Mock 
+Mrope 
+Neat Packing Vlm 
+Pp Media 
+Samplers 
+Utils 
+Wam 
+Episode Windows 
+Zephon 
+Attention 
+Config 
+Llm 
+Loader 
+Output 
+Pipeline 
+Distributed 
+Activation Checkpointing 
+Blockdiag Cp 
+Batch 
+Exchange 
+Kernels 
+Packed 
+Runtime 
+State 
+Config 
+Context Parallel 
+Magi 
+Mamba 
+Sharder 
+Utils 
+Cp Vision Frame Shard 
+Ddp 
+Fsdp Patches 
+Fsdp2 
+Grad Utils 
+Init Utils 
+Megatron Fsdp 
+Mesh 
+Mesh Utils 
+Model Parallelizer 
+Multimodal Fsdp 
+Optimized Tp Plans 
+Parallel Styles 
+Parallelizer 
+Parallelizer Utils 
+Pipelining 
+Autopipeline 
+Config 
+Functional 
+Hf Utils 
+Media 
+Recv Buffer Pool 
+Runtime 
+Tensor Utils 
+Thd Utils 
+Tp Replicas 
+Utils 
+Eval 
+Decision 
+Metrics 
+Tool Call Evaluator 
+Tool Call Parser 
+Flow Matching 
+Adapters 
+Base 
+Flux 
+Flux2 
+Flux3 
+Hunyuan 
+Ltx2 
+Qwen Image 
+Qwen Image 21 
+Simple 
+Pipeline 
+Time Shift Utils 
+Launcher 
+Base 
+Interactive 
+Nemo Run 
+Config 
+Launcher 
+Utils 
+Skypilot 
+Config 
+Launcher 
+Utils 
+Loggers 
+Comet Utils 
+Log Utils 
+Loggers 
+Metric Logger 
+Mlflow Utils 
+Trackio Utils 
+Wandb Utils 
+Loss 
+Chunked Ce 
+Decision 
+Decision Batch 
+Dist Utils 
+Dllm Loss 
+Embedding Distill 
+Infonce 
+Intermediate Distill 
+Kd Loss 
+Linear Ce 
+Linear Ce Base 
+Listmle 
+Loss 
+Masked Ce 
+Mtp 
+Soft Ce 
+Te Parallel Ce 
+Utils 
+Models 
+Bagel 
+Attention Masks 
+Autoencoder 
+Configuration 
+Connector 
+Embeddings 
+Hf Backbone Loader 
+Model 
+Modeling Qwen2 Packed 
+Modeling Siglip Navit 
+Parallelization 
+State Dict Adapter 
+Baichuan 
+Configuration 
+Model 
+Beam 
+Config 
+Layers 
+Model 
+Parallelization 
+State Dict Adapter 
+Clef 
+Export 
+Joint Schema Head 
+Stage 
+Clm 
+Heads 
+Prompting 
+Common 
+Bidirectional 
+Cudnn Sparse Attention 
+Decision Reader 
+Gated Delta Net Fp32 
+Hf Checkpointing Mixin 
+Inbatch Neg Utils 
+Lm Head 
+Mtp 
+Mtp 
+Packed Seq 
+Packing 
+Rope Triton 
+Sinkhorn 
+Squared Relu 
+Tie Word Embeddings 
+Utils 
+D1 
+Causal 
+Config 
+Decision Head 
+Encoder 
+Model 
+Records 
+Releases 
+Text Readout 
+Vl Model 
+Deepseek V3 
+Layers 
+Model 
+Rope Utils 
+State Dict Adapter 
+Deepseek V32 
+Config 
+Layers 
+Model 
+State Dict Adapter 
+Deepseek V4 
+Config 
+Cp 
+Dspark Target 
+Flops 
+Fsdp 
+Kernels 
+Fixed Order Sparse Mla 
+Qnorm Rope 
+Rope 
+Sparse Attention 
+Tilelang Indexer 
+Tilelang Indexer Bwd 
+Tilelang Indexer Fwd 
+Tilelang Sparse Mla Bwd 
+Tilelang Sparse Mla Fwd 
+Layers 
+Model 
+Mtp 
+Optimized Kernels 
+Parallelization 
+Processing 
+State Dict Adapter 
+Vision 
+Deepseek V41 
+Attention 
+Config 
+Cp 
+Dfly2 
+Dfly2 Target 
+Dspark 
+Dspark Target 
+Engram 
+Fsdp 
+Indexer 
+Layers 
+Model 
+Packing 
+Pipeline 
+Processing 
+Quantization 
+State Dict Adapter 
+Vision 
+Deprecation 
+Diffusion Gemma 
+Attention Mask 
+Fsdp 
+Layers 
+Model 
+State Dict Adapter 
+Dory 
+Config 
+Model 
+Ngpt Kernels 
+Parallelization 
+Ergo 
+Config 
+Context Parallel 
+Flops 
+Kernels 
+Layers 
+Magi Cp 
+Model 
+Parallelization 
+Rope 
+State Dict Adapter 
+Tokenization 
+Ernie4 5 
+Model 
+Rope Utils 
+State Dict Adapter 
+Ernie5 5 
+Checkpoint Io 
+Checkpoint Layout 
+Config 
+Dsa 
+Hca 
+Layers 
+Model 
+Moe 
+Mtp Checkpoint Adapter 
+Mtp Router 
+Mtp State Dict Adapter 
+Mtp Training 
+Parallelization 
+State Dict Adapter 
+Flint 
+Config 
+Layers 
+Magi 
+Model 
+Packing 
+Parallelization 
+State Dict Adapter 
+Flux3 
+Preprocessing 
+Text Encoding 
+Types 
+Gemma4 Drafter 
+Composite 
+Model 
+Gemma4 Moe 
+Attention 
+Cp Attention 
+Cp Batch 
+Cp Local Ring 
+Loss 
+Model 
+Parallelization 
+Sdpa Fp32 
+State Dict Adapter 
+Gemma4 Unified 
+Model 
+State Dict Adapter 
+Glm Moe Dsa 
+Config 
+Cp 
+Flops 
+Kernels 
+Cudnn Dsa 
+Indexer 
+Sparse Mla 
+Tilelang Indexer Bwd 
+Tilelang Indexer Fwd 
+Tilelang Sparse Mla Bwd 
+Tilelang Sparse Mla Fwd 
+Layers 
+Model 
+Optimized Kernels 
+Rope Utils 
+State Dict Adapter 
+Glm4 Moe 
+Layers 
+Model 
+State Dict Adapter 
+Glm4 Moe Lite 
+Model 
+Glm5 Next 
+Backend 
+Config 
+Cp 
+Flops 
+Image Processing 
+Layers 
+Model 
+Mtp 
+Optimized Kernels 
+Parallelization 
+Processing 
+State Dict Adapter 
+Vision 
+Gpt Oss 
+Layers 
+Model 
+Rope Utils 
+State Dict Adapter 
+Gpt2 
+Gs1 
+Compat 
+Reader 
+Hunyuan Image3 
+Config 
+Flow Adapter 
+Layers 
+Model 
+Pipeline 
+Release 
+Rope 
+State Dict Adapter 
+Hy Mt2 
+Config 
+Dispatch 
+Layers 
+Model 
+State Dict Adapter 
+Hy V3 
+Config 
+Layers 
+Model 
+State Dict Adapter 
+Hy V4 Flash 
+Attention 
+Config 
+Engram 
+Flops 
+Fsdp 
+Layers 
+Model 
+Processing 
+State Dict Adapter 
+Vision 
+Inkling 
+Configuration 
+Feature Extraction 
+Image Processing 
+Layers 
+Model 
+Multimodal 
+Processing 
+State Dict Adapter 
+Text 
+Inkling2 
+Attention 
+Config 
+Context Parallel 
+Flex Attention 
+Flops 
+Layers 
+Loss 
+Model 
+Multimodal 
+Parallelization 
+Processing 
+Quantization 
+Quantized Export 
+State Dict Adapter 
+Triton Activation 
+Triton Attention 
+Triton Convolution 
+Vision 
+Kimi K2 
+Config 
+Kimi K25 Vl 
+Model 
+State Dict Adapter 
+Kimi K3 
+Attn Res Triton 
+Config 
+Cp 
+Encoding 
+Kda Fused 
+Chunk Kda Bwd Triton 
+Chunk Kda Fwd Cuda 
+Model 
+Multimodal 
+Processing 
+Situ 
+Situ Triton 
+State Dict Adapter 
+Tokenization 
+Vision 
+Kimi Linear 
+Config 
+Cp 
+Flops 
+Model 
+State Dict Adapter 
+Kimivl 
+Model 
+Laguna 
+Config 
+Model 
+State Dict Adapter 
+Lfm3 
+Config 
+Context Parallel 
+Model 
+Parallelization 
+Processing 
+Vl Model 
+Ling V2 
+Config 
+Layers 
+Model 
+State Dict Adapter 
+Llama 
+Model 
+Rope Utils 
+Llama Bidirectional 
+Export Onnx 
+Model 
+Llama Nemotron Vl 
+Model 
+Processor 
+Llava Onevision 
+Model 
+Rice Vit 
+State Dict Adapter 
+Mimo V2 Flash 
+Config 
+Cp 
+Model 
+Parallelization 
+Processing 
+State Dict Adapter 
+Vision 
+Mimo V25 
+Config 
+Model 
+State Dict Adapter 
+Minimax M2 
+Layers 
+Model 
+State Dict Adapter 
+Minimax M3 Vl 
+Config 
+Cp Sparse Attn 
+Dspark 
+Flops 
+Kernels 
+Msa Backward Postprocess Sm100 
+Msa Backward Preprocess Sm100 
+Msa Backward Sm100 
+Msa Schedule 
+Msa Task Build Sm100 
+Layers 
+Model 
+Msa 
+Msa Bindings 
+Mtp 
+Processing 
+Recompute 
+State Dict Adapter 
+Vision Encoder 
+Ministral Bidirectional 
+Model 
+Processor 
+Reranker Export 
+Reranker Model 
+Mistral Large4 
+Attention 
+Config 
+Context Parallel 
+Flops 
+Model 
+Multimodal 
+Parallelization 
+Rope Utils 
+State Dict Adapter 
+Swiglu 
+Vision 
+Mistral3 
+Model 
+State Dict Adapter 
+Mistral3 Vlm 
+Model 
+State Dict Adapter 
+Mistral4 
+Configuration 
+Model 
+State Dict Adapter 
+Muse Glimmer 
+Config 
+Model 
+Parallelization 
+State Dict Adapter 
+Vision 
+Muse Spark 
+Audio 
+Config 
+Configuration Muse Spark 
+Flops 
+Hf State Dict Adapter 
+Image Processing 
+Layers 
+Magi Cp 
+Model 
+Processing 
+State Dict Adapter 
+Vision 
+Nemotron Decision 
+Export 
+Model 
+Packed 
+Reader 
+Records 
+Scorer 
+Serving Prompt 
+Nemotron Flash 
+Packing 
+Nemotron Nas 
+Packing 
+Nemotron Omni 
+Model 
+State Dict Adapter 
+Nemotron Parse 
+Model 
+Nemotron Parse Loss 
+Nemotron V3 
+Cache 
+Layers 
+Lightning Quantization 
+Model 
+Mtp 
+Parallelization 
+State Dict Adapter 
+Pixtral 
+Compat 
+Praxis 
+Action Expert 
+Backbone 
+Config 
+Hub 
+Layers 
+Lora Export 
+Masks 
+Model 
+Objective 
+Parallelize 
+State Dict Adapter 
+Qwen Image Edit 
+Adapter 
+Preprocessing 
+Qwen2 
+Model 
+Qwen2 5 Omni 
+Model 
+State Dict Adapter 
+Qwen3 
+Model 
+Qwen3 5 
+Layers 
+Model 
+Packing 
+Parallelization 
+State Dict Adapter 
+Qwen3 5 Moe 
+Cp Linear Attn 
+Model 
+State Dict Adapter 
+Qwen3 8 Flash Next 
+Backend 
+Config 
+Cp 
+Cudnn Qsa 
+Engram 
+Fa4 Qsa 
+Flex Qsa 
+Layers 
+Model 
+Parallelization 
+Processing 
+Qsa 
+State Dict Adapter 
+Vision 
+Qwen3 Moe 
+Layers 
+Model 
+State Dict Adapter 
+Qwen3 Next 
+Layers 
+Model 
+State Dict Adapter 
+Qwen3 Omni Moe 
+Model 
+State Dict Adapter 
+Qwen3 Reranker 
+Collator 
+Model 
+Qwen3 Vl 
+Model 
+Parallelization 
+Qwen3 Vl Moe 
+Model 
+State Dict Adapter 
+Step3p5 
+Layers 
+Model 
+State Dict Adapter 
+Step3p7 
+Configuration Step3p7 
+Model 
+Mtp 
+Processing Step3 
+State Dict Adapter 
+Vision Encoder 
+Step5 
+Configuration 
+Cp 
+Fa4 
+Flops 
+Layers 
+Model 
+Parallelization 
+Rope 
+Sparse 
+State Dict Adapter 
+Vision 
+Moe 
+Config 
+Experts 
+Fsdp Mixin 
+Layers 
+Load Balance Metrics 
+Megatron 
+Fused A2a 
+Fused Indices Converter 
+Moe Utils 
+Token Dispatcher 
+Mok Experts 
+Mxfp8 
+Nccl Ep 
+Nvfp4 State Dict 
+Optimized Ops 
+Parallelizer 
+Quantized Experts 
+Router Replay 
+State Dict Mixin 
+State Dict Utils 
+Swiglu Triton 
+Tp Plan Validation 
+Uccl Ep 
+Buffer 
+Optim 
+Dion 
+Fused Adam 
+Gradient Sketch 
+Optimizer 
+Row Adam 
+Sketch 
+Hypersphere 
+Muown 
+Muown Triton 
+Nvfp4 Adam Cuda 
+Nvfp4 Resident Adam 
+Optimizer 
+Precision Warnings 
+Scheduler 
+Quantization 
+Fp8 
+Mxfp4 
+Nvfp4 
+Qat 
+Qlora 
+Speculative 
+Bench Common 
+Bench Sglang 
+Bench Sweep 
+Bench Vllm 
+Decode Eval 
+Dflash 
+Cached Data 
+Cached Target 
+Core 
+Dflash2 Core 
+Domino Core 
+Draft Kimi K3 
+Draft Qwen3 
+Draft Qwen3 Dflash2 
+Jetspec Core 
+Registry 
+Target 
+Dfly2 
+Common 
+Core 
+Loss 
+Target 
+Dspark 
+Common 
+Config 
+Core 
+Draft Deepseek V4 
+Draft Gemma4 
+Draft Glm 5 2 
+Draft Kimi K3 
+Draft Qwen3 
+Loss 
+Markov Head 
+Registry 
+Remote 
+Target 
+Target Utils 
+Eagle 
+Backend 
+Core 
+Core V12 
+Draft Deepseek 
+Draft Gemma 
+Draft Gpt Oss 
+Draft Kimi K3 
+Draft Llama 
+Draft Llama V12 
+Eagle4 
+Export Eagle4 
+Msd 
+Msd Curriculum 
+Msd Decode 
+Msd Target 
+Parallel Reconsideration 
+Peagle Attention 
+Peagle Data 
+Peagle Draft 
+Peagle Trainer 
+Registry 
+Remote 
+Client 
+Protocol 
+Server 
+Transport 
+Wire 
+Ring Attention 
+Sglang Runner 
+Sglang Target 
+Target 
+Target Runner 
+Target V12 
+Ulysses Attention 
+Vispec Core 
+Vispec Draft 
+Vispec Target 
+Vllm Runner 
+Vllm Target 
+Zigzag Ring Attention 
+Mtp 
+Core 
+Precompute Dspark 
+Precompute Eagle3 
+Regen Loop 
+Regenerate 
+Regenerate Vlm 
+Serve Sglang 
+Serve Target 
+Serve Vllm 
+Streaming 
+Async Pipeline 
+Eagle3 
+Loader 
+Producer 
+Queue 
+Refs 
+Store 
+Stores 
+Local 
+Shared Dir 
+Target Cp 
+Training 
+Batch 
+Benchmark Summary 
+Domain Mixture 
+Ema 
+Embedding Row Repair 
+Garbage Collection 
+Loop Schedule 
+Model Output Utils 
+Neftune 
+Prewarm 
+Rng 
+Signal Handler 
+Step Scheduler 
+Timers 
+Utils 
+Utils 
+Compile Utils 
+Flops Utils 
+Model Utils 
+Yaml Utils 
+Package Info 
+Recipes 
+Base Recipe 
+Decision 
+Train Clef 
+Train Clm Heads 
+Train Nemotron Decision 
+Diffusion 
+Train 
+Dllm 
+Strategy 
+Train Ft 
+Kd Utils 
+Llm 
+Benchmark 
+Kd 
+Train Ft 
+Train Seq Cls 
+Multimodal 
+Finetune 
+Pretrain 
+Retrieval 
+Distill Bi Encoder 
+Mine Hard Negatives 
+Mining Encoder 
+Train Bi Encoder 
+Train Cross Encoder 
+Speculative Decoding 
+Peagle Recipe 
+Precompute Dspark Dist 
+Serve Dspark Target 
+Train Dflash 
+Train Dflash2 
+Train Dfly2 
+Train Domino 
+Train Dspark 
+Train Eagle1 
+Train Eagle2 
+Train Eagle3 
+Train Jetspec 
+Train Vispec 
+Vlm 
+Finetune 
+Kd 
+Wam 
+Train 
+Shared 
+Embedding Padding 
+Import Utils 
+Matrix Layout 
+Model Utils 
+Parameter Names 
+Peft Config 
+Quack Patches 
+Recompute Replay 
+Retrieval Ids 
+Rng 
+Te Patches 
+Tied Weights 
+Tokenizer Serialization 
+Torch Patches 
+Tp Linear 
+Transformers Patches 
+Utils 
+Nightly 
+Latest 
+0.7.0 · 26.10 
+0.5.0 · 26.06 
+0.4.0 · 26.04 Developer-friendly docs for your API Privacy Policy | Your Privacy Choices | Terms of Service | Accessibility | Corporate Policies | Product Security | Contact 
+Copyright © 2026 , NVIDIA Corporation.</pre><button id="atlas-theme-toggle" type="button" aria-label="切换为浅色主题" aria-pressed="false">☀️ 浅色</button>
+<script id="atlas-theme-script">
+(()=>{
+  const root=document.documentElement;
+  const button=document.getElementById('atlas-theme-toggle');
+  button.addEventListener('click',()=>{
+    const light=root.dataset.theme!=='light';
+    root.dataset.theme=light?'light':'dark';
+    button.textContent=light?'🌙 深色':'☀️ 浅色';
+    button.setAttribute('aria-pressed',String(light));
+    button.setAttribute('aria-label',light?'切换为深色主题':'切换为浅色主题');
+    window.dispatchEvent(new Event('atlas-theme-change'));
+  });
+})();
+</script></body></html>
