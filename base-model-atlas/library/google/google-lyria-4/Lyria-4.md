@@ -79,7 +79,7 @@ updated: 2026-12-16
 - [new-lyria-blog.html](https://blog.google/innovation-and-ai/models-and-research/google-deepmind/lyria-4/)
 - [new-lyria-flow-blog.html](https://blog.google/innovation-and-ai/models-and-research/google-labs/introducing-lyria-4/)
 - [new-lyria-card.html](https://deepmind.google/models/model-cards/lyria-4/)
-- [official-publish-evidence.json](https://huggingface.co/organizations/nvidia/activity/all)
+- [official-publish-evidence.json](https://blog.google/innovation-and-ai/models-and-research/google-deepmind/lyria-4/)
 
 > 📊 相关可视化: [[Topics/13_base_model/Google_Gemini/Variants/261215_Lyria_4/lyria4_poster_zh.html|中文 Poster]]
 
