@@ -88,7 +88,7 @@ AIStudio /GeminiAPI可用，GoogleCloud /Gemini for business为Preview。只走D
 - [new-gemini-decision-blog.html](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-decision-2/)
 - [new-gemini-decision-doc.html](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/decision)
 - [new-gemini-decisions-guide.html](https://docs.cloud.google.com/gemini/platform/models/capabilities/decisions/developer-guide)
-- [official-publish-evidence.json](https://huggingface.co/organizations/nvidia/activity/all)
+- [official-publish-evidence.json](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-decision-2/)
 
 > 📊 相关可视化: [[Topics/13_base_model/Google_Gemini/Variants/261215_Gemini_Decision_2/gemini_decision2_poster_zh.html|中文 Poster]]
 
