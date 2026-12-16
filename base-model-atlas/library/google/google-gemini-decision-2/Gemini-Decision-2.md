@@ -1,7 +1,7 @@
 ---
 title: "Gemini Decision 2：多模态证据的一次读取与概率决策"
 type: model-note
-release: "2026-12-15"
+release: "2026-12-16（北京时间）"
 year: 2026
 url: "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-decision-2/"
 tags: [model-note, base-model, google, specialist]
@@ -18,7 +18,7 @@ updated: 2026-12-16
 > 新模型把文本、图片、声音、视频和PDF共同作为证据，一次prefill回答多个有界问题，不生成答案token。它适合做Agent的决策部件，执行动作、权限与阈值仍由应用负责；120–170ms是公告条件，不是任意256K输入的延迟保证。
 
 > [!warning] 发布与证据
-> 官方12/15发布新模型，模型ID gemini-decision-2；不是把新API功能误算为权重正代。亲读首发博客、模型文档与Decisions开发指南，保留原HTML和官方完整结果图。闭源模型没有公开参数、训练数据和配方，未独立运行API。
+> 官方UTC12/15 21:00（北京12/16 05:00）首次发布新模型，模型ID gemini-decision-2；不是把新API功能误算为权重正代。亲读首发博客、模型文档与Decisions开发指南，保留原HTML和官方完整结果图。闭源模型没有公开参数、训练数据和配方，未独立运行API。
 
 ## 证据共享与三类输出
 
@@ -82,6 +82,10 @@ AIStudio /GeminiAPI可用，GoogleCloud /Gemini for business为Preview。只走D
 
 ## 官方来源与关联
 
+> [!warning] 首次发布时间与时区
+> 官方原始HTML datePublished=2026-12-15T21:00:00+00:00，北京时间2026-12-16T05:00:00+08:00；页面可见12/15为UTC公告日期，不用dateModified。
+
+
 > [!tldr]
 > 下列为一手材料；本地src保留原件与来源映射，报告PDF只链接，不下载正文。
 
@@ -90,5 +94,5 @@ AIStudio /GeminiAPI可用，GoogleCloud /Gemini for business为Preview。只走D
 - [new-gemini-decisions-guide.html](https://docs.cloud.google.com/gemini/platform/models/capabilities/decisions/developer-guide)
 - [official-publish-evidence.json](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-decision-2/)
 
-> 📊 相关可视化: [[Topics/13_base_model/Google_Gemini/Variants/261215_Gemini_Decision_2/gemini_decision2_poster_zh.html|中文 Poster]]
+> 📊 相关可视化: [[Topics/13_base_model/Google_Gemini/Variants/261216_Gemini_Decision_2/gemini_decision2_poster_zh.html|中文 Poster]]
 
