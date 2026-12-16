@@ -9,7 +9,7 @@ topic: "13_base_model"
 status: reading
 html_tabs: true
 created: 2026-12-03
-updated: 2026-12-03
+updated: 2026-12-16
 ---
 
 # Yuanbao Reranker：检索监督、结构裁剪与前缀恢复
@@ -20,6 +20,13 @@ updated: 2026-12-03
 > [!warning] 来源与首发缺口
 > 已亲读三个 v1 卡、两个 v1.5 卡、两份官方 README 的方法、配置和完整对照表。另行训练文档抓取超时，未把 README 外的细节当作已读。五个尺寸共一个重排专项族；仓库创建/修改和本轮发现时间不作正式首发日。没有运行模型、下载权重或第三方合成数据。
 
+## 12/16官方输入格式更正
+
+> [!warning] 当前v1.5复现必须采用新卡格式
+> 两张官方v1.5卡本轮明确：标签加空think块是训练监督序列的一部分，服务把该块喂回prompt，读取后续yes/no概率。四换行替代或删除标签会改变token序列与评分，不能继续套用早期v1示例。所有8192结果以官方当前格式为准；示例概率不是独立benchmark。
+
+这次是文档/接口勘误，不是新权重发布。原12月归档月与首发待核状态保留；旧快照保存，新卡在src/updates/2026-12-16。
+
 ## 打分接口与v1数据路线
 
 > [!tldr]
@@ -27,7 +34,7 @@ updated: 2026-12-03
 
 ![手绘压缩顺序：完整深度恢复之后才删后缀，非本次训练](src/assets/handdrawn-method.png)
 
-v1 源于 dense Qwen3，0.596B /4.022B /约8B，8K上下文。instruction 指明相关性规则；法律检索、代码检索与网页问答不能默认同一句规则。v1 使用四换行 assistant cue，与 Qwen Reranker 的 think 前缀不同；左填充、取正确末位置、yes/no token id 与截断都影响复现。margin 经 sigmoid 与二 token softmax 单调一致，但改模型后原绝对阈值不一定沿用。
+v1 源于 dense Qwen3，0.596B /4.022B /约8B，8K上下文。instruction 指明相关性规则；法律检索、代码检索与网页问答不能默认同一句规则。早期v1快照示例使用四换行cue；它不能用作当前v1.5的服务格式。12/16官方v1.5卡明确要求 `<Instruct>` / `<Query>` / `<Document>` 标签及 `<think>\n\n</think>\n\n` assistant前缀。取attention mask定位的最后真实token，而非固定索引-1；正确position ids下左右padding均可，截断、yes/no token id仍影响复现。margin 经 sigmoid 与二 token softmax 单调一致，但改模型后原绝对阈值不一定沿用。
 
 v1 README 描述 document-grounded answer-first synthesis，按 query 类型引导、teacher核验、去重、源/长度配额；约2.75M groups，正负1:3。teacher差距>1用于 hard-negative分层；bounded minimum-gap hinge 不无限拉大差距，Adaptive LERP 在层级合并模型，合并后无额外在线教师。并非每个环节已有公开可复建数据；原始数据、teacher输出和源权重仍不足。
 

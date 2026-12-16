@@ -1,0 +1,1601 @@
+<!doctype html><html lang="zh-CN" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>官方网页响应 · 静态阅读</title><style>body{max-width:1000px;margin:40px auto;padding:0 24px;background:#0c111c;color:#dfe9fa;font:16px/1.8 sans-serif}a{color:#93caff}pre{white-space:pre-wrap;word-break:break-word}</style><style id="atlas-theme-style">
+html{color-scheme:dark}
+#atlas-theme-toggle{position:fixed;top:14px;right:18px;z-index:10000;display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:9px 14px;border:1px solid #53617b;border-radius:999px;background:#182234;color:#f1f5ff;box-shadow:0 4px 18px #0003;font:600 13px/1.2 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;cursor:pointer}
+#atlas-theme-toggle:hover{border-color:#a2b8ee}
+#atlas-theme-toggle:focus-visible{outline:3px solid #79b7ff;outline-offset:3px}
+.topbar,.crumb{padding-right:136px}
+html[data-theme="light"]{color-scheme:light;--bg:#f5f7fb;--panel:#ffffff;--panel2:#edf1f8;--line:#cbd5e1;--text:#172338;--muted:#4b5d75;--accent:#6243b5}
+html[data-theme="light"] body{background:radial-gradient(circle at 55% -10%,#dce5ff88,transparent 34%),#f5f7fb;color:#172338}
+html[data-theme="light"] #atlas-theme-toggle{background:#fff;color:#172338;border-color:#8090aa}
+html[data-theme="light"] :is(.rail,.stat,.doc,.card2,.datecard,.box,.recent-releases,.branch,.repo,.next,.control,.panel,.panel-head,.toolbar){background:#fff;color:#172338;border-color:#cbd5e1}
+html[data-theme="light"] .controls{background:#f5f7fbf2}
+html[data-theme="light"] :is(.search,.chip,.button,.ghost,.variant,select){background:#edf1f8;color:#253b5a;border-color:#bdc9da}
+html[data-theme="light"] :is(.chip.active,.button.primary){background:#304b8b;color:#fff;border-color:#304b8b}
+html[data-theme="light"] :is(.brand,.hero p,.lead,.lead2,.footnote,.team p,.meta,.stat span,.leaf time,.leaf .status,.branch-pack>summary,.lane-title,.empty,.legend,.recent-note,.recent-head p,.recent-releases details,.recent-scroll small,.rail nav a,.back,.crumb a,blockquote){color:#4b5d75}
+html[data-theme="light"] :is(.kicker,.vault,.callout-title,.recent-head h2){color:#315aa3}
+html[data-theme="light"] :is(.note a,.recent-scroll a,.recent-links a,.box a,.open){color:#2455ad}
+html[data-theme="light"] .wikilink{color:#6741a5!important}
+html[data-theme="light"] .recent-links .recent-note{color:#136344}
+html[data-theme="light"] :is(th,.recent-scroll th){background:#e5ecf6;color:#2a4162}
+html[data-theme="light"] :is(th,td,.recent-scroll th,.recent-scroll td,.branch-pack,.branch-lane){border-color:#cbd5e1}
+html[data-theme="light"] pre{background:#e9eef6;color:#25334a;border-color:#bdc9da}
+html[data-theme="light"] :is(.note p code,.note li code,code){background:#e9eef6;color:#25334a}
+html[data-theme="light"] .code-lang{color:#53657e}
+html[data-theme="light"] .callout{background:#ede7fa}
+html[data-theme="light"] .callout.tldr{background:#e1edfc}
+html[data-theme="light"] .callout.insight{background:#dcf3ee}
+html[data-theme="light"] .badge{background:#e0e9f8;color:#304b76}
+html[data-theme="light"] .leaf:before{border-color:#fff}
+html[data-theme="light"] :is(.branch-name,.team h2,.leaf:hover b){color:color-mix(in srgb,var(--team),#172338 58%)}
+html[data-theme="light"] .branch-scroll .leaf b{color:#172338}
+/* Survey tree originally used a paper palette; use a true dark first view. */
+html[data-theme="dark"] body:has(.forest){background:#0f1117;color:#e8edf6;background-image:none}
+html[data-theme="dark"] .forest :is(.team-box,.trunk a,.twig a){background:#171d28;color:#e8edf6;border-color:#3c485e}
+html[data-theme="dark"] .forest :is(.trunk,.twig){border-color:#3c485e}
+html[data-theme="dark"] body:has(.forest) .nav a{background:#171d28;color:#aec8ff;border-color:#4a5870}
+html[data-theme="light"] :is(.team-box,.grid>article,.trunk a,.twig a,.audit-main a,.audit-branch a){background:#fff;color:#253b5a;border-color:#bdc9da}
+html[data-theme="light"] :is(.lead,.lead2,.sub,.recent-releases p,.recent-status,.recent-heading>span,.lane-title,.branch-label){color:#4b5d75!important}
+html[data-theme="light"] :is(.card,.doc-card){background:#fff;color:#172338;border-color:#cbd5e1}
+html[data-theme="light"] :is(.card p,.doc-card p,.card h2,.doc-card h2){color:#253b5a}
+/* Preserve the original AgentScaler dimensions/type; only alternate colors. */
+html[data-theme="light"] .poster{background:#faf8f4;color:#30251e}
+html[data-theme="light"] .poster :is(.bottom-strip,.fig-cap){background:#f0e9df}
+html[data-theme="light"] .poster :is(p.body,.gap-box p,.stage-item p,.trick-box p,.bstrip p,.rtable td,.ood-table td,.abl-card .adesc){color:#463c34}
+html[data-theme="light"] .poster :is(.sec-head h2,.gap-box .title,.stitle,.flabel,.trick-title,.hl,.rtable td.left,.ood-table td.left,.abl-card .aname){color:#785011}
+html[data-theme="light"] .poster :is(.rtable .ours td,.ood-table .ours td,.rtable .cat td){background:#fff0cb;color:#624209}
+html[data-theme="light"] .poster :is(.rtable th,.ood-table th){background:#eadac2;color:#543a17}
+html[data-theme="light"] .poster :is(.abl-card,.formula-box){background:#f4ede3;border-color:#d8c5aa}
+html[data-theme="light"] .poster :is(.fig-cap,.bhead){color:#65584c}
+html[data-theme="light"] .poster :is(.hl,.stitle,.trick-title,.flabel){color:#785011!important}
+html[data-theme="light"] .quality-warning .callout-title{color:#805000!important}
+html[data-theme="light"] .poster :is(.backlinks a,.adelta){color:#9b5108}
+html[data-theme="light"] .poster .score-box .sub{color:#e7d9c8}
+html[data-theme="light"] .poster .score-box .num{color:#fbbf24}
+html[data-theme="light"] mjx-container,html[data-theme="light"] mjx-container *{color:#3d3026!important}
+html[data-theme="light"] mjx-container svg,html[data-theme="light"] mjx-container svg *{fill:#3d3026!important}
+@media(max-width:700px){#atlas-theme-toggle{top:10px;right:10px}.topbar{padding-top:42px;padding-right:0}.crumb{padding-top:42px;padding-right:0}}
+</style></head><body><h1>官方网页响应 · 静态阅读</h1><p>若这里只显示站点导航，原始响应为动态壳；完整正文请打开官方网页，不能视为已离线归档。</p><p><a href="https://docs.cloud.google.com/gemini/platform/models/capabilities/decisions/developer-guide">打开官方原文 ↗</a> · <a href="new-gemini-decisions-guide.html.raw.txt">原始HTML响应源码（不运行脚本）</a></p><pre>Evaluate structured decisions with the Decisions API  |  Gemini platform  |  Google Cloud Documentation Skip to main content Documentation close 
+Get Started 
+Get Started with Google Cloud 
+Product List 
+Cloud Customer Care 
+Featured Products 
+Agent Platform 
+Apigee API Management 
+BigQuery 
+Compute Engine 
+Cloud CDN 
+Cloud Run 
+Cloud Storage 
+Cloud SQL 
+Gemini Enterprise 
+Google Kubernetes Engine 
+Looker 
+Cross-product Tools 
+Access and resources management 
+Costs and usage management 
+Infrastructure as code 
+SDK, languages, frameworks, and tools 
+Technology Areas 
+AI and ML 
+Application development 
+Application hosting 
+Compute 
+Data analytics and pipelines 
+Databases 
+Distributed, hybrid, and multicloud 
+Industry solutions 
+Migration 
+Networking 
+Observability and monitoring 
+Security 
+Storage / Console 
+English 
+Deutsch 
+Español – América Latina 
+Français 
+Português – Brasil 
+中文 – 简体 
+日本語 
+한국어 Sign in 
+Gemini platform Start free Overview Studio Agents Models Notebooks API reference Pricing 
+Agent Platform 
+Generative AI Engineering Blog 
+Documentation 
+More 
+Overview 
+Studio 
+Agents 
+Models 
+Notebooks 
+API reference 
+Pricing 
+More 
+Engineering Blog 
+Console 
+Overview 
+Beginner&#x27;s guide 
+Get started 
+Get started with the Gemini platform 
+Develop Gemini API code with the Gen AI SDK 
+Connect to the Knowledge MCP server 
+Get an API key 
+Configure application default credentials 
+Migrate from Google AI Studio to the Gemini platform 
+Get started with Gemini 4 
+Get started with Gemini 3 
+Developer guides for Gemini models 
+Nano Banana 3 
+4 Neon 
+4 Hydrogen 
+4 Carbon 
+4 Argon 
+3.8 Live 
+3.8 Flash 
+3.7 Flash 
+3.6 Flash 
+3.5 Flash 
+3.5 Flash-Lite 
+Google GenAI libraries 
+Generative AI cookbook 
+Access Gemini models using OpenAI libraries 
+Express mode 
+Overview 
+Console tutorial 
+API tutorial 
+Select models 
+Model garden 
+Overview 
+Use models in the model garden 
+Test model capabilities 
+Google Models 
+All Google models 
+Gemini 
+Choose a Gemini model 
+Migrate to the latest Gemini models 
+Gemini 4 
+4 Neon 
+4 Hydrogen 
+4 Carbon 
+4 Argon 
+Pro 
+3.1 Pro 
+2.5 Pro 
+Flash 
+3.8 Flash 
+3.7 Flash 
+3.6 Flash 
+3.5 Flash 
+3 Flash 
+2.5 Flash 
+2.5 Flash Live API 
+Flash-Lite 
+3.5 Flash-Lite 
+3.1 Flash-Lite 
+2.5 Flash-Lite 
+Image 
+Nano Banana 3 
+Nano Banana 2.1 
+Nano Banana 2 
+Nano Banana 2 Lite 
+Nano Banana Pro 
+Nano Banana 
+Virtual Try-On 
+Omni 
+Omni 1.2 Flash 
+Omni 1.1 Flash 
+Omni Flash 
+Cyber 
+3.8 Flash Cyber 
+Live 
+3.8 Live 
+Text-to-Speech 
+Gemini 3.8 Flash TTS 
+Gemini 3.8 Flash-Lite TTS 
+Transcribe 
+Gemini Transcribe 1 
+Gemini 3.5 Transcribe 
+Translate 
+Gemini 4 Live Translate 
+Gemini 3.5 Live Translate 
+Embedding 
+Gemini Embedding 2 
+Robotics 
+Gemini Robotics ER 2 
+Overview 
+Model information 
+Streaming model information 
+Spatial reasoning 
+Agentic capabilities 
+Task orchestration 
+Video understanding 
+Streaming with Live API 
+Decision 
+Gemini Decision 2 
+AlphaFold 3 
+AlphaFold 3 (Self-deployed) 
+AlphaFold 3 (MaaS) 
+AlphaGenome 
+AlphaGenome 1 
+AlphaGenome 2 (MaaS) 
+AlphaGenome 2 (Self-deployed) 
+Veo 
+Veo 3.1 
+Lyria 
+Lyria 2 
+Lyria 3 
+Model versions 
+Partner Models 
+Partner models overview 
+Enable partner models 
+Claude 
+Overview 
+Use Claude models on Google Cloud (Anthropic-managed) 
+Request predictions 
+Quotas for Anthropic Claude models 
+Fast mode 
+Anthropic managed Claude API audit logging 
+Batch predictions 
+Structured outputs 
+Prompt caching 
+Count tokens 
+Web search 
+Safety classifiers 
+Cyber Verification Program 
+Enterprise Frontier Safeguards 
+Claude models 
+Fable 
+Fable 5.2 
+Fable 5.1 
+Fable 5 
+Opus 
+Opus 5.5 
+Opus 5 
+Opus 4.8 
+Opus 4.7 
+Opus 4.6 
+Opus 4.5 
+Sonnet 
+Sonnet 5.5 
+Sonnet 5 
+Sonnet 4.6 
+Haiku 
+Haiku 5.5 
+Haiku 4.5 
+Grok 
+Overview 
+Responses API 
+Function calling 
+Structured output 
+Reasoning 
+Model details 
+Grok 4.20 
+Grok 4.3 
+Grok 4.6 
+Grok 4.7 
+Mistral AI 
+Overview 
+Model details 
+Mistral Medium 3 
+Mistral OCR (25.05) 
+Mistral Small 3.1 (25.03) 
+Codestral 2 
+Meta 
+Overview 
+Model details 
+Muse Wonder 1.0 
+Muse Spark 1.3 
+Muse Ember 1.1 
+Muse Ember 1.0 
+OpenAI 
+Overview 
+Responses API 
+Codex 
+Model details 
+GPT 6.3 Astra 
+GPT 6.2 Astra 
+GPT 6.2 Sol 
+GPT 6.0 Astra 
+GPT 6.1 Sol 
+GPT 6.1 Terra 
+GPT 6.0 Luna 
+Deploy partner models from Model Garden 
+Partner model deprecations 
+Open Models 
+Overview 
+DeepSeek 
+Overview 
+DeepSeek-V4.1-Flash-1017 
+DeepSeek-V4.1-Flash 
+Google Gemma 
+Model-as-a-Service (MaaS) 
+CellGemma 
+Gemma-4-26B-A4B-IT MaaS 
+Use Gemma 
+Tutorial: Deploy and inference Gemma (GPU) 
+Tutorial: Deploy and inference Gemma (TPU) 
+Llama 
+Overview 
+Request predictions 
+Model details 
+Llama 4 Maverick 
+Llama 4 Scout 
+OpenAI 
+Overview 
+OpenAI gpt-oss-120b 
+ZAI.org 
+Overview 
+GLM 5.2 
+Managed open models (MaaS) 
+Overview 
+Use open models via Model as a Service (MaaS) 
+Grant access to open models 
+API 
+Call MaaS APIs for open models 
+Function calling 
+Thinking 
+Structured output 
+Batch prediction 
+Open model deprecations 
+Self-deployed open models 
+Overview 
+Deploy open models 
+Deploy open models from Model Garden 
+Deploy open models with prebuilt containers 
+Deploy open models with a custom vLLM container 
+Deploy models with custom weights 
+Use Hugging Face Models 
+Tutorials 
+Optimize model performance with advanced features in Model Garden 
+Hex-LLM 
+Comprehensive guide to vLLM for Text and Multimodal LLM Serving (GPU) 
+vLLM TPU 
+xDiT 
+Deploy Llamma 3 models with SpotVM and Reservations 
+Build 
+Prompt design 
+Introduction to prompting 
+Prompting strategies 
+Overview 
+Give clear and specific instructions 
+Use system instructions 
+Include few-shot examples 
+Add contextual information 
+Structure prompts 
+Compare prompts 
+Instruct the model to explain its reasoning 
+Break down complex tasks 
+Experiment with parameter values 
+Prompt iteration strategies 
+Task-specific prompt guidance 
+Design multimodal prompts 
+Design chat prompts 
+Capabilities 
+Safety 
+Overview 
+Responsible AI 
+System instructions for safety 
+Configure content filters 
+Gemini for safety filtering and content moderation 
+Abuse monitoring 
+Process blocked responses 
+Content Credentials 
+Detect AI-generated content 
+Text and code generation 
+Text generation 
+System instructions 
+Structured output 
+Content generation parameters 
+Image generation 
+Create and edit 
+Generate images with Gemini 
+Generate images from video with Gemini 
+Edit images with Gemini 
+Edit with binary masks 
+Upscale images 
+Transparent images 
+Editable layered SVGs 
+Guidelines and tasks 
+Gemini image generation best practices 
+Generate Virtual Try-On images 
+Gemini image generation limitations 
+Responsible AI and usage for Gemini image generation 
+Video generation 
+Overview 
+Text to video 
+First frame image to video 
+First and last frames to video 
+Generate videos from references 
+Extend videos 
+Edit videos 
+Upscale videos 
+Prompt guide 
+Video best practices 
+Responsible AI for Veo 
+Music generation 
+Introduction to Lyria 
+Generate music using Lyria 
+Lyria prompt guide 
+Audio generation 
+Overview 
+Design voices 
+Remix voices 
+Replicate voices 
+Prompting guide 
+Migration guide 
+Media analysis 
+Image understanding 
+Video understanding 
+Audio understanding 
+Document understanding 
+Bounding box detection 
+URL context 
+Thinking 
+Overview 
+Thought signatures 
+Prompting guide 
+Interactions API 
+Overview 
+Developer guide 
+Migrate to the Interactions API 
+Dynamic tool retrieval 
+Decisions API 
+Overview 
+Developer guide 
+Live API 
+Overview 
+Get started 
+Get started using the Gen AI SDK 
+Get started using WebSockets 
+Get started using ADK 
+Start and manage live sessions 
+Send audio and video streams 
+Configure live avatars 
+Configure language and voice 
+Configure Gemini capabilities 
+Asynchronous function calling 
+Best practices with Live API 
+Troubleshooting Live API 
+Demo apps and resources 
+Migrate from Gemini 2.5 Flash Live API to Gemini 3.8 Live 
+Embeddings 
+Overview 
+Text embeddings 
+Get text embeddings 
+Choose an embeddings task type 
+Get multimodal embeddings 
+Get batch embeddings inferences 
+Translation 
+Transcribe speech 
+Model tools 
+Code execution 
+Computer use 
+Function calling 
+Grounding 
+Overview 
+Grounding with Google Search 
+Grounding with Google Maps 
+Grounding with Agent Search 
+Grounding with your search API 
+Grounding responses using RAG 
+Grounding with Elasticsearch 
+Grounding with Parallel web search 
+Grounding with Exa web search 
+Web Grounding for Enterprise 
+Development tools 
+Use AI-powered prompt writing tools 
+Overview 
+Optimize prompts 
+Overview 
+Zero-shot optimizer 
+Few-shot optimizer 
+Data-driven optimizer 
+Use prompt templates 
+Manage prompts with the SDK 
+Model tuning 
+Introduction to tuning 
+Tuning Gemini models 
+Supervised fine-tuning 
+About supervised fine-tuning 
+Prepare your data 
+Use supervised fine-tuning 
+Supported modalities 
+Text tuning 
+Document tuning 
+Image tuning 
+Audio tuning 
+Video tuning 
+Tune function calling 
+Reinforcement learning fine-tuning 
+About reinforcement learning fine-tuning 
+Quickstart using the console 
+Quickstart using the API 
+Reinforcement learning fine-tuning job 
+Overview 
+Tuning dataset 
+Hyperparameters 
+Reward functions 
+Metrics and monitoring 
+Continuous tuning 
+Preference tuning 
+About preference tuning 
+Prepare your data 
+Use preference tuning 
+Use tuning checkpoints 
+Use continuous tuning 
+Tuning recommendations with LoRA and QLoRA 
+Open models 
+Supervised and distillation fine-tuning 
+Embeddings models 
+Tune text embeddings models 
+Translation models 
+About supervised fine-tuning 
+Prepare your data 
+Use supervised fine-tuning 
+Migrate 
+Call Agent Platform models using OpenAI libraries 
+Overview 
+Authenticate 
+Examples 
+Migrate from OpenAI SDK 
+Evaluate 
+Overview 
+Tutorial: Perform evaluation using the console 
+Perform evaluation using the GenAI Client in Agent Platform SDK 
+Tutorial: Evaluate models using the GenAI Client in Agent Platform SDK 
+Define your evaluation metrics 
+Define your evaluation metrics 
+Details for managed rubric-based metrics 
+Prepare your evaluation dataset 
+Run an evaluation 
+View and interpret evaluation results 
+Evaluate agents 
+Alternative evaluation methods 
+Evaluate using the evaluation module in Agent Platform SDK 
+Tutorial: Perform evaluation using the evaluation module in Agent Platform SDK 
+Define your evaluation metrics 
+Prepare your evaluation dataset 
+Run an evaluation 
+Interpret evaluation results 
+Templates for model-based metrics 
+Evaluate agents 
+Evaluate a judge model 
+Configure a judge model 
+Run AutoSxS pipeline 
+Run a computation-based evaluation pipeline 
+Deploy 
+Consumption options overview 
+Provisioned Throughput 
+Provisioned Throughput overview 
+Supported models 
+Calculate Provisioned Throughput requirements 
+Provisioned Throughput for Live API 
+Provisioned Throughput for Gemini Nano Banana models 
+Provisioned Throughput for Gemini Omni models 
+Provisioned Throughput for Veo models 
+Single Zone Provisioned Throughput 
+Purchase Provisioned Throughput 
+Use Provisioned Throughput 
+PayGo 
+Standard PayGo 
+Priority PayGo 
+Flex PayGo 
+Deferred tier 
+Batch inference 
+Overview 
+Create batch job from Cloud Storage 
+Create batch job from BigQuery 
+Resume an incomplete batch job 
+Quotas and system limits 
+Cache reused prompt context 
+Overview 
+Create a context cache 
+Use a context cache 
+Get context cache information 
+Update a context cache 
+Delete a context cache 
+Context cache for fine-tuned Gemini models 
+Deploy generative AI models 
+Troubleshooting error code 429 
+Retry strategy 
+Administer 
+Access control 
+Networking 
+Security controls 
+Control access to Model Garden models 
+Enable Data Access audit logs 
+Save and share prompts 
+Monitor models 
+Monitor cost using custom metadata labels 
+Log inference request metadata 
+Request-response logging 
+Secure a gen AI app by using IAP 
+Overview 
+Set up your project and source repository 
+Create a Cloud Run service 
+Create a load balancer 
+Configure IAP 
+Test your IAP-secured app 
+Clean up your project 
+Build your own model 
+Overview 
+MLOps on Agent Platform 
+Interfaces for Agent Platform 
+Agent Platform beginner&#x27;s guides 
+Train an AutoML model 
+Train a custom model 
+Get inferences from a custom model 
+Train a model using Agent Platform and the Python SDK 
+Introduction 
+Prerequisites 
+Create a notebook 
+Create a dataset 
+Create a training script 
+Train a model 
+Make an inference 
+Integrated ML frameworks 
+PyTorch 
+TensorFlow 
+Agent Platform for BigQuery users 
+Glossary 
+Get started 
+Set up a project and a development environment 
+Install the Agent Platform SDK for Python 
+Authenticate to Agent Platform 
+Choose a training method 
+Try a tutorial 
+Tutorials overview 
+AutoML tutorials 
+Hello image data 
+Overview 
+Set up your project and environment 
+Create a dataset and import images 
+Train an AutoML image classification model 
+Evaluate and analyze model performance 
+Deploy a model to an endpoint and make an inference 
+Clean up your project 
+Hello tabular data 
+Overview 
+Set up your project and environment 
+Create a dataset and train an AutoML classification model 
+Deploy a model and request an inference 
+Clean up your project 
+Custom training tutorials 
+Train a custom tabular model 
+Train a TensorFlow Keras image classification model 
+Overview 
+Set up your project and environment 
+Train a custom image classification model 
+Serve predictions from a custom image classification model 
+Clean up your project 
+Fine-tune an image classification model with custom data 
+Use Agent Platform development tools 
+Development tools overview 
+Use the Agent Platform SDK 
+Overview 
+Introduction to the Agent Platform SDK for Python 
+Python version 2.0.1 migration guide 
+Agent Platform SDK for Python classes 
+Agent Platform SDK classes overview 
+Data classes 
+Training classes 
+Model classes 
+Prediction classes 
+Tracking classes 
+Terraform support for Agent Platform 
+Agent Platform Training 
+Overview 
+Agent Platform serverless training 
+Overview of serverless training in Agent Platform 
+Load and prepare data 
+Data preparation overview 
+Use Cloud Storage as a mounted file system 
+Mount an NFS share for serverless training 
+Use managed datasets 
+Prepare training application 
+Understand the serverless training service 
+Prepare training code 
+Use prebuilt containers 
+Create a Python training application for a prebuilt container 
+Prebuilt containers for serverless training 
+Use custom containers 
+Custom containers for serverless training 
+Create a custom container 
+Containerize and run training code locally 
+Train on a persistent resource 
+Overview 
+Create persistent resource 
+Run training jobs on a persistent resource 
+Get persistent resource information 
+Reboot a persistent resource 
+Delete a persistent resource 
+Configure training job 
+Choose a custom training method 
+Configure container settings for training 
+Configure compute resources for training 
+Use reservations with training 
+Use Spot VMs with training 
+Submit training job 
+Create custom jobs 
+Hyperparameter tuning 
+Hyperparameter tuning overview 
+Use hyperparameter tuning 
+Create training pipelines 
+Schedule jobs based on resource availability 
+Use distributed training 
+Training with Cloud TPU VMs 
+Use private IP for custom training 
+Use Private Service Connect interface for training (recommended) 
+Monitor and debug 
+Monitor and debug training using an interactive shell 
+Profile model training performance 
+Tutorial: Build a pipeline for continuous training 
+Create custom organization policy constraints 
+Gemini Enterprise Agent Platform clusters 
+Overview 
+Get started with training clusters 
+Deployment considerations 
+Compute resources 
+Networking 
+Storage 
+Orchestration 
+Create and manage clusters 
+Create cluster 
+View clusters 
+Manage cluster 
+Provision clusters with Terraform 
+Manage accounts and job scheduling on a cluster 
+Cluster resiliency 
+Monitor resilience events with a dashboard 
+Feature guides 
+Using Flex Start VMs with Slurm clusters 
+Run workload on cluster 
+Run prebuilt workloads 
+Visualizing jobs with TensorBoard 
+Manage training clusters using Slurm 
+Ray on Agent Platform 
+Ray on Agent Platform overview 
+Set up for Ray on Agent Platform 
+Create a Ray cluster on Agent Platform 
+Monitor Ray clusters on Agent Platform 
+Scale a Ray cluster on Agent Platform 
+Develop a Ray application on Agent Platform 
+Run Spark on Ray cluster on Agent Platform 
+Use Ray on Agent Platform with BigQuery 
+Deploy a model and get inferences 
+Delete a Ray cluster 
+Perform Neural Architecture Search 
+Overview 
+Set up environment 
+Beginner tutorials 
+Best practices and workflow 
+Proxy task design 
+Optimize training speed for PyTorch 
+Use prebuilt training containers and search spaces 
+Optimize using Agent Platform Vizier 
+Overview of Agent Platform Vizier 
+Create Agent Platform Vizier studies 
+AutoML model development 
+AutoML training overview 
+Image data 
+Classification 
+Prepare data 
+Create dataset 
+Train model 
+Evaluate model 
+Get predictions 
+Interpret results 
+Object detection 
+Prepare data 
+Create dataset 
+Train model 
+Evaluate model 
+Get predictions 
+Interpret results 
+Encode image data using Base64 
+Export an AutoML Edge model 
+Tabular data 
+Overview 
+Introduction to tabular data 
+Tabular Workflows 
+Overview 
+End-to-End AutoML 
+Overview 
+Train a model 
+Get online inferences 
+Get batch inferences 
+Forecasting 
+Overview 
+Train a model 
+Get online inferences 
+Get batch inferences 
+Pricing 
+Service accounts 
+Manage quotas 
+Perform classification and regression with AutoML 
+Overview 
+Quickstart: AutoML Classification (Cloud Console) 
+Prepare training data 
+Create a dataset 
+Train a model 
+Evaluate model 
+View model architecture 
+Get online inferences 
+Get batch inferences 
+Export model 
+Perform forecasting with AutoML 
+Overview 
+Prepare training data 
+Create a dataset 
+Train a model 
+Evaluate model 
+Get inferences 
+Hierarchical forecasting 
+Perform forecasting with ARIMA+ 
+Perform forecasting with Prophet 
+Perform entity reconciliation 
+Feature attributions for classification and regression 
+Feature attributions for forecasting 
+Data types and transformations for tabular AutoML data 
+Training parameters for forecasting 
+Data splits for tabular data 
+Best practices for creating tabular training data 
+Train an AutoML Edge model 
+Using the Console 
+Using the API 
+Generative AI model development 
+Overview 
+Create and manage datasets 
+Overview 
+Data splits for AutoML models 
+Create an annotation set 
+Delete an annotation set 
+Add labels (console) 
+Export metadata and annotations from a dataset 
+Manage image dataset versions (API only) 
+Get inferences 
+Overview 
+Configure models for inference 
+Export model artifacts for inference 
+Prebuilt containers for inference 
+Custom container requirements for inference 
+Use a custom container for inference 
+Use arbitrary custom routes 
+Use the optimized TensorFlow runtime 
+Serve inferences with NVIDIA Triton 
+Custom inference routines 
+Get online inferences 
+Create an endpoint 
+Choose an endpoint type 
+Create a public endpoint 
+Use dedicated public endpoints (recommended) 
+Use dedicated private endpoints based on Private Service Connect (recommended) 
+Use private services access endpoints 
+Deploy a model to an endpoint 
+Overview of model deployment 
+Compute resources for inference 
+Deploy a model by using the Google Cloud console 
+Deploy a model by using the gcloud CLI or Agent Platform API 
+Use autoscaling for inference 
+Use a rolling deployment to replace a deployed model 
+Undeploy a model and delete the endpoint 
+Use Cloud TPUs for online inference 
+Use reservations with online inference 
+Use Flex-start VMs with inference 
+Use Spot VMs with inference 
+Get an online inference 
+View online inference metrics 
+View endpoint metrics 
+View DCGM metrics 
+View AI AutoMetrics 
+Share resources across deployments 
+Use online inference logging 
+Get batch inferences 
+Get batch inferences from a custom model 
+Use reservations with batch inference 
+Get batch prediction from a self-deployed Model Garden model 
+Serve generative AI models 
+Deploy generative AI models 
+Serve Gemma open models using Cloud TPUs with Saxml 
+Serve Llama 3 open models using multi-host Cloud TPUs with Saxml 
+Serve a DeepSeek-V3 model using multi-host GPU deployment 
+Custom organization policies 
+Machine learning operations (MLOps) 
+Manage features 
+Feature management in Agent Platform 
+Agent Platform Feature Store 
+About Agent Platform Feature Store 
+Set up features 
+Prepare data source 
+Create a feature group 
+Create a feature 
+Set up online serving 
+Online serving types 
+Create an online store instance 
+Create a feature view instance 
+Control access 
+Control access to resources 
+Sync online store 
+Start a data sync 
+List sync operations 
+Update features in a feature view 
+Serve features 
+Serve features from online store 
+Serve historical feature values 
+Monitor 
+Monitor features 
+Manage feature resources 
+List feature groups 
+List features 
+Update a feature group 
+Update a feature 
+Delete a feature group 
+Delete a feature 
+Manage online store resources 
+List online stores 
+List feature views 
+Update an online store 
+Update a feature view 
+Delete an online store 
+Delete a feature view 
+Feature metadata 
+Update labels 
+Search for resources 
+Search for resources 
+Manage embeddings 
+Search using embeddings 
+Notebook tutorials 
+Agent Platform Feature Store tutorial notebooks 
+Manage models 
+Introduction to Agent Platform Model Registry 
+Versioning in Model Registry 
+Import models to Model Registry 
+Copy models in Model Registry 
+Delete a model 
+Integrate with BigQuery ML 
+Use model aliases 
+Use model labels 
+Evaluate models 
+Model evaluation in Agent Platform 
+Perform model evaluation in Agent Platform 
+Model evaluation for fairness 
+Introduction to model evaluation for fairness 
+Data bias metrics for Agent Platform 
+Model bias metrics for Agent Platform 
+Orchestrate ML workflows using pipelines 
+Introduction 
+Interfaces 
+Configure your project 
+Build a pipeline 
+Run a pipeline 
+Use pipeline templates 
+Create, upload, and use a pipeline template 
+Use a prebuilt template from the Template Gallery 
+Configure your pipeline 
+Configure execution caching 
+Configure failure policy 
+Configure retries for a pipeline task 
+Specify machine types for a pipeline step 
+Request Google Cloud machine resources with Agent Platform Pipelines 
+Configure Private Service Connect interface (recommended) 
+Configure secrets with Secret Manager 
+Configure a pipeline run on a persistent resource 
+Schedule and trigger pipeline runs 
+Schedule a pipeline run with scheduler API 
+Trigger a pipeline run with Pub/Sub 
+Cancel or delete pipeline runs 
+Cancel pipeline runs 
+Delete pipeline runs 
+Rerun a pipeline 
+Monitor pipeline execution 
+View pipeline metrics 
+View pipeline job logs 
+Route logs to a Cloud Pub/Sub sink 
+Configure email notifications 
+Visualize results 
+Visualize and analyze pipeline results 
+Track the lineage of pipeline artifacts 
+Output HTML and Markdown 
+Resource labeling by Agent Platform Pipelines 
+Understand pipeline run costs 
+Migrate from Kubeflow Pipelines to Agent Platform Pipelines 
+Use custom constraints 
+Google Cloud Pipeline Components 
+Quickstart 
+Introduction to Google Cloud Pipeline Components 
+Google Cloud Pipeline Component list 
+Use Google Cloud Pipeline Components 
+Build your own pipeline components 
+Agent Platform Pipelines tutorials 
+Tutorial notebooks 
+Track and analyze your ML metadata 
+Introduction to Vertex ML Metadata 
+Data model and resources 
+Configure your project&#x27;s metadata store 
+Use Vertex ML Metadata 
+Track Vertex ML Metadata 
+Analyze Vertex ML Metadata 
+Manage Vertex ML Metadata 
+System schemas 
+Create and use custom schemas 
+Use custom constraints with metadata stores 
+Monitor model quality 
+Introduction to Model Monitoring 
+Model Monitoring v2 
+Set up model monitoring 
+Run monitoring jobs 
+Manage model monitors 
+Model Monitoring v1 
+Provide schemas to Model Monitoring 
+Monitor feature skew and drift 
+Model Monitoring for batch predictions 
+Track Experiments 
+Introduction to Agent Platform Experiments 
+Set up for Agent Platform Experiments 
+Create an experiment 
+Create and manage experiment runs 
+Log data 
+Autolog data to an experiment run 
+Manually log data to an experiment run 
+Log models to an experiment run 
+Track executions and artifacts 
+Add pipeline run to experiment 
+Run training job with experiment tracking 
+Compare and analyze runs 
+Use Agent Platform TensorBoard 
+Introduction to Agent Platform TensorBoard 
+Set up Agent Platform TensorBoard 
+Configure training script 
+Use Agent Platform TensorBoard with custom training 
+Use Agent Platform TensorBoard with Agent Platform Pipelines 
+Manually log TensorBoard data 
+Upload existing logs 
+View Agent Platform TensorBoard 
+Notebook tutorials 
+Get started with Agent Platform Experiments 
+Compare pipeline runs 
+Model training 
+Compare models 
+Autologging 
+Custom training autologging 
+Track parameters and metrics for custom training 
+Delete outdated Agent Platform TensorBoard experiments 
+Agent Platform TensorBoard custom training with custom container 
+Agent Platform TensorBoard custom training with prebuilt container 
+Agent Platform TensorBoard hyperparameter tuning with HParams dashboard 
+Profile model training performance using Cloud Profiler 
+Profile model training performance using Cloud Profiler in custom training with prebuilt container 
+Agent Platform TensorBoard integration with Agent Platform Pipelines 
+Administer 
+Access control 
+Access control with IAM 
+IAM permissions 
+Set up a project for a team 
+Use a custom service account 
+Use customer-managed encryption keys 
+Access Transparency 
+Monitor Agent Platform resources 
+Cloud Monitoring metrics 
+Audit logging information 
+Networking 
+Networking access overview 
+Accessing the Agent Platform API 
+Accessing Agent Platform services through private services access 
+Accessing Agent Platform services through PSC endpoints 
+Accessing Agent Platform services through PSC interfaces 
+Set up VPC Network Peering 
+Set up connectivity to other networks 
+Set up a Private Service Connect interface 
+Tutorial: Access training pipelines privately from on-premises 
+Tutorial: Access a Vector Search index privately from on-premises 
+Tutorial: Access the Generative AI API from on-premises 
+Tutorial: Access batch predictions privately from on-premises 
+Tutorial: Create a Agent Platform Workbench instance in a VPC network 
+Security 
+VPC Service Controls 
+Allow public endpoint access to protected resources from outside a perimeter 
+Allow multicloud access to protected resources from outside a perimeter 
+Allow access to protected resources from inside a perimeter 
+Name resources 
+Samples and tutorials 
+Notebook tutorials 
+Code samples 
+Code samples for all products 
+Get Started 
+Get Started with Google Cloud 
+Product List 
+Cloud Customer Care 
+Featured Products 
+Agent Platform 
+Apigee API Management 
+BigQuery 
+Compute Engine 
+Cloud CDN 
+Cloud Run 
+Cloud Storage 
+Cloud SQL 
+Gemini Enterprise 
+Google Kubernetes Engine 
+Looker 
+Cross-product Tools 
+Access and resources management 
+Costs and usage management 
+Infrastructure as code 
+SDK, languages, frameworks, and tools 
+Technology Areas 
+AI and ML 
+Application development 
+Application hosting 
+Compute 
+Data analytics and pipelines 
+Databases 
+Distributed, hybrid, and multicloud 
+Industry solutions 
+Migration 
+Networking 
+Observability and monitoring 
+Security 
+Storage 
+Agent Platform 
+Generative AI 
+Home 
+Documentation 
+AI and ML 
+Gemini platform 
+Models Send feedback 
+Evaluate structured decisions with the Decisions API Stay organized with collections Save and categorize content based on your preferences. 
+Preview 
+This feature is
+        
+        subject to the &quot;Pre-GA Offerings Terms&quot; in the General Service Terms section of the Service Specific
+        Terms .
+        
+        Pre-GA features are available &quot;as is&quot; and might have limited support.
+      
+      For more information, see the launch stage descriptions . 
+This guide shows you how to send single-pass decision requests to gemini-decision-2 on the Gemini platform using REST or the
+Google Gen AI SDK. For question schema specifications, calibration behavior,
+and Preview limitations, see the Decisions API overview . 
+Before you begin 
+Complete the following prerequisites in your Google Cloud project and local
+environment before calling the Decisions API: 
+Sign in to your Google Cloud account. If you&#x27;re new to
+        Google Cloud, create an account to evaluate how our products perform in
+        real-world scenarios. New customers also get $300 in free credits to
+        run, test, and deploy workloads. 
+
+In the Google Cloud console, on the project selector page,
+        select or create a Google Cloud project. 
+Roles required to select or create a project 
+Select a project : Selecting a project doesn&#x27;t require a specific
+      IAM role—you can select any project that you&#x27;ve been
+      granted a role on. 
+Create a project : To create a project, you need the Project Creator role
+      ( roles/resourcemanager.projectCreator ), which contains the resourcemanager.projects.create permission. Learn how to grant
+      roles . Note : If you don&#x27;t plan to keep the
+    resources that you create in this procedure, create a project instead of
+    selecting an existing project. After you finish these steps, you can
+    delete the project, removing all resources associated with the project. 
+Go to project selector 
+
+Verify that billing is enabled for your Google Cloud project. 
+
+Enable the Gemini platform API, if it is not already enabled. 
+Roles required to enable APIs 
+To enable APIs, you need the serviceusage.services.enable permission. If you
+          created the project, then you likely already have this permission through the
+          Owner role ( roles/owner ). Otherwise, you can get this permission through the
+          Service Usage Admin role ( roles/serviceusage.serviceUsageAdmin ). Learn how to grant roles . 
+Enable the API 
+
+Make sure that you have the following role or roles on the project:
+          
+          Agent Platform User ( roles/aiplatform.user ) and Service Usage Consumer ( roles/serviceusage.serviceUsageConsumer ) Check for the roles 
+
+In the Google Cloud console, go to the IAM page. Go to IAM 
+Select the project. 
+
+In the Principal column, find all rows that identify you or a group that
+                you&#x27;re included in. To learn which groups you&#x27;re included in, contact your
+                administrator. 
+For all rows that specify or include you, check the Role column to see whether
+              the list of roles includes the required roles. Grant the roles 
+
+In the Google Cloud console, go to the IAM page. Go to IAM 
+Select the project. 
+Click person_add Grant access . 
+
+In the New principals field, enter your user identifier.
+            
+              This is typically the email address for a Google Account. 
+Click Select a role , then search for the role. 
+To grant additional roles, click add Add
+              another role and add each additional role. 
+Click Save . 
+
+In the Google Cloud console, on the project selector page,
+        select or create a Google Cloud project. 
+Roles required to select or create a project 
+Select a project : Selecting a project doesn&#x27;t require a specific
+      IAM role—you can select any project that you&#x27;ve been
+      granted a role on. 
+Create a project : To create a project, you need the Project Creator role
+      ( roles/resourcemanager.projectCreator ), which contains the resourcemanager.projects.create permission. Learn how to grant
+      roles . Note : If you don&#x27;t plan to keep the
+    resources that you create in this procedure, create a project instead of
+    selecting an existing project. After you finish these steps, you can
+    delete the project, removing all resources associated with the project. 
+Go to project selector 
+
+Verify that billing is enabled for your Google Cloud project. 
+
+Enable the Gemini platform API, if it is not already enabled. 
+Roles required to enable APIs 
+To enable APIs, you need the serviceusage.services.enable permission. If you
+          created the project, then you likely already have this permission through the
+          Owner role ( roles/owner ). Otherwise, you can get this permission through the
+          Service Usage Admin role ( roles/serviceusage.serviceUsageAdmin ). Learn how to grant roles . 
+Enable the API 
+
+Make sure that you have the following role or roles on the project:
+          
+          Agent Platform User ( roles/aiplatform.user ) and Service Usage Consumer ( roles/serviceusage.serviceUsageConsumer ) Check for the roles 
+
+In the Google Cloud console, go to the IAM page. Go to IAM 
+Select the project. 
+
+In the Principal column, find all rows that identify you or a group that
+                you&#x27;re included in. To learn which groups you&#x27;re included in, contact your
+                administrator. 
+For all rows that specify or include you, check the Role column to see whether
+              the list of roles includes the required roles. Grant the roles 
+
+In the Google Cloud console, go to the IAM page. Go to IAM 
+Select the project. 
+Click person_add Grant access . 
+
+In the New principals field, enter your user identifier.
+            
+              This is typically the email address for a Google Account. 
+Click Select a role , then search for the role. 
+To grant additional roles, click add Add
+              another role and add each additional role. 
+Click Save . 
+Ensure your project and local credentials also meet these Preview requirements: 
+
+Required roles : Confirm that the calling principal has aiplatform.endpoints.predict (granted by the
+Agent Platform User role, roles/aiplatform.user ), storage.objects.get when passing gs:// Cloud Storage URIs, and, when authenticating with user
+credentials and an X-Goog-User-Project quota project, serviceusage.services.use (granted by the Service Usage Consumer role, roles/serviceusage.serviceUsageConsumer ) on the target project. 
+
+Application Default Credentials (ADC) and SDK version : For
+Google Gen AI SDK samples, authenticate and set your ADC quota
+project to your Google Cloud project by running gcloud auth application-default login and gcloud auth application-default set-quota-project PROJECT_ID .
+Install google-genai version 3.2.0 or later for Python, or @google/genai version 3.2.0 or later for TypeScript and JavaScript
+(Node.js 22 or later). In Python, passing project without credentials skips reading the ADC quota project when initializing client.decisions .
+When authenticating with user credentials, either pass X-Goog-User-Project in http_options (as shown in the following samples)
+or omit project so the client loads it from ADC. Omit X-Goog-User-Project when authenticating with a service account unless you
+intentionally bill quota to a different project. For more information, see Set up Application Default
+Credentials . 
+Evaluate multiple question types in one pass 
+You can evaluate noul (yes or no), choice (mutually exclusive options), and score (ordered rubric levels) questions together in one request over a shared
+input (the following examples use text, and multimodal inputs work the same
+way). Select one of the following options: 
+REST curl -X POST \ -H &quot;Authorization: Bearer $( gcloud auth print-access-token ) &quot; \ -H &quot;X-Goog-User-Project: PROJECT_ID &quot; \ -H &quot;Content-Type: application/json&quot; \ &quot;https://aiplatform.googleapis.com/v1beta1/projects/ PROJECT_ID /locations/global/decisions&quot; \ -d &#x27;{ &quot;model&quot;: &quot;gemini-decision-2&quot;, &quot;input&quot;: &quot;Order 8821: Left earcup audio cuts out. Send a replacement.&quot;, &quot;questions&quot;: { &quot;is_hardware_defect&quot;: { &quot;type&quot;: &quot;noul&quot;, &quot;instructions&quot;: &quot;Does the message report a physical hardware defect?&quot; }, &quot;routing_queue&quot;: { &quot;type&quot;: &quot;choice&quot;, &quot;instructions&quot;: &quot;Select the support queue for this request.&quot;, &quot;criteria&quot;: { &quot;billing_inquiry&quot;: &quot;Charges, invoices, or payment disputes&quot;, &quot;human_escalation&quot;: &quot;Complaints requiring a specialist&quot;, &quot;replacement_shipment&quot;: &quot;Defective hardware for replacement&quot; } }, &quot;churn_risk&quot;: { &quot;type&quot;: &quot;score&quot;, &quot;instructions&quot;: &quot;Rate customer churn risk if unresolved.&quot;, &quot;criteria&quot;: [ &quot;No frustration&quot;, &quot;Mild dissatisfaction&quot;, &quot;Threatens to cancel&quot; ] } } }&#x27; 
+Python from google import genai client = genai . Client ( enterprise = True , project = &quot; PROJECT_ID &quot; , location = &quot;global&quot; , http_options = { &quot;headers&quot; : { &quot;X-Goog-User-Project&quot; : &quot; PROJECT_ID &quot; , }, }, ) response = client . decisions . create ( model = &quot;gemini-decision-2&quot; , input = &quot;Order 8821: Left earcup audio cuts out. Send a replacement.&quot; , questions = { &quot;is_hardware_defect&quot; : { &quot;type&quot; : &quot;noul&quot; , &quot;instructions&quot; : ( &quot;Does the message report a physical hardware defect?&quot; ), }, &quot;routing_queue&quot; : { &quot;type&quot; : &quot;choice&quot; , &quot;instructions&quot; : &quot;Select the support queue for this request.&quot; , &quot;criteria&quot; : { &quot;billing_inquiry&quot; : &quot;Charges, invoices, or payment disputes&quot; , &quot;human_escalation&quot; : &quot;Complaints requiring a specialist&quot; , &quot;replacement_shipment&quot; : &quot;Defective hardware for replacement&quot; , }, }, &quot;churn_risk&quot; : { &quot;type&quot; : &quot;score&quot; , &quot;instructions&quot; : &quot;Rate customer churn risk if unresolved.&quot; , &quot;criteria&quot; : [ &quot;No frustration&quot; , &quot;Mild dissatisfaction&quot; , &quot;Threatens to cancel&quot; , ], }, }, ) print ( response . model_dump_json ( indent = 2 )) 
+TypeScript / JavaScript import { GoogleGenAI } from &#x27;@google/genai&#x27; ; const ai = new GoogleGenAI ({ enterprise : true , project : &#x27; PROJECT_ID &#x27; , location : &#x27;global&#x27; , }); const response = await ai . decisions . create ({ model : &#x27;gemini-decision-2&#x27; , input : &#x27;Order 8821: Left earcup audio cuts out. Send a replacement.&#x27; , questions : { is_hardware_defect : { type : &#x27;noul&#x27; , instructions : &#x27;Does the message report a physical hardware defect?&#x27; , }, routing_queue : { type : &#x27;choice&#x27; , instructions : &#x27;Select the support queue for this request.&#x27; , criteria : { billing_inquiry : &#x27;Charges, invoices, or payment disputes&#x27; , human_escalation : &#x27;Complaints requiring a specialist&#x27; , replacement_shipment : &#x27;Defective hardware for replacement&#x27; , }, }, churn_risk : { type : &#x27;score&#x27; , instructions : &#x27;Rate customer churn risk if unresolved.&#x27; , criteria : [ &#x27;No frustration&#x27; , &#x27;Mild dissatisfaction&#x27; , &#x27;Threatens to cancel&#x27; , ], }, }, }); console . log ( JSON . stringify ({ answers : response.answers , usage : response.usage }, null , 2 ), ); 
+Replace PROJECT_ID with your Google Cloud project
+ID. 
+Both v1 and v1beta1 are served (these samples use v1beta1 ). To call the us or eu multi-region endpoint instead of global , send REST requests to https://aiplatform.us.rep.googleapis.com/v1beta1/projects/ PROJECT_ID /locations/us/decisions or https://aiplatform.eu.rep.googleapis.com/v1beta1/projects/ PROJECT_ID /locations/eu/decisions ,
+or set location to &quot;us&quot; or &quot;eu&quot; in the Google Gen AI SDK. 
+To route a request using Priority pay-as-you-go (Priority PayGo) instead of Standard pay-as-you-go (Standard PayGo) ,
+include the X-Vertex-AI-LLM-Shared-Request-Type: priority header (via -H in
+REST, http_options[&quot;headers&quot;] in Python, or httpOptions.headers in
+TypeScript and JavaScript). Responses don&#x27;t return a service-tier field during
+Preview. During Preview, the Decisions API also doesn&#x27;t include a
+Data residency commitment on the us or eu endpoints, including for
+Priority PayGo traffic. 
+The output is similar to the following: {
+  &quot;answers&quot;: {
+    &quot;is_hardware_defect&quot;: {
+      &quot;type&quot;: &quot;noul&quot;,
+      &quot;noul&quot;: 0.98,
+      &quot;confidence&quot;: 0.98
+    },
+    &quot;routing_queue&quot;: {
+      &quot;type&quot;: &quot;choice&quot;,
+      &quot;choice&quot;: &quot;replacement_shipment&quot;,
+      &quot;probabilities&quot;: {
+        &quot;billing_inquiry&quot;: 0.01,
+        &quot;human_escalation&quot;: 0.04,
+        &quot;replacement_shipment&quot;: 0.95
+      },
+      &quot;confidence&quot;: 0.95
+    },
+    &quot;churn_risk&quot;: {
+      &quot;type&quot;: &quot;score&quot;,
+      &quot;score&quot;: 0.96,
+      &quot;probabilities&quot;: {&quot;0&quot;: 0.12, &quot;1&quot;: 0.80, &quot;2&quot;: 0.08},
+      &quot;legend&quot;: {
+        &quot;0&quot;: &quot;No frustration&quot;,
+        &quot;1&quot;: &quot;Mild dissatisfaction&quot;,
+        &quot;2&quot;: &quot;Threatens to cancel&quot;
+      },
+      &quot;confidence&quot;: 0.77
+    }
+  },
+  &quot;usage&quot;: {
+    &quot;input_tokens_by_modality&quot;: [
+      {
+        &quot;modality&quot;: &quot;text&quot;,
+        &quot;tokens&quot;: 98
+      }
+    ],
+    &quot;total_input_tokens&quot;: 98,
+    &quot;total_output_tokens&quot;: 0,
+    &quot;total_tokens&quot;: 98
+  }
+}
+```{: .devsite-disable-click-to-copy }
+
+## Evaluate multimodal input {:#evaluate-multimodal-input}
+
+Pass an array of `text`, `image`, `audio`, `video`, or PDF `document` content
+blocks in `input` to evaluate multimodal and textual evidence together. Media
+blocks require an explicit `mime_type` and accept inline base64-encoded `data`,
+`gs://` Cloud Storage URIs readable by the calling principal&#x27;s
+credentials (not the service agent), or `http://` and `https://` URLs. On the
+`us` and `eu` endpoints, `gs://` URIs must reference Cloud Storage
+buckets within that multi-region&#x27;s location boundary. The `global` endpoint
+doesn&#x27;t restrict Cloud Storage bucket location. In responses, `usage.input_tokens_by_modality`
+reports `text`, `image`, and `audio` entries that sum to `total_input_tokens`,
+counting each PDF page&#x27;s rendered image under `image` and extracted text under
+`text`. Select one of the following options:
+
+* {REST}
+
+  ```bash
+  IMAGE_B64=&quot;$(base64 &lt; &quot; IMAGE_PATH &quot; | tr -d &#x27;\n&#x27;)&quot;
+
+  curl -X POST \
+      -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+      -H &quot;X-Goog-User-Project: PROJECT_ID &quot; \
+      -H &quot;Content-Type: application/json&quot; \
+      &quot;https://aiplatform.googleapis.com/v1beta1/projects/ PROJECT_ID /locations/global/decisions&quot; \
+      --data-binary @- &lt;&lt;EOF
+  {
+    &quot;model&quot;: &quot;gemini-decision-2&quot;,
+    &quot;input&quot;: [
+      {&quot;type&quot;: &quot;text&quot;, &quot;text&quot;: &quot;Claim note: Screen arrived cracked.&quot;},
+      {&quot;type&quot;: &quot;image&quot;, &quot;data&quot;: &quot;${IMAGE_B64}&quot;, &quot;mime_type&quot;: &quot;image/jpeg&quot;}
+    ],
+    &quot;questions&quot;: {
+      &quot;visible_damage&quot;: {
+        &quot;type&quot;: &quot;noul&quot;,
+        &quot;instructions&quot;: &quot;Does the image show visible physical damage?&quot;
+      }
+    }
+  }
+  EOF
+  ```
+
+* {Python}
+
+  ```python
+  import base64
+  from pathlib import Path
+  from google import genai
+
+  client = genai.Client(
+      enterprise=True,
+      project=&quot; PROJECT_ID &quot;,
+      location=&quot;global&quot;,
+      http_options={
+          &quot;headers&quot;: {
+              &quot;X-Goog-User-Project&quot;: &quot; PROJECT_ID &quot;,
+          },
+      },
+  )
+  image_bytes = Path(&quot; IMAGE_PATH &quot;).read_bytes()
+  image_b64 = base64.b64encode(image_bytes).decode(&quot;ascii&quot;)
+  response = client.decisions.create(
+      model=&quot;gemini-decision-2&quot;,
+      input=[
+          {&quot;type&quot;: &quot;text&quot;, &quot;text&quot;: &quot;Claim note: Screen arrived cracked.&quot;},
+          {&quot;type&quot;: &quot;image&quot;, &quot;data&quot;: image_b64, &quot;mime_type&quot;: &quot;image/jpeg&quot;},
+      ],
+      questions={
+          &quot;visible_damage&quot;: {
+              &quot;type&quot;: &quot;noul&quot;,
+              &quot;instructions&quot;: &quot;Does the image show visible physical damage?&quot;,
+          },
+      },
+  )
+  print((response.answers or {}).get(&quot;visible_damage&quot;))
+  ```
+
+* {TypeScript / JavaScript}
+
+  ```ts
+  import * as fs from &#x27;node:fs&#x27;;
+  import {GoogleGenAI} from &#x27;@google/genai&#x27;;
+
+  const ai = new GoogleGenAI({
+    enterprise: true,
+    project: &#x27; PROJECT_ID &#x27;,
+    location: &#x27;global&#x27;,
+  });
+  const imageB64 = fs
+    .readFileSync(&#x27; IMAGE_PATH &#x27;)
+    .toString(&#x27;base64&#x27;);
+  const response = await ai.decisions.create({
+    model: &#x27;gemini-decision-2&#x27;,
+    input: [
+      {type: &#x27;text&#x27;, text: &#x27;Claim note: Screen arrived cracked.&#x27;},
+      {type: &#x27;image&#x27;, data: imageB64, mime_type: &#x27;image/jpeg&#x27;},
+    ],
+    questions: {
+      visible_damage: {
+        type: &#x27;noul&#x27;,
+        instructions: &#x27;Does the image show visible physical damage?&#x27;,
+      },
+    },
+  });
+  console.log(response.answers?.visible_damage);
+  ```
+
+Replace the following:
+
+*   &lt;code&gt;&lt;var&gt;IMAGE_PATH&lt;/var&gt;&lt;/code&gt;: the local path to a JPEG image (for
+    example, `damage-photo.jpg`).
+
+*   &lt;code&gt;&lt;var&gt;PROJECT_ID&lt;/var&gt;&lt;/code&gt;: your Google Cloud project ID.
+
+## Handle safety blocks and API errors {:#handle-safety-blocks-and-api-errors}
+
+Check for safety blocks and HTTP error statuses in your client code as follows:
+
+*   **Blocked inputs (`prompt_feedback`)**: Every request runs synchronous input
+    safety filtering. Blocked requests succeed without raising an HTTP error and
+    return a response with `answers` empty or omitted. Inspect
+    `prompt_feedback.block_reason` (`safety`, `prohibited_content`, `blocklist`,
+    `image_safety`, or `other`) and `prompt_feedback.block_reason_message`
+    before reading `answers`.
+
+*   **`400 FAILED_PRECONDITION`**: Projects that enforce ITAR or IL5 compliance
+    constraints can&#x27;t use the Decisions API and return an HTTP `400`
+    (`FAILED_PRECONDITION`) error. Sending a single-region location to
+    `aiplatform.googleapis.com` can also return `400 FAILED_PRECONDITION` (or
+    `404 NOT_FOUND`).
+
+*   **`400 INVALID_ARGUMENT`**: Pass the bare model ID
+    `gemini-decision-2` without a `models/` prefix, send the
+    request to `/decisions` (not `generateContent`), include `mime_type` on
+    every `image`, `audio`, `video`, or `document` block, stay within the limit
+    of 100 media URIs per request in `input`, and set
+    `resolution: &quot;ultra_high&quot;` only on `image` blocks (it isn&#x27;t supported on PDF
+    `document` or `video` blocks). On the `us` and `eu` endpoints, a `gs://`
+    Cloud Storage URI outside that multi-region&#x27;s location boundary
+    returns `400 INVALID_ARGUMENT`. Inside a
+    [VPC Service Controls](/gemini/platform/machine-learning/general/vpc-service-controls) perimeter, `http://` and
+    `https://` media URLs also return `400 INVALID_ARGUMENT`. Pass inline
+    base64-encoded `data` or `gs://` Cloud Storage URIs instead.
+
+*   **`403 PERMISSION_DENIED`**: Confirm that the calling principal has
+    `roles/aiplatform.user` (`aiplatform.endpoints.predict`),
+    `storage.objects.get` when referencing `gs://` Cloud Storage URIs,
+    and, when sending `X-Goog-User-Project` with user credentials,
+    `roles/serviceusage.serviceUsageConsumer` (`serviceusage.services.use`) on
+    the target project. When authenticating with user credentials, omitting the
+    `X-Goog-User-Project` header (or leaving the ADC quota project unset)
+    returns `403 PERMISSION_DENIED` (`USER_PROJECT_MISSING`). If you use Python
+    with `project` set explicitly and no `credentials`, pass
+    `X-Goog-User-Project` in `http_options` or omit `project` so the client
+    reads the ADC quota project.
+
+*   **`404 NOT_FOUND`**: Verify that you sent the request to
+    `locations/global/decisions`, `locations/us/decisions`, or
+    `locations/eu/decisions` on the matching endpoint host
+    (`aiplatform.googleapis.com` for `global`,
+    `aiplatform.us.rep.googleapis.com` for `us`, or
+    `aiplatform.eu.rep.googleapis.com` for `eu`). Single-region locations
+    aren&#x27;t supported in Preview: calling a single-region location returns
+    `404 NOT_FOUND` (or `400 FAILED_PRECONDITION` on
+    `aiplatform.googleapis.com`), and calling a single-region hostname such as
+    `us-central1-aiplatform.googleapis.com` returns `404 NOT_FOUND` or
+    `501 UNIMPLEMENTED`.
+
+*   **`429 RESOURCE_EXHAUSTED`**: Your request exceeded available capacity under
+    Standard PayGo or Priority PayGo. For more
+    information, see [Troubleshooting error code
+    429](/gemini/platform/models/deploy/error-code-429).
+
+## Best practices {:#best-practices}
+
+Apply the following safeguards when integrating the Decisions API into
+production workflows:
+
+*   **Treat input as untrusted**: User-supplied text in `input` can argue for
+    its own classification or attempt prompt injection. Write explicit criteria,
+    test with adversarial examples, and always keep a human or a secondary verification
+    check on high-stakes actions such as financial payouts, refunds, or access
+    changes.
+
+*   **Calibrate thresholds for `gemini-decision-2`**: Evaluate
+    thresholds on labeled traffic before rollout, especially when consuming
+    `score` confidence values.
+
+*   **Pre-filter deterministic checks in code**: Run exact numeric, date, and
+    duration comparisons in application code before sending a request, and pass
+    only the input fields required for the model to evaluate each question.
+
+## What&#x27;s next {:#whats-next}
+
+*   [Review question schemas and calibration rules in the Decisions API overview](/gemini/platform/models/capabilities/decisions)
+
+*   [Check Gemini Decision 2 model specifications](/gemini/platform/models/gemini/decision)
+
+*   [Handle blocked inputs in Process blocked responses](/gemini/platform/models/capabilities/process-blocked-responses)
+
+*   [Implement exponential backoff in Retry strategy](/gemini/platform/models/retry-strategy) Send feedback 
+Except as otherwise noted, the content of this page is licensed under the Creative Commons Attribution 4.0 License , and code samples are licensed under the Apache 2.0 License . For details, see the Google Developers Site Policies . Java is a registered trademark of Oracle and/or its affiliates. 
+Last updated 2026-12-15 UTC. Need to tell us more? [[[&quot;Easy to understand&quot;,&quot;easyToUnderstand&quot;,&quot;thumb-up&quot;],[&quot;Solved my problem&quot;,&quot;solvedMyProblem&quot;,&quot;thumb-up&quot;],[&quot;Other&quot;,&quot;otherUp&quot;,&quot;thumb-up&quot;]],[[&quot;Hard to understand&quot;,&quot;hardToUnderstand&quot;,&quot;thumb-down&quot;],[&quot;Incorrect information or sample code&quot;,&quot;incorrectInformationOrSampleCode&quot;,&quot;thumb-down&quot;],[&quot;Missing the information/samples I need&quot;,&quot;missingTheInformationSamplesINeed&quot;,&quot;thumb-down&quot;],[&quot;Other&quot;,&quot;otherDown&quot;,&quot;thumb-down&quot;]],[&quot;Last updated 2026-12-15 UTC.&quot;],[],[]] 
+
+Products and pricing 
+See all products 
+Google Cloud pricing 
+Google Cloud Marketplace 
+Contact sales 
+
+Support 
+Community forums 
+Support 
+Release Notes 
+System status 
+
+Resources 
+GitHub 
+Getting Started with Google Cloud 
+Code samples 
+Cloud Architecture Center 
+Training and Certification 
+Builders Hub 
+
+Engage 
+Blog 
+Events 
+X (Twitter) 
+Google Cloud on YouTube 
+Google Cloud Tech on YouTube 
+Android 
+Chrome 
+Firebase 
+Google AI 
+About Google 
+Privacy 
+Site terms 
+Google Cloud terms 
+Manage cookies 
+Our third decade of climate action: join us 
+Sign up for the Google Cloud newsletter Subscribe 
+English 
+Deutsch 
+Español – América Latina 
+Français 
+Português – Brasil 
+中文 – 简体 
+日本語 
+한국어</pre><button id="atlas-theme-toggle" type="button" aria-label="切换为浅色主题" aria-pressed="false">☀️ 浅色</button>
+<script id="atlas-theme-script">
+(()=>{
+  const root=document.documentElement;
+  const button=document.getElementById('atlas-theme-toggle');
+  button.addEventListener('click',()=>{
+    const light=root.dataset.theme!=='light';
+    root.dataset.theme=light?'light':'dark';
+    button.textContent=light?'🌙 深色':'☀️ 浅色';
+    button.setAttribute('aria-pressed',String(light));
+    button.setAttribute('aria-label',light?'切换为深色主题':'切换为浅色主题');
+    window.dispatchEvent(new Event('atlas-theme-change'));
+  });
+})();
+</script></body></html>
