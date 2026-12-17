@@ -3169,6 +3169,44 @@ def render_index_complete(teams: list[dict], records: list[dict]) -> str:
     return f'''<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Base Model Atlas · 全球基模谱系</title><style>{CSS}{extra_css}</style></head><body><div class="shell"><header class="topbar"><div class="brand">BrainHao / Thinking · Research Atlas</div><div class="toplinks"><a class="ghost" href="base-model-atlas/top8-tree.html">Top 8 综述树</a><a class="ghost" href="base-model-atlas/branch-audit.html">支线审计</a><a class="ghost" href="base-model-atlas/library.html">Poster / 笔记资料馆</a><a class="ghost" href="index.html">返回 Thinking 首页</a></div></header><section class="hero"><div><div class="kicker">Foundation Model Evolution · 2018—2026</div><h1>全球基模<br>谱系树</h1><p>每支团队先展示通用主线，再展开逐模型支线。所有时间线都以最新模型在左；向右拖动是在回溯更早模型。点击任一叶子进入 Overview。</p></div><div class="stats"><div class="stat"><b>{len(teams)}</b><span>基模团队</span></div><div class="stat"><b>{len(records)}</b><span>可点击模型叶</span></div><div class="stat"><b>{sum(1 for r in records if r.get("note"))}</b><span>渲染笔记</span></div><div class="stat"><b>{sum(len(r.get("posters", [])) for r in records)}</b><span>已链接 Poster</span></div></div></section><div class="controls"><input class="search" id="search" placeholder="搜索团队、模型或支线…"><button class="chip active" data-region="all">全部</button><button class="chip" data-region="国内">国内团队</button><button class="chip" data-region="海外">海外团队</button></div><div class="legend"><span><i style="background:#70d9ff"></i>最新 ← 左 · 右 → 更早</span><span><i style="background:#7cf2c8"></i>每个圆点均可进入 Overview</span></div><main class="tree">{"".join(sections)}</main><p class="footnote">主线与专项/模态支线分层呈现；同一正代的尺寸与 API snapshot 不重复拆叶。更新时间：2026-09-04。</p></div><script>let region='all';const sections=[...document.querySelectorAll('.branch')];function filter(){{const q=document.querySelector('#search').value.trim().toLowerCase();sections.forEach(s=>{{s.classList.toggle('hidden',(region!=='all'&&s.dataset.region!==region)||(q&&!s.dataset.search.includes(q)));s.querySelectorAll('.branch-pack').forEach(d=>d.open=Boolean(q))}})}}document.querySelector('#search').addEventListener('input',filter);document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{{document.querySelectorAll('.chip').forEach(x=>x.classList.remove('active'));b.classList.add('active');region=b.dataset.region;filter()}});</script></body></html>'''
 
 
+def merge_model_library_entries(entries: list[dict], records: list[dict]) -> list[dict]:
+    """Use current model routes once, retaining unmatched historical archive entries."""
+    canonical = {}
+    aliases = {}
+    for record in records:
+        model_root = (record.get("_assets") or {}).get("dir")
+        notes = [record.get("note"), *record.get("relatedNotes", [])]
+        artifacts = [(route, "Note") for route in notes if route]
+        artifacts += [(route, "Poster") for route in record.get("posters", [])]
+        for route, kind in artifacts:
+            if not (ATLAS / route).is_file():
+                continue
+            canonical.setdefault(route, {
+                "title": record["name"] + " · " + Path(route).stem,
+                "path": route,
+                "team": record["teamName"],
+                "kind": kind,
+            })
+            if model_root:
+                source_name = Path(route).with_suffix(".md").name if kind == "Note" else Path(route).name
+                source = model_root / source_name
+                if source.is_file() and source.is_relative_to(SOURCE):
+                    archived = Path("archive") / source.relative_to(SOURCE)
+                    if kind == "Note":
+                        archived = archived.with_suffix(".html")
+                    aliases.setdefault(str(archived), route)
+    merged = []
+    seen = set()
+    for entry in entries:
+        route = aliases.get(entry["path"], entry["path"])
+        if route in seen:
+            continue
+        merged.append(canonical.get(route, entry))
+        seen.add(route)
+    merged.extend(entry for route, entry in canonical.items() if route not in seen)
+    return merged
+
+
 def render_library(entries: list[dict]) -> str:
     data = json.dumps(entries, ensure_ascii=False).replace("</", "<\\/")
     return f'''<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="BrainHao Base Model Poster 与笔记资料馆"><title>Base Model Library · Poster / 笔记</title><style>{CSS}.library-head{{max-width:900px;margin:45px 0}}.library-head h1{{font-size:clamp(48px,7vw,88px);letter-spacing:-.06em;line-height:.95;margin:15px 0}}.gridlib{{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}}.doc{{display:block;text-decoration:none;color:inherit;padding:18px;border-radius:17px;border:1px solid var(--line);background:#111724}}.doc:hover{{border-color:#6f86ba;transform:translateY(-1px)}}.doc small{{color:#7e8da7}}.doc b{{display:block;margin:8px 0;line-height:1.35}}.badge{{display:inline-block;font-size:10px;padding:4px 7px;border-radius:999px;background:#24304a;color:#c9d5eb}}</style></head><body><div class="shell"><header class="topbar"><div class="brand">BrainHao / Base Model Library</div><div class="toplinks"><a class="ghost" href="top8-tree.html">Top 8 综述树</a><a class="ghost" href="branch-audit.html">支线审计</a><a class="ghost" href="../base_model_atlas.html">返回谱系树</a></div></header><section class="library-head"><div class="kicker">Synced Research Archive</div><h1>Poster / 笔记<br>资料馆</h1><p class="lead2">主干与支线材料统一归档。Markdown 已预渲染为 Obsidian 风格 HTML：支持 callout、表格、代码、图片和可解析的 wikilink，同时保留原始 Markdown 便于追溯。</p></section><div class="controls"><input class="search" id="search" placeholder="搜索资料…"><button class="chip active" data-kind="all">全部</button><button class="chip" data-kind="Poster">Poster</button><button class="chip" data-kind="Note">渲染笔记</button></div><main class="gridlib" id="grid"></main></div><script>const DATA={data};let kind='all';const grid=document.querySelector('#grid');function draw(){{const q=document.querySelector('#search').value.trim().toLowerCase();grid.innerHTML=DATA.filter(x=>kind==='all'||x.kind===kind).filter(x=>!q||[x.title,x.team,x.kind].join(' ').toLowerCase().includes(q)).map(x=>`<a class="doc" href="${{x.path}}"><small>${{x.team}}</small><b>${{x.title}}</b><span class="badge">${{x.kind==='Note'?'HTML 笔记':x.kind}}</span></a>`).join('')}}document.querySelector('#search').addEventListener('input',draw);document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{{document.querySelectorAll('.chip').forEach(x=>x.classList.remove('active'));b.classList.add('active');kind=b.dataset.kind;draw()}});draw();</script></body></html>'''
@@ -3526,7 +3564,7 @@ def main() -> None:
         add_theme_controls(add_detail_tabs(add_typed_official_source_links(render_detail(records)))), encoding="utf-8"
     )
     (ATLAS / "workspace.html").write_text(add_theme_controls(render_workspace(records)), encoding="utf-8")
-    (ATLAS / "library.html").write_text(add_theme_controls(render_library(archive_entries)), encoding="utf-8")
+    (ATLAS / "library.html").write_text(add_theme_controls(render_library(merge_model_library_entries(archive_entries, records))), encoding="utf-8")
     (ATLAS / "branch-audit.html").write_text(add_theme_controls(render_branch_audit_complete(teams, records)), encoding="utf-8")
     (ATLAS / "top8-tree.html").write_text(add_theme_controls(render_top8_tree_complete(teams, records)), encoding="utf-8")
     write_legacy_compatibility()
