@@ -4,11 +4,92 @@ type: model-note
 html_tabs: true
 status: reading
 created: 2026-11-11
-updated: 2026-12-11
+updated: 2026-12-17
 tags: [model-note, base-model, singvl]
 ---
 
-> [!note] 2026-12-11 官方协议与结果修订
+> [!important] 2026-12-17：27B现况，以本段替代旧像素预算和Vision成绩
+> 官方当前Text75.76（140178/140178请求），Vision84.3352（12210/12210请求）；旧84.5116是此前结果快照，不能继续标为当前。当前Vision用native predictor，每图最多1638400pixels/1600视觉tokens，8个PPU-ZW810E worker，每设备一次请求；不是旧2359296pixels协议。权重变化未证，不新增模型/首发事件。当前27B卡标Apache-2.0，不能反推旧4B许可。
+
+## 12/17当前27B公开跑测：协议与完整分项
+
+Text：Scheme1v2、16个PPU-ZW810E worker，Torch2.9.0/Transformers5.2.0；Vision：native predictor、8个PPU-ZW810E worker，Torch2.10.0/Transformers5.13.1/flash-linear-attention0.5.2。候选原顺序、temperature1、每问题一次forward；一个请求内独立问题按长度分桶批处理，各题不相互注意。text每prompt65536、含图每prompt10000、每请求≤4图/choice≤256候选，与65536 padded-token批预算分开。
+
+公开结果revision=`ced7ce0232967486f5fb47061e25158c186dc188`。每请求延迟Text均值785.5ms/中位229.9ms/P80499.6ms，Vision653.2/534.6/955.5ms；这些是不同面板的分布，不能据均值称视觉比文本普遍更快。维护者单RTXPRO6000延迟测试是另一口径，不把PPU结果当其门槛验收。
+
+以下为当前官方卡11个视觉基准与43个文本基准完整表，Accuracy/Raw和Skill不能混用。†标记项不进入TextIndex；HLE原始17.17、Skill.91等弱项原样保留。不是本轮重跑。
+
+### Vision (11 benchmarks)
+
+| Benchmark | Accuracy | Skill |
+| --- | ---: | ---: |
+| CV-Bench | 90.48 | 84.30 |
+| BLINK | 88.66 | 82.44 |
+| RealWorldQA | 87.27 | 79.19 |
+| CharXiv | 88.16 | 84.21 |
+| InfographicVQA | 99.59 | 99.45 |
+| Mind2Web | 95.79 | 94.38 |
+| Winoground | 95.50 | 91.00 |
+| KIE (CORD+FUNSD) | 96.55 | 94.32 |
+| Moderation (Hateful Memes) | 85.49 | 70.98 |
+| R-Bench-M | 63.61 | 56.32 |
+| MMMU-Pro vision | 61.04 | 55.32 |
+
+### Text (43 benchmarks)
+
+| Benchmark | Original metric | Raw | Skill |
+| --- | --- | ---: | ---: |
+| BFCL | case exact accuracy | 97.70 | 96.89 |
+| ToolRet | nDCG@10 | 73.14 | 68.98 |
+| API-Bank | accuracy | 86.42 | 86.16 |
+| BANKING77 | macro-F1 | 94.09 | 94.01 |
+| CLINC150+OOS | macro-F1 | 97.71 | 97.70 |
+| RouterBench † | selected quality (quality objective) | 79.67 | 52.33 |
+| Home appliance simulator | case exact accuracy | 94.32 | 94.32 |
+| SGD/SGD-X † | macro-F1 | 71.42 | 52.45 |
+| ContractNLI | macro-F1 | 87.09 | 81.33 |
+| ANLI | macro-F1 | 82.79 | 74.22 |
+| BPoMP | accuracy | 99.31 | 98.61 |
+| Humicroedit | accuracy | 69.56 | 39.12 |
+| POP909-CL | accuracy | 85.81 | 85.70 |
+| cfcolor | accuracy | 73.38 | 46.76 |
+| MMLU † | accuracy | 90.34 | 87.12 |
+| GPQA Diamond | accuracy | 67.35 | 56.46 |
+| ARC-Easy † | accuracy | 99.37 | 99.16 |
+| ARC-Challenge † | accuracy | 97.61 | 96.81 |
+| WinoGrande | accuracy | 97.16 | 94.32 |
+| HellaSwag | accuracy | 98.59 | 98.12 |
+| ChessBench | accuracy | 30.52 | 24.33 |
+| MuSR | accuracy | 93.35 | 89.43 |
+| SATA-Bench | case exact accuracy | 53.58 | 52.96 |
+| SimpleBench † | accuracy | 60.00 | 52.00 |
+| BRIGHT | nDCG@10 | 50.40 | 43.89 |
+| Amazon ESCI | macro-F1 | 64.26 | 55.17 |
+| ACOS | per-review F1 | 67.28 | 66.23 |
+| FinEntity | macro-F1 | 93.71 | 90.75 |
+| iSarcasmEval | see separate subtask tracks | 71.49 | 63.32 |
+| VAST | macro-F1 | 82.26 | 73.39 |
+| NLI4CT | macro-F1 | 88.44 | 77.51 |
+| CRUXEval | accuracy | 91.75 | 86.92 |
+| CLadder | accuracy | 97.70 | 95.40 |
+| HLE | accuracy | 17.17 | 0.91 |
+| Habermas Machine | accuracy | 62.89 | 46.14 |
+| GSM8K | accuracy | 83.21 | 80.09 |
+| PhishNChips phishing decisions | accuracy | 90.80 | 81.60 |
+| MMLU-Pro | accuracy | 81.30 | 78.97 |
+| BBH fixed-option tasks | accuracy | 96.53 | 94.97 |
+| RAGTruth response-level hallucination | F1 on hallucinated class | 85.02 | 68.94 |
+| HoVer claim verification | accuracy | 90.90 | 81.80 |
+| When2Call MCQ | accuracy | 92.69 | 90.25 |
+| New Yorker caption matching | accuracy | 95.64 | 94.55 |
+
+† Decision Index reports these benchmarks separately and excludes them from the Text Index.
+
+
+
+[当前官方27B卡](https://huggingface.co/inclusionAI/SingVL_S1_27B)与[原生复现指南](https://huggingface.co/inclusionAI/SingVL_S1_27B/blob/main/inference/DECISION_INDEX.md)已归档`src/updates/2026-12-17/`。本轮没有下载权重、执行安装/推理、停止任何已有评测，未独立核对全部原始预测和scorer输出；因此不能说本地验证了该分数。下方4B/旧27B历史材料保留并按其原日期阅读。
+
+> [!note] 历史快照：2026-12-11 官方协议与结果修订（由下述12/17现况替代）
 > 27B当前Text75.76、Vision84.5116；图像预算提高到64–2304 tokens / 65536–2359296 pixels。旧1806336默认值仍是adapter默认，复现新Vision需显式image_max_pixels=2359296。此前74.50/84.2976为旧协议快照，不与新结果合并。权重更新未证，不加新模型/首发事件。
 
 
