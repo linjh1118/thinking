@@ -1,0 +1,328 @@
+{%- set adapter_map = {
+    'guardian-core': {'token': '<|guardian-core|>', 'type': 'sr'},
+    'context_relevance_probe': {'token': '<|context_relevance_probe|>', 'type': 'probe'},
+    'safety_guard_multilingual_probe': {'token': '<|safety_guard_multilingual_probe|>', 'type': 'probe'},
+    'hallucination_detection_probe': {'token': '<|hallucination_detection_probe|>', 'type': 'probe'},
+    'safety_guard_en_probe': {'token': '<|safety_guard_en_probe|>', 'type': 'probe'},
+    'answerability_probe': {'token': '<|answerability_probe|>', 'type': 'probe'},
+    'tool_hallucination_probe': {'token': '<|tool_hallucination_probe|>', 'type': 'probe'},
+    'category_routing_probe': {'token': '<|category_routing_probe|>', 'type': 'probe'},
+    'math_routing_probe': {'token': '<|math_routing_probe|>', 'type': 'probe'},
+    'subtask_routing_probe': {'token': '<|subtask_routing_probe|>', 'type': 'probe'},
+    'sycophancy_probe': {'token': '<|sycophancy_probe|>', 'type': 'probe'},
+    'context_privacy_probe': {'token': '<|context_privacy_probe|>', 'type': 'probe'}
+} %}
+{%- set head_names = ['context_relevance_probe', 'safety_guard_multilingual_probe', 'hallucination_detection_probe', 'safety_guard_en_probe', 'answerability_probe', 'tool_hallucination_probe', 'category_routing_probe', 'math_routing_probe', 'subtask_routing_probe', 'sycophancy_probe', 'context_privacy_probe'] %}
+{#- Look up adapter token, type, and invocation text from adapter_name -#}
+{%- set adapter_token = '' %}
+{%- set adapter_type = '' %}
+{%- set adapter_invocation_text = '' %}
+{%- set adapter_invocation_drop_chars = 1 %}
+{%- set adapter_invocation_site = '' %}
+{%- if adapter_name is defined and adapter_name in adapter_map %}
+{%- set adapter_token = adapter_map[adapter_name]['token'] %}
+{%- set adapter_type = adapter_map[adapter_name]['type'] %}
+{%- if adapter_map[adapter_name]['type'] == 'alora' %}
+{%- set adapter_invocation_text = adapter_map[adapter_name]['invocation_text'] %}
+{%- set adapter_invocation_drop_chars = adapter_map[adapter_name]['invocation_drop_chars'] %}
+{%- if 'invocation_site' in adapter_map[adapter_name] %}
+{%- set adapter_invocation_site = adapter_map[adapter_name]['invocation_site'] %}
+{%- endif %}
+{%- endif %}
+{%- endif %}
+{#- A head reads at its marker, so nothing may follow it: drop the
+    generation prompt even when the caller asks for one. -#}
+{%- set head_mode = adapter_name is defined and adapter_name in head_names %}
+{%- if head_mode %}
+{%- set add_generation_prompt = false %}
+{%- endif %}
+
+{%- macro tool_to_json(tool) -%}
+    {%- set ns_tool = namespace(first=true) -%}
+    {{- '{' -}}
+    {%- for k, v in tool.items() -%}
+        {%- if k != 'defer_loading' and k != 'strict' -%}
+            {%- if not ns_tool.first -%}{{- ', ' -}}{%- endif -%}
+            {%- set ns_tool.first = false -%}
+            {{- '"' ~ k ~ '": ' ~ (v | tojson(ensure_ascii=False)) -}}
+        {%- endif -%}
+    {%- endfor -%}
+    {{- '}' -}}
+{%- endmacro -%}
+{%- set enable_thinking = enable_thinking if enable_thinking is defined else True %}
+{%- set low_effort = low_effort if low_effort is defined else False %}
+{%- if reasoning_effort is defined and reasoning_effort is not none %}
+    {%- set low_effort = reasoning_effort == "low" %}
+{%- endif %}
+{%- set truncate_history_thinking = truncate_history_thinking if truncate_history_thinking is defined else True %}
+
+{%- set ns = namespace(last_user_idx = -1) %}
+{%- set loop_messages = messages %}
+{%- for m in loop_messages %}
+  {%- if m["role"] == "user" %}
+    {%- set ns.last_user_idx = loop.index0 %}
+  {%- endif %}
+{%- endfor %}
+
+{%- if messages[0]["role"] == "system" %}
+    {%- set system_message = messages[0]["content"] %}
+{%- if system_message is not string and system_message is iterable %}
+    {%- set _sys = namespace(val='') %}
+    {%- for entry in system_message %}
+        {%- if entry.type is defined and entry.type == 'text' %}
+            {%- if _sys.val != '' %}
+                {%- set _sys.val = _sys.val + '\n' %}
+            {%- endif %}
+            {%- set _sys.val = _sys.val + entry.text %}
+        {%- endif %}
+    {%- endfor %}
+    {%- set system_message = _sys.val %}
+{%- endif %}
+    {%- set loop_messages = messages[1:] %}
+{%- else %}
+    {%- set system_message = "" %}
+    {%- set loop_messages = messages %}
+{%- endif %}
+{%- if not tools is defined %}
+    {%- set tools = [] %}
+{%- endif %}
+{# Recompute last_user_idx relative to loop_messages after handling system #}
+{%- set ns = namespace(last_user_idx = -1,
+                       adapter_token=adapter_token,
+                       adapter_type=adapter_type,
+                       adapter_invocation_text=adapter_invocation_text,
+                       adapter_invocation_drop_chars=adapter_invocation_drop_chars,
+                       adapter_invocation_site=adapter_invocation_site,
+                       alora_target_idx=-1,
+                       assistant_idx=0,
+                       skip_next_role_marker=false
+                       ) %}
+{#- For lora adapters: insert activation token at the very beginning -#}
+{%- if ns.adapter_token and ns.adapter_type == 'lora' %}
+{{- ns.adapter_token }}
+{%- set ns.skip_next_role_marker = true %}
+{%- endif %}
+
+
+{%- for m in loop_messages %}
+  {%- if m["role"] == "user" %}
+    {%- set ns.last_user_idx = loop.index0 %}
+  {%- endif %}
+{%- endfor %}
+{%- if system_message is defined %}
+    {%- if ns.skip_next_role_marker %}{%- set ns.skip_next_role_marker = false %}{%- else %}{{- '<|im_start|>' }}{%- endif %}
+        {{- "system\n" + system_message }}
+{%- else %}
+    {%- if tools is iterable and tools | length > 0 %}
+        {%- if ns.skip_next_role_marker %}{%- set ns.skip_next_role_marker = false %}{%- else %}{{- '<|im_start|>' }}{%- endif %}
+        {{- "system\n" }}
+    {%- endif %}
+{%- endif %}
+{%- if tools is iterable and tools | length > 0 %}
+    {%- if system_message is defined and system_message | length > 0 %}
+        {{- "\n\n" }}
+    {%- endif %}
+    {{- "# Tools\n\nYou have access to the following functions:\n\n" }}
+    {{- "<tools>" }}
+    {%- for tool in tools %}
+        {%- if tool.function is defined %}
+            {%- set tool = tool.function %}
+        {%- endif %}
+        {%- if tool.defer_loading is not defined or not tool.defer_loading %}
+            {{- '\n' ~ tool_to_json(tool) }}
+        {%- endif %}
+    {%- endfor %}
+    {{- "\n</tools>" }}
+
+    {{- '\n\nIf you choose to call a function ONLY reply in the following format with NO suffix:\n\n<tool_call>\n<function=example_function_name>\n<parameter=example_parameter_1>\nvalue_1\n</parameter>\n<parameter=example_parameter_2>\nThis is the value for the second parameter\nthat can span\nmultiple lines\n</parameter>\n</function>\n</tool_call>\n\n<IMPORTANT>\nReminder:\n- Function calls MUST follow the specified format: an inner <function=...></function> block must be nested within <tool_call></tool_call> XML tags\n- Required parameters MUST be specified\n- You may provide optional reasoning for your function call in natural language BEFORE the function call, but NOT after\n- If there is no function call available, answer the question like normal with your current knowledge and do not tell the user about function calls\n</IMPORTANT>' }}
+{%- endif %}
+
+
+{%- if system_message is defined %}
+    {{- '<|im_end|>\n' }}
+{%- else %}
+    {%- if tools is iterable and tools | length > 0 %}
+        {{- '<|im_end|>\n' }}
+    {%- endif %}
+{%- endif %}
+
+{#- ALoRA Pass 1: find the last user message containing the invocation text.
+     ns.alora_target_idx stays -1 when the invocation sequence is the assistant role
+     token sequence (not present in any user message); the fallback insertion below
+     handles that case. A role-header invocation is template markup, not content:
+     it is skipped here (alora_target_idx stays -1, so Pass 2 is a no-op too) and
+     placed by the role-header wrap of the message loop. -#}
+{%- if ns.adapter_type == 'alora' and ns.adapter_invocation_text and ns.adapter_invocation_site != 'role_header' %}
+    {%- for _msg in loop_messages %}
+        {%- if _msg.role == 'user' %}
+            {%- if _msg.content is string and ns.adapter_invocation_text in _msg.content %}
+                {%- set ns.alora_target_idx = loop.index0 %}
+            {%- elif _msg.content is not string and _msg.content is iterable %}
+                {%- set _msg_idx = loop.index0 %}
+                {%- for _entry in _msg.content %}
+                    {%- if _entry.type == 'text' and ns.adapter_invocation_text in _entry.text %}
+                        {%- set ns.alora_target_idx = _msg_idx %}
+                    {%- endif %}
+                {%- endfor %}
+            {%- endif %}
+        {%- endif %}
+    {%- endfor %}
+{%- endif %}
+{#- gs:chatml-content-normalize -#}
+{#- Normalize every message's content to a plain string before the loop:
+ under vLLM's 'openai' content format each content arrives as a parts
+ list, and the branches below variously repr it, drop it, or raise. -#}
+{%- set _norm = namespace(msgs=[]) %}
+{%- for _m in loop_messages %}
+    {%- if _m.content is not string and _m.content is iterable and _m.content is not mapping %}
+        {%- set _c = namespace(val='') %}
+        {%- for _e in _m.content %}
+            {%- if _e.type is defined and _e.type == 'text' %}
+                {%- if _c.val != '' %}
+                    {%- set _c.val = _c.val + '\n' %}
+                {%- endif %}
+                {%- set _c.val = _c.val + _e.text %}
+            {%- endif %}
+        {%- endfor %}
+        {%- set _norm.msgs = _norm.msgs + [dict(_m, content=_c.val)] %}
+    {%- else %}
+        {%- set _norm.msgs = _norm.msgs + [_m] %}
+    {%- endif %}
+{%- endfor %}
+{%- set loop_messages = _norm.msgs %}
+{%- if ns.adapter_type == 'sr' and history_adapters is defined and history_adapters is not none %}{% if history_adapters is string or history_adapters is mapping or history_adapters is not iterable %}{{ raise_exception('history_adapters must be a list of adapter names (or none), one per assistant message') }}{% endif %}{% set _gs_expected = loop_messages | selectattr('role', 'equalto', 'assistant') | list | length %}{% if history_adapters | length != _gs_expected %}{{ raise_exception('history_adapters has ' ~ (history_adapters | length) ~ ' entries but the conversation has ' ~ _gs_expected ~ ' assistant messages; pass exactly one entry (an adapter name or none) per assistant message') }}{% endif %}{% for _gs_entry in history_adapters %}{% if _gs_entry is not none and (_gs_entry is not string or _gs_entry not in adapter_map or adapter_map[_gs_entry]['type'] != 'sr') %}{{ raise_exception('history_adapters names ' ~ _gs_entry ~ ', which is not a Shadow Residual adapter of this checkpoint') }}{% endif %}{% endfor %}{% endif %}{%- for message in loop_messages %}{% set _gs_tok = '<think>' %}{% if message.role == 'assistant' %}{% if ns.adapter_type == 'sr' and history_adapters is defined and history_adapters is not none and history_adapters[ns.assistant_idx] is not none %}{% set _gs_tok = adapter_map[history_adapters[ns.assistant_idx]]['token'] %}{% endif %}{% set ns.assistant_idx = ns.assistant_idx + 1 %}{% endif %}{% filter replace('<|im_start|>assistant\n<think></think>', '<|im_start|>assistant\n' ~ _gs_tok ~ '</think>', 1) | replace('<|im_start|>assistant\n<think>\n', '<|im_start|>assistant\n' ~ _gs_tok ~ '\n', 1) %}
+    {%- if message.role == "assistant" %}
+        {# Add reasoning content in to content field for unified processing below. #}
+        {%- if message.reasoning_content is defined and message.reasoning_content is string and message.reasoning_content | trim | length > 0 %}
+            {%- set content = "<think>\n" ~ message.reasoning_content ~ "\n</think>\n" ~ (message.content | default('', true)) %}
+        {%- else %}
+            {%- set content = message.content | default('', true) %}
+            {%- if content is string -%}
+                {# Allow downstream logic to to take care of broken thought, only handle coherent reasoning here. #}
+                {%- if '<think>' not in content and '</think>' not in content -%}
+                    {%- set content = "<think></think>" ~ content -%}
+                {%- endif -%}
+            {%- else -%}
+                {%- set content = content -%}
+            {%- endif -%}
+        {%- endif %}
+        {%- if message.tool_calls is defined and message.tool_calls is iterable and message.tool_calls | length > 0 %}
+            {# Assistant message has tool calls. #}
+            {%- if ns.skip_next_role_marker %}{%- set ns.skip_next_role_marker = false %}{%- else %}{{- '<|im_start|>' }}{%- endif %}
+        {{- 'assistant\n' }}
+                {%- set include_content = not (truncate_history_thinking and loop.index0 < ns.last_user_idx) %}
+                {%- if content is string and content | trim | length > 0 %}
+                    {%- if include_content %}
+                        {{- (content | trim) ~ '\n' -}}
+                    {%- else %}
+                        {%- set c = (content | string) %}
+                        {%- if '</think>' in c %}
+                            {# Keep only content after the last closing think. Also generation prompt causes this. #}
+                            {%- set c = c.split('</think>')[-1] %}
+                        {%- elif '<think>' in c %}
+                            {# If <think> was opened but never closed, drop the trailing think segment #}
+                            {%- set c = c.split('<think>')[0] %}
+                        {%- endif %}
+                        {%- set c = "<think></think>" ~ c | trim %}
+                        {%- if c | length > 0 %}
+                            {{- c ~ '\n' -}}
+                        {%- endif %}
+                    {%- endif %}
+                {%- else %}
+                    {{- "<think></think>" -}}
+                {%- endif %}
+                {%- for tool_call in message.tool_calls %}
+                    {%- if tool_call.function is defined %}
+                        {%- set tool_call = tool_call.function %}
+                    {%- endif %}
+                    {{- '<tool_call>\n<function=' ~ tool_call.name ~ '>\n' -}}
+                        {%- if tool_call.arguments is defined %}
+                            {%- for args_name, args_value in tool_call.arguments|items %}
+                                {{- '<parameter=' ~ args_name ~ '>\n' -}}
+                                    {%- set args_value = args_value | tojson | safe if args_value is mapping or (args_value is sequence and args_value is not string) else args_value | string %}
+                                {{- args_value ~ '\n</parameter>\n' -}}
+                            {%- endfor %}
+                        {%- endif %}
+                    {{- '</function>\n</tool_call>\n' -}}
+                {%- endfor %}
+                {{- '<|im_end|>\n' }}
+        {%- else %}
+            {# Assistant message doesn't have tool calls. #}
+            {%- if not (truncate_history_thinking and loop.index0 < ns.last_user_idx) %}
+                {%- if ns.skip_next_role_marker %}{%- set ns.skip_next_role_marker = false %}{%- else %}{{- '<|im_start|>' }}{%- endif %}
+        {{- 'assistant\n' ~ (content | default('', true) | string | trim) ~ '<|im_end|>\n' }}
+            {%- else %}
+                {%- set c = (content | default('', true) | string) %}
+                {%- if '<think>' in c and '</think>' in c %}
+                    {%- set c = "<think></think>" ~ c.split('</think>')[-1] %}
+                {%- endif %}
+                {%- set c = c | trim %}
+                {%- if c | length > 0 %}
+                    {%- if ns.skip_next_role_marker %}{%- set ns.skip_next_role_marker = false %}{%- else %}{{- '<|im_start|>' }}{%- endif %}
+        {{- 'assistant\n' ~ c ~ '<|im_end|>\n' }}
+                {%- else %}
+                    {%- if ns.skip_next_role_marker %}{%- set ns.skip_next_role_marker = false %}{%- else %}{{- '<|im_start|>' }}{%- endif %}
+        {{- 'assistant\n<|im_end|>\n' }}
+                {%- endif %}
+            {%- endif %}
+        {%- endif %}
+    {%- elif message.role == "user" or message.role == "system" %}
+        {%- if ns.skip_next_role_marker %}{%- set ns.skip_next_role_marker = false %}{%- else %}{%- if ns.skip_next_role_marker %}{%- set ns.skip_next_role_marker = false %}{%- else %}{{- '<|im_start|>' }}{%- endif %}
+        {{- '' }}{%- endif %}
+        {{- message.role + '\n' }}
+        {%- set content = message.content | string %}
+    {#- ALoRA Pass 2: inject activation token AND drop the first token's
+         chars of the invocation text so the runtime-swapped embedding doesn't duplicate. -#}
+    {%- if loop.index0 == ns.alora_target_idx %}
+        {%- set _parts = content.rsplit(ns.adapter_invocation_text, 1) %}
+        {%- if _parts | length > 1 %}
+            {%- set content = _parts[0] + ns.adapter_token + ns.adapter_invocation_text[ns.adapter_invocation_drop_chars:] + _parts[1] %}
+        {%- endif %}
+    {%- endif %}
+
+        {%- if message.role == "user" and loop.index0 == ns.last_user_idx and low_effort %}
+            {{- content + '\n\n{reasoning effort: low}' }}
+        {%- else %}
+            {{- content }}
+        {%- endif %}
+        {{- '<|im_end|>\n' }}
+    {%- elif message.role == "tool" %}
+        {%- if loop.previtem and loop.previtem.role != "tool" %}
+            {%- if ns.skip_next_role_marker %}{%- set ns.skip_next_role_marker = false %}{%- else %}{{- '<|im_start|>' }}{%- endif %}
+        {{- 'user\n' }}
+        {%- endif %}
+        {{- '<tool_response>\n' }}
+        {{- message.content }}
+        {{- '\n</tool_response>\n' }}
+        {%- if not loop.last and loop.nextitem.role != "tool" %}
+            {{- '<|im_end|>\n' }}
+        {%- elif loop.last %}
+            {{- '<|im_end|>\n' }}
+        {%- endif %}
+    {%- else %}
+        {%- if ns.skip_next_role_marker %}{%- set ns.skip_next_role_marker = false %}{%- else %}{%- if ns.skip_next_role_marker %}{%- set ns.skip_next_role_marker = false %}{%- else %}{{- '<|im_start|>' }}{%- endif %}
+        {{- '' }}{%- endif %}
+        {{- message.role + '\n' + message.content + '<|im_end|>\n' }}
+    {%- endif %}
+{%- endfilter %}{%- endfor %}
+
+{#- ALoRA fallback: insert activation token right before generation prompt.
+     Only fires when Pass 1 found no user message with the invocation text
+     (alora_target_idx == -1), meaning the adapter activates at the assistant
+     role token boundary rather than inside a user message. Never fires for a
+     role-header invocation, which the message-loop wrap places instead. -#}
+{%- if ns.adapter_token and ns.adapter_type == 'alora' and ns.alora_target_idx == -1 and ns.adapter_invocation_site != 'role_header' %}
+{{- ns.adapter_token }}
+{%- set ns.skip_next_role_marker = true %}
+{%- endif %}
+{%- if add_generation_prompt %}
+    {%- if enable_thinking %}
+        {%- if ns.skip_next_role_marker %}{%- set ns.skip_next_role_marker = false %}{%- else %}{{- '<|im_start|>' }}{%- endif %}
+        {{- 'assistant\n' }}{%- if ns.adapter_token and ns.adapter_type == 'sr' %}{{- ns.adapter_token }}{%- else %}{{- '<think>' }}{%- endif %}{{- '\n' }}
+    {%- else %}
+        {%- if ns.skip_next_role_marker %}{%- set ns.skip_next_role_marker = false %}{%- else %}{{- '<|im_start|>' }}{%- endif %}
+        {{- 'assistant\n' }}{%- if ns.adapter_token and ns.adapter_type == 'sr' %}{{- ns.adapter_token }}{%- else %}{{- '<think>' }}{%- endif %}{{- '</think>' }}
+    {%- endif %}
+{%- endif %}
+
+{%- if head_mode %}{{- adapter_token }}{%- endif %}

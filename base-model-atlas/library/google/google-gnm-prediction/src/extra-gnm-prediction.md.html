@@ -1,0 +1,205 @@
+<!doctype html><html lang="zh-CN" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GNM Prediction · BrainHao</title><style>
+:root{--bg:#0b0d12;--panel:#11151d;--line:#283244;--text:#e8edf6;--muted:#8d99ad;--accent:#a78bfa}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(circle at 70% -15%,#4338ca2b,transparent 34%),var(--bg);color:var(--text);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}.app{max-width:1320px;margin:auto;display:grid;grid-template-columns:290px minmax(0,820px);gap:56px;padding:42px 28px 100px}.rail{position:sticky;top:24px;align-self:start;max-height:calc(100vh - 48px);overflow:auto;padding:24px;border:1px solid var(--line);border-radius:20px;background:#11151dcc}.back,.rail nav a{display:block;color:#aeb9ca;text-decoration:none}.vault{font-size:10px;letter-spacing:.18em;color:#8ab4ff;margin:34px 0 12px}.rail h2{font-size:20px;line-height:1.3;margin:0 0 12px}.meta{font-size:11px;line-height:1.7;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:16px}.rail nav a{font-size:12px;padding:6px 0}.rail nav .toc-l3{padding-left:12px;color:#748096}.note{min-width:0;font-family:ui-serif,"Source Han Serif SC","Noto Serif CJK SC",Georgia,serif;font-size:17px;line-height:1.86}.note h1,.note h2,.note h3,.note h4{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:-.025em;scroll-margin-top:24px}.note h1{font-size:clamp(42px,7vw,72px);line-height:1.05;margin:16px 0 42px}.note h2{font-size:30px;margin:58px 0 18px;padding-bottom:10px;border-bottom:1px solid var(--line)}.note h3{font-size:22px;margin:38px 0 12px}.note p{margin:16px 0}.note a{color:#9db7ff;text-decoration:none;border-bottom:1px solid #9db7ff55}.wikilink{font-family:Inter,sans-serif;color:#b9a4ff!important}.unresolved{opacity:.72}.callout{margin:24px 0;padding:18px 20px;border-left:4px solid var(--accent);border-radius:0 14px 14px 0;background:#a78bfa12;font-family:Inter,sans-serif;font-size:15px}.callout-title{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#c4b5fd;margin-bottom:8px}.callout.insight{--accent:#2dd4bf;background:#2dd4bf12}.callout.tldr{--accent:#60a5fa;background:#60a5fa12}blockquote{margin:20px 0;padding:8px 20px;color:#b9c2d1;border-left:2px solid #475569}pre{position:relative;background:#0a0d13;border:1px solid #252e3e;border-radius:14px;padding:38px 18px 18px;overflow:auto;font-size:13px;line-height:1.65}.code-lang{position:absolute;top:10px;right:14px;color:#68758a;font-family:Inter,sans-serif;font-size:10px;text-transform:uppercase}.note code{font-family:"SFMono-Regular",Consolas,monospace}.note p code,.note li code{background:#202737;padding:2px 6px;border-radius:5px;font-size:.84em}.note img{max-width:100%;height:auto;border-radius:14px;border:1px solid var(--line)}.table-wrap{overflow:auto;margin:24px 0;border:1px solid var(--line);border-radius:14px}table{border-collapse:collapse;width:100%;font-family:Inter,sans-serif;font-size:13px}th,td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{background:#171d28;color:#cdd6e5}tr:last-child td{border-bottom:0}li{margin:7px 0}@media(max-width:900px){.app{grid-template-columns:1fr;padding:20px;gap:28px}.rail{position:relative;top:0;max-height:none}.rail nav{display:none}.note{font-size:16px}}
+</style><style id="atlas-theme-style">
+html{color-scheme:dark}
+#atlas-theme-toggle{position:fixed;top:14px;right:18px;z-index:10000;display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:9px 14px;border:1px solid #53617b;border-radius:999px;background:#182234;color:#f1f5ff;box-shadow:0 4px 18px #0003;font:600 13px/1.2 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;cursor:pointer}
+#atlas-theme-toggle:hover{border-color:#a2b8ee}
+#atlas-theme-toggle:focus-visible{outline:3px solid #79b7ff;outline-offset:3px}
+.topbar,.crumb{padding-right:136px}
+html[data-theme="light"]{color-scheme:light;--bg:#f5f7fb;--panel:#ffffff;--panel2:#edf1f8;--line:#cbd5e1;--text:#172338;--muted:#4b5d75;--accent:#6243b5}
+html[data-theme="light"] body{background:radial-gradient(circle at 55% -10%,#dce5ff88,transparent 34%),#f5f7fb;color:#172338}
+html[data-theme="light"] #atlas-theme-toggle{background:#fff;color:#172338;border-color:#8090aa}
+html[data-theme="light"] :is(.rail,.stat,.doc,.card2,.datecard,.box,.recent-releases,.branch,.repo,.next,.control,.panel,.panel-head,.toolbar){background:#fff;color:#172338;border-color:#cbd5e1}
+html[data-theme="light"] .controls{background:#f5f7fbf2}
+html[data-theme="light"] :is(.search,.chip,.button,.ghost,.variant,select){background:#edf1f8;color:#253b5a;border-color:#bdc9da}
+html[data-theme="light"] :is(.chip.active,.button.primary){background:#304b8b;color:#fff;border-color:#304b8b}
+html[data-theme="light"] :is(.brand,.hero p,.lead,.lead2,.footnote,.team p,.meta,.stat span,.leaf time,.leaf .status,.branch-pack>summary,.lane-title,.empty,.legend,.recent-note,.recent-head p,.recent-releases details,.recent-scroll small,.rail nav a,.back,.crumb a,blockquote){color:#4b5d75}
+html[data-theme="light"] :is(.kicker,.vault,.callout-title,.recent-head h2){color:#315aa3}
+html[data-theme="light"] :is(.note a,.recent-scroll a,.recent-links a,.box a,.open){color:#2455ad}
+html[data-theme="light"] .wikilink{color:#6741a5!important}
+html[data-theme="light"] .recent-links .recent-note{color:#136344}
+html[data-theme="light"] :is(th,.recent-scroll th){background:#e5ecf6;color:#2a4162}
+html[data-theme="light"] :is(th,td,.recent-scroll th,.recent-scroll td,.branch-pack,.branch-lane){border-color:#cbd5e1}
+html[data-theme="light"] pre{background:#e9eef6;color:#25334a;border-color:#bdc9da}
+html[data-theme="light"] :is(.note p code,.note li code,code){background:#e9eef6;color:#25334a}
+html[data-theme="light"] .code-lang{color:#53657e}
+html[data-theme="light"] .callout{background:#ede7fa}
+html[data-theme="light"] .callout.tldr{background:#e1edfc}
+html[data-theme="light"] .callout.insight{background:#dcf3ee}
+html[data-theme="light"] .badge{background:#e0e9f8;color:#304b76}
+html[data-theme="light"] .leaf:before{border-color:#fff}
+html[data-theme="light"] :is(.branch-name,.team h2,.leaf:hover b){color:color-mix(in srgb,var(--team),#172338 58%)}
+html[data-theme="light"] .branch-scroll .leaf b{color:#172338}
+/* Survey tree originally used a paper palette; use a true dark first view. */
+html[data-theme="dark"] body:has(.forest){background:#0f1117;color:#e8edf6;background-image:none}
+html[data-theme="dark"] .forest :is(.team-box,.trunk a,.twig a){background:#171d28;color:#e8edf6;border-color:#3c485e}
+html[data-theme="dark"] .forest :is(.trunk,.twig){border-color:#3c485e}
+html[data-theme="dark"] body:has(.forest) .nav a{background:#171d28;color:#aec8ff;border-color:#4a5870}
+html[data-theme="light"] :is(.team-box,.grid>article,.trunk a,.twig a,.audit-main a,.audit-branch a){background:#fff;color:#253b5a;border-color:#bdc9da}
+html[data-theme="light"] :is(.lead,.lead2,.sub,.recent-releases p,.recent-status,.recent-heading>span,.lane-title,.branch-label){color:#4b5d75!important}
+html[data-theme="light"] :is(.card,.doc-card){background:#fff;color:#172338;border-color:#cbd5e1}
+html[data-theme="light"] :is(.card p,.doc-card p,.card h2,.doc-card h2){color:#253b5a}
+/* Preserve the original AgentScaler dimensions/type; only alternate colors. */
+html[data-theme="light"] .poster{background:#faf8f4;color:#30251e}
+html[data-theme="light"] .poster :is(.bottom-strip,.fig-cap){background:#f0e9df}
+html[data-theme="light"] .poster :is(p.body,.gap-box p,.stage-item p,.trick-box p,.bstrip p,.rtable td,.ood-table td,.abl-card .adesc){color:#463c34}
+html[data-theme="light"] .poster :is(.sec-head h2,.gap-box .title,.stitle,.flabel,.trick-title,.hl,.rtable td.left,.ood-table td.left,.abl-card .aname){color:#785011}
+html[data-theme="light"] .poster :is(.rtable .ours td,.ood-table .ours td,.rtable .cat td){background:#fff0cb;color:#624209}
+html[data-theme="light"] .poster :is(.rtable th,.ood-table th){background:#eadac2;color:#543a17}
+html[data-theme="light"] .poster :is(.abl-card,.formula-box){background:#f4ede3;border-color:#d8c5aa}
+html[data-theme="light"] .poster :is(.fig-cap,.bhead){color:#65584c}
+html[data-theme="light"] .poster :is(.hl,.stitle,.trick-title,.flabel){color:#785011!important}
+html[data-theme="light"] .quality-warning .callout-title{color:#805000!important}
+html[data-theme="light"] .poster :is(.backlinks a,.adelta){color:#9b5108}
+html[data-theme="light"] .poster .score-box .sub{color:#e7d9c8}
+html[data-theme="light"] .poster .score-box .num{color:#fbbf24}
+html[data-theme="light"] mjx-container,html[data-theme="light"] mjx-container *{color:#3d3026!important}
+html[data-theme="light"] mjx-container svg,html[data-theme="light"] mjx-container svg *{fill:#3d3026!important}
+@media(max-width:700px){#atlas-theme-toggle{top:10px;right:10px}.topbar{padding-top:42px;padding-right:0}.crumb{padding-top:42px;padding-right:0}}
+</style></head><body><div class="app"><aside class="rail"><a class="back" href="../../../../library.html">← 资料馆</a><div class="vault">BRAINHAO / NOTE</div><h2>GNM Prediction</h2><div class="meta">note · <br></div><nav><a class="toc-l1" href="#gnm-prediction">GNM Prediction</a><a class="toc-l2" href="#key-features">Key Features</a><a class="toc-l2" href="#pipeline-overview">Pipeline Overview</a><a class="toc-l2" href="#data-provenance-and-privacy">Data Provenance and Privacy</a><a class="toc-l2" href="#models">Models</a><a class="toc-l2" href="#installation">Installation</a><a class="toc-l3" href="#runtime-prerequisites-llvm-and-ffmpeg">Runtime Prerequisites (LLVM and ffmpeg)</a><a class="toc-l2" href="#quick-start">Quick Start</a><a class="toc-l3" href="#choosing-a-face-detector">Choosing a Face Detector</a><a class="toc-l3" href="#1-predict-2d-landmarks-with-glr-landmarkmodel">1. Predict 2D Landmarks with GLR (LandmarkModel)</a><a class="toc-l3" href="#2-predict-3d-parameters-with-gmr-gmrmodel">2. Predict 3D Parameters with GMR (GMRModel)</a><a class="toc-l3" href="#3-fit-a-3d-gnm-head-with-the-fitter-firstorderfitter">3. Fit a 3D GNM Head with the Fitter (FirstOrderFitter)</a><a class="toc-l3" href="#4-map-expressions-with-the-openxr-mapper-openxrconversion">4. Map Expressions with the OpenXR Mapper (OpenXRConversion)</a><a class="toc-l3" href="#loading-local-checkpoints-or-alternate-hosts">Loading Local Checkpoints or Alternate Hosts</a><a class="toc-l2" href="#examples">Examples</a><a class="toc-l2" href="#package-structure">Package Structure</a><a class="toc-l2" href="#citation">Citation</a><a class="toc-l2" href="#contributing">Contributing</a><a class="toc-l2" href="#license">License</a><a class="toc-l2" href="#changelog">Changelog</a></nav></aside><main class="note"><h1 id="gnm-prediction">GNM Prediction</h1><p><a href="https://github.com/google/gnm/blob/main/LICENSE" target="_blank" rel="noopener"><img src="https://img.shields.io/badge/License-Apache_2.0-blue.svg" alt="License"></a> <a href="https://github.com/google/gnm/blob/main/pyproject.toml" target="_blank" rel="noopener"><img src="https://img.shields.io/badge/Python-3.12%2B-blue.svg" alt="Python"></a> <a href="#citation"><img src="https://img.shields.io/badge/Report-Coming_Soon-lightgrey.svg" alt="Report"></a> <a href="https://colab.research.google.com/github/google/gnm/blob/main/gnm/prediction/demos/gnm_prediction_demo.ipynb" target="_blank" rel="noopener"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab"></a> <a href="https://github.com/google/gnm/actions/workflows/ci-prediction-linux.yml" target="_blank" rel="noopener"><img src="https://github.com/google/gnm/actions/workflows/ci-prediction-linux.yml/badge.svg" alt="CI Linux"></a> <a href="https://github.com/google/gnm/actions/workflows/ci-prediction-macos.yml" target="_blank" rel="noopener"><img src="https://github.com/google/gnm/actions/workflows/ci-prediction-macos.yml/badge.svg" alt="CI macOS"></a> <a href="https://github.com/google/gnm/actions/workflows/ci-prediction-windows.yml" target="_blank" rel="noopener"><img src="https://github.com/google/gnm/actions/workflows/ci-prediction-windows.yml/badge.svg" alt="CI Windows"></a> <a href="https://github.com/google/gnm/actions/workflows/lint.yml" target="_blank" rel="noopener"><img src="https://github.com/google/gnm/actions/workflows/lint.yml/badge.svg" alt="Lint"></a></p><p><strong>GNM Prediction</strong> is an open-source inference and optimization suite for the <a href="https://github.com/google/gnm" target="_blank" rel="noopener">GNM Ecosystem</a>. It converts unconstrained RGB images and monocular video into expressive 3D GNM Head meshes.</p><p><img src="https://raw.githubusercontent.com/google/GNM/main/gnm/prediction/assets/teaser.png" alt="GNM Prediction teaser: Input Video to 2D Landmarks, Fitted 3D GNM Head, and OpenXR Character"></p><h2 id="key-features">Key Features</h2><p>This release includes four composable components built around GNM Head:</p><ul><li><strong>GNM Landmarks Regressor (GLR):</strong> Our landmark models predict</li></ul><p>729 dense 2D facial and intraoral landmarks with per-point uncertainty estimates. Choose between the high-accuracy <code>vit_large</code> preset and the lightweight <code>edge_xxs</code> preset. An uncertainty-guided tracker follows the face region of interest (ROI) across video frames. It produces a stable trajectory without running detection on every frame.</p><ul><li><strong>GNM Mesh Regressor (GMR):</strong> The feed-forward <code>vit_large</code> model predicts</li></ul><p>initial identity, expression, and pose parameters for GNM Head in camera space. It optionally accepts camera intrinsics as input.</p><ul><li><strong>Fitter:</strong> The JAX-based fitting library refines GMR estimates against</li></ul><p>predicted 2D landmarks. It combines dense landmark reprojection with parameter priors, anatomical constraints, collision penalties, and temporal smoothness. You can warm-start optimization with PnP alignment from GMR outputs and estimate camera intrinsics from uncalibrated images. The Fitter also solves for one shared identity across multiple photos or a video.</p><ul><li><strong>OpenXR Mapper:</strong> A lightweight model converts expression parameters</li></ul><p>for GNM Head into <a href="https://developer.android.com/develop/xr/jetpack-xr-sdk/arcore/face#blendshape-table" target="_blank" rel="noopener">68 standard OpenXR blendshape parameters</a>. These parameters drive real-time XR runtimes, game engines, and 3D rigs directly. Optional postprocessors add selective temporal smoothing, eye-wink refinement, and tongue articulation.</p><h2 id="pipeline-overview">Pipeline Overview</h2><p>The pipeline runs in four stages:</p><p><img src="https://raw.githubusercontent.com/google/GNM/main/gnm/prediction/assets/pipeline.png" alt="GNM Prediction pipeline diagram"></p><ol><li><strong>GNM Landmarks Regressor (GLR)</strong> (<code>LandmarkModel</code>) predicts dense 2D</li></ol><p>landmarks from an image or video.</p><ol><li><strong>GNM Mesh Regressor (GMR)</strong> (<code>GMRModel</code>) predicts initial GNM Head</li></ol><p>parameters from an image or video.</p><ol><li><strong>Fitter</strong> (<code>FirstOrderFitter</code>) optimizes the final 3D GNM Head</li></ol><p>parameters from the 2D landmarks and initial GMR parameters.</p><ol><li><strong>OpenXR Mapper</strong> (<code>OpenXRConversion</code>) converts fitted expression parameters</li></ol><p>into 68 OpenXR blendshape parameters to drive an OpenXR character.</p><h2 id="data-provenance-and-privacy">Data Provenance and Privacy</h2><ul><li><strong>Consented and Synthetic Data Only:</strong> All GNM Prediction models use only</li></ul><p>consented or synthetic data. The pipelines that generate landmarks and process data follow the same rule. No non-consented data was used.</p><ul><li><strong>Non-Identifying Representation:</strong> GNM Head represents general 3D head</li></ul><p>geometry and facial expression with parametric values. These predicted parameters are not uniquely identifying. They are intended for 3D reconstruction, fitting, and animation, not for identifying individuals.</p><h2 id="models">Models</h2><p><code>from_remote(...)</code> downloads released checkpoints on first use and caches them in <code>~/.cache/gnm/prediction/</code>. Override that path with the <code>cache_dir</code> argument, <code>GNM_PREDICTION_CACHE_DIR</code>, <code>GNM_CACHE_DIR</code> (for a shared root), or <code>XDG_CACHE_HOME</code>.</p><div class="table-wrap"><table><thead><tr><th>Model</th><th>Preset</th><th>Target Shape</th><th>Input ROI</th><th>Format</th><th>Size</th><th>Default Signature</th><th>Output</th></tr></thead><tbody><tr><td>GLR</td><td><code>vit_large</code></td><td>GNM v4 Head</td><td>448 × 448</td><td>TFLite</td><td>~1.6 GB</td><td><code>serving_default</code></td><td>729 landmarks + sigmas</td></tr><tr><td>GLR</td><td><code>edge_xxs</code></td><td>GNM v4 Head</td><td>448 × 448</td><td>TFLite</td><td>~33 MB</td><td><code>serving_default</code></td><td>729 landmarks + sigmas</td></tr><tr><td>GMR</td><td><code>vit_large</code></td><td>GNM v4 Head</td><td>252 × 252</td><td>TFLite</td><td>~1.9 GB</td><td><code>inference</code></td><td><code>identity</code> (253), <code>expression</code> (383), <code>rotations</code> (4 × 3), <code>translation</code> (3)</td></tr></tbody></table></div><p>For GLR, use <code>vit_large</code> for the highest accuracy and <code>edge_xxs</code> for lightweight runtimes. <code>OpenXRConversion.from_remote(...)</code> initializes the OpenXR Mapper (~2.7 MB TFLite) without loading it. The first <code>pca_to_openxr(...)</code> call downloads and caches the <code>.tflite</code> model.</p><h2 id="installation">Installation</h2><p>The root <code>google-gnm</code> package requires <strong>Python 3.12+</strong> (tested on <strong>Python 3.12</strong> and <strong>3.13</strong>). See the <a href="https://github.com/google/gnm/blob/main/README.md#installation" target="_blank" rel="noopener">root README</a> for additional environment options.</p><ol><li>Create and activate a Python 3.12 virtual environment (for example, with</li></ol><p><code>mamba</code>, <code>conda</code>, <code>venv</code>, or <code>uv</code>):</p><p>``<code>bash mamba create -n gnm python=3.12 mamba activate gnm </code>``</p><ol><li>Clone the repository and install <code>google-gnm</code> with the <code>[predict-all]</code> extra</li></ol><p>(which includes JAX and Mitsuba for rendering 3D meshes in the examples and <code>GNMMeshVisualizer</code>):</p><p>``<code>bash git clone https://github.com/google/gnm.git cd gnm pip install -e &quot;.[predict-all]&quot; </code>``</p><h3 id="runtime-prerequisites-llvm-and-ffmpeg">Runtime Prerequisites (LLVM and <code>ffmpeg</code>)</h3><p>GNM Prediction uses Mitsuba for 3D mesh and avatar rendering (<code>GNMMeshVisualizer</code>, <code>GNMStudioVisualizer</code>, <code>OpenXRAvatarVisualizer</code>, and the GMR and Fitter examples). By default, Mitsuba runs on Dr.Jit's <code>llvm_ad_rgb</code> CPU backend, which requires LLVM (unless you pass <code>device=RenderDevice.GPU</code> on an NVIDIA CUDA GPU):</p><ul><li><strong>Linux:</strong> Nothing special is usually needed; system LLVM (e.g., from</li></ul><p>graphics/Mesa packages) is typically picked up automatically. On minimal or headless containers without LLVM, install a packaged LLVM &gt;= 15 (such as <code>sudo apt-get install libllvm18</code>).</p><ul><li><strong>macOS:</strong> Install Homebrew LLVM and point <code>DRJIT_LIBLLVM_PATH</code> to</li></ul><p><code>libLLVM.dylib</code>:</p><p>``<code>bash brew install llvm export DRJIT_LIBLLVM_PATH=&quot;$(brew --prefix llvm)/lib/libLLVM.dylib&quot; </code>``</p><ul><li><strong>Windows:</strong> The PyPI <code>drjit</code>/<code>mitsuba</code> wheels do not bundle <code>LLVM-C.dll</code>.</li></ul><p>Install <code>libllvm-c19</code> via <code>mamba</code>/<code>conda</code> (<code>conda-forge</code> packages <code>LLVM-C.dll</code> in <code>libllvm-c19</code>, not <code>libllvm19</code>, and places it on <code>PATH</code> by default):</p><p>``<code>powershell mamba install -n gnm -c conda-forge libllvm-c19 </code>``</p><p>If needed, set <code>$env:DRJIT_LIBLLVM_PATH = &quot;&lt;env_path&gt;\Library\bin\LLVM-C.dll&quot;</code>. Alternatively, use the official Windows LLVM installer (<code>winget install -e --id LLVM.LLVM</code>) and set <code>$env:DRJIT_LIBLLVM_PATH = &quot;C:\Program Files\LLVM\bin\LLVM-C.dll&quot;</code>.</p><ul><li><strong>Video I/O:</strong> The video examples use <code>mediapy</code>, which requires <code>ffmpeg</code> on</li></ul><p><code>PATH</code> (e.g., <code>brew install ffmpeg</code> on macOS, <code>sudo apt-get install ffmpeg</code> on Ubuntu/Debian, or <code>mamba install -n gnm -c conda-forge ffmpeg</code> on Windows).</p><ul><li><strong>Kaggle downloads (optional):</strong> Loading checkpoints with</li></ul><p><code>GNMRemoteSource.KAGGLE</code> requires <code>pip install kagglehub</code>.</p><h2 id="quick-start">Quick Start</h2><h3 id="choosing-a-face-detector">Choosing a Face Detector</h3><p>We recommend <code>IterativeDetector</code> for most cases. When speed does not matter, we recommend <code>SlidingWindowDetector</code> for more challenging cases.</p><ul><li><strong><code>IterativeDetector</code>:</strong> Use this detector for most facial portraits and for</li></ul><p>images where the face is clearly visible.</p><ul><li><strong><code>SlidingWindowDetector</code>:</strong> Use this detector when the face is small or not</li></ul><p>clearly visible in the image. It handles challenging images better than <code>IterativeDetector</code>, but it runs slowly.</p><ul><li><strong>External face detector:</strong> If you have a reliable face detector, pass its ROI</li></ul><p>directly to both the landmark model (<code>LandmarkModel</code>) and GMR (<code>GMRModel</code>).</p><h3 id="1-predict-2d-landmarks-with-glr-landmarkmodel">1. Predict 2D Landmarks with GLR (<code>LandmarkModel</code>)</h3><p><code>LandmarkModel.predict_from_image</code> takes a uint8 RGB image of shape <code>(H, W, 3)</code> and returns a <code>Dense2DLandmarks</code> instance. Use <code>IterativeDetector</code> to localize a single face and pass the framed <code>roi</code> to <code>predict_from_image</code>. Omit <code>roi</code> to run a sliding-window search instead.</p><pre><div class="code-lang">python</div><code>from gnm.prediction.models import catalog
+from gnm.prediction.predictors import landmarks
+from gnm.prediction.predictors.detectors import iterative_detector
+from gnm.shape import gnm_numpy
+import mediapy as media
+
+# Load an RGB image as a uint8 NumPy array of shape (H, W, 3).
+image = media.read_image(&quot;path/to/portrait.jpg&quot;)
+
+# Load GLR (downloads on first use).
+landmark_model = landmarks.LandmarkModel.from_remote(
+    version=gnm_numpy.GNMMajorVersion.V4,
+    variant=gnm_numpy.GNMVariant.HEAD,
+    preset=catalog.LandmarkModelPreset.VIT_LARGE,
+)
+
+# Localize the face and predict dense 2D landmarks in image pixel coordinates.
+detector = iterative_detector.IterativeDetector(model=landmark_model)
+boxes = detector.predict_from_image(image)
+roi = landmark_model.roi_from_box(boxes[0])
+prediction = landmark_model.predict_from_image(image, roi=roi)
+coordinates = prediction.image_coordinates[0]  # (729, 2)
+sigmas = prediction.image_sigmas[0]            # (729, 1) or (729, 2)</code></pre><p>See <a href="https://raw.githubusercontent.com/google/GNM/main/gnm/prediction/examples/run_landmarks_on_image.py" target="_blank" rel="noopener">run_landmarks_on_image.py</a> and <a href="https://raw.githubusercontent.com/google/GNM/main/gnm/prediction/examples/run_landmarks_on_video.py" target="_blank" rel="noopener">run_landmarks_on_video.py</a> for complete scripts.</p><h3 id="2-predict-3d-parameters-with-gmr-gmrmodel">2. Predict 3D Parameters with GMR (<code>GMRModel</code>)</h3><p>GMR (<code>GMRModel</code>) requires a tight crop around the face ROI.</p><pre><div class="code-lang">python</div><code>from gnm.prediction.models import catalog
+from gnm.prediction.predictors import gmr
+from gnm.prediction.predictors import landmarks
+from gnm.prediction.predictors.core import camera
+from gnm.prediction.predictors.detectors import iterative_detector
+from gnm.shape import gnm_numpy
+import mediapy as media
+
+image = media.read_image(&quot;path/to/portrait.jpg&quot;)
+height, width = image.shape[:2]
+
+# Localize the face with IterativeDetector to frame a tight face ROI.
+landmark_model = landmarks.LandmarkModel.from_remote(
+    version=gnm_numpy.GNMMajorVersion.V4,
+    variant=gnm_numpy.GNMVariant.HEAD,
+    preset=catalog.LandmarkModelPreset.VIT_LARGE,
+)
+detector = iterative_detector.IterativeDetector(model=landmark_model)
+boxes = detector.predict_from_image(image)
+
+gmr_model = gmr.GMRModel.from_remote(
+    version=gnm_numpy.GNMMajorVersion.V4,
+    variant=gnm_numpy.GNMVariant.HEAD,
+    preset=catalog.GMRModelPreset.VIT_LARGE,
+    signature=&quot;inference_with_camera_to_image&quot;,
+)
+
+# Frame the ROI around the detected face box with pinhole intrinsics.
+roi = gmr_model.roi_from_box(boxes[0])
+intrinsics = camera.PinholeIntrinsics.from_image_sizes([(width, height)])
+prediction = gmr_model.predict_from_rois(
+    [image],
+    [roi],
+    camera_to_image=intrinsics.crop([roi]),
+)
+
+# Evaluate the 3D mesh vertices for GNM Head with GNM Shape.
+gnm_model = gnm_numpy.GNM.from_remote(
+    version=gnm_numpy.GNMMajorVersion.V4,
+    variant=gnm_numpy.GNMVariant.HEAD,
+)
+vertices = gnm_model(
+    identity=prediction.identity[0],        # (253,)
+    expression=prediction.expression[0],    # (383,)
+    rotations=prediction.rotations[0],      # (4, 3) axis-angle
+    translation=prediction.translation[0],  # (3,)
+)</code></pre><p><code>GMRModel.from_remote(...)</code> defaults to <code>signature=&quot;inference&quot;</code>, which runs without camera intrinsics. Pass <code>signature=&quot;inference_with_camera_to_image&quot;</code> when supplying <code>camera_to_image</code>. See <a href="https://raw.githubusercontent.com/google/GNM/main/gnm/prediction/examples/run_gmr_on_image.py" target="_blank" rel="noopener">run_gmr_on_image.py</a> and <a href="https://raw.githubusercontent.com/google/GNM/main/gnm/prediction/examples/run_gmr_on_video.py" target="_blank" rel="noopener">run_gmr_on_video.py</a> for complete scripts with Mitsuba rendering.</p><h3 id="3-fit-a-3d-gnm-head-with-the-fitter-firstorderfitter">3. Fit a 3D GNM Head with the Fitter (<code>FirstOrderFitter</code>)</h3><p>Direct regression with <code>GMRModel</code> provides a strong initialization for identity, expression, and pose. To refine a fit against dense 2D landmarks, combine <code>LandmarkModel</code>, <code>GMRModel</code>, <code>GNMPnPInitializer</code>, and <code>FirstOrderFitter</code>.</p><ul><li><strong>Single image:</strong> <a href="https://raw.githubusercontent.com/google/GNM/main/gnm/prediction/examples/fit_gnm_to_image.py" target="_blank" rel="noopener">fit_gnm_to_image.py</a></li><li><strong>Video:</strong> <a href="https://raw.githubusercontent.com/google/GNM/main/gnm/prediction/examples/fit_gnm_to_video.py" target="_blank" rel="noopener">fit_gnm_to_video.py</a></li><li><strong>Interactive notebook:</strong> <a href="https://raw.githubusercontent.com/google/GNM/main/gnm/prediction/demos/gnm_prediction_demo.ipynb" target="_blank" rel="noopener">gnm_prediction_demo.ipynb</a> (under <code>demos/</code>) <a href="https://colab.research.google.com/github/google/gnm/blob/main/gnm/prediction/demos/gnm_prediction_demo.ipynb" target="_blank" rel="noopener"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab"></a></li></ul><p>The Fitter defines four scenarios in <code>gnm.prediction.fitter.scenarios.scenario.Scenario</code> with matching stage presets in <code>gnm.prediction.fitter.scenarios.presets</code>:</p><div class="table-wrap"><table><thead><tr><th>Scenario</th><th>Preset</th><th>Parameter Sharing</th></tr></thead><tbody><tr><td><code>SINGLE_PERSON_IMAGE</code></td><td><code>single_image_preset()</code></td><td>One person, one frame</td></tr><tr><td><code>SINGLE_PERSON_IMAGES</code></td><td><code>same_person_preset()</code></td><td>Shared identity, per-image expression and pose</td></tr><tr><td><code>INDEPENDENT_IMAGES</code></td><td><code>independent_images_preset()</code></td><td>Unrelated people fitted in one batch</td></tr><tr><td><code>SINGLE_PERSON_VIDEO</code></td><td><code>video_preset()</code></td><td>Shared identity with temporal smoothing</td></tr></tbody></table></div><h3 id="4-map-expressions-with-the-openxr-mapper-openxrconversion">4. Map Expressions with the OpenXR Mapper (<code>OpenXRConversion</code>)</h3><p><code>OpenXRConversion</code> converts 383-D PCA expression parameters for GNM Head into <a href="https://developer.android.com/develop/xr/jetpack-xr-sdk/arcore/face#blendshape-table" target="_blank" rel="noopener">68 standard OpenXR blendshape parameters</a> (<code>XR_ANDROID_face_tracking</code>, in <code>[0, 1]</code>). It runs a lightweight (~2.7 MB) TFLite model on outputs from either <code>GMRModel</code> or <code>FirstOrderFitter</code>, for single frames or batched videos. See the <a href="https://github.com/google/gnm/blob/main/gnm/shape/conversion/README.md" target="_blank" rel="noopener">conversion README</a> and the <a href="https://github.com/google/gnm/blob/main/gnm/shape/conversion/models/cards/v4/openxr_expression_mapper.md" target="_blank" rel="noopener">OpenXR Expression Mapper model card</a> for details.</p><pre><div class="code-lang">python</div><code>from gnm.shape import gnm_numpy
+from gnm.shape.conversion.openxr import openxr_conversion
+from gnm.shape.conversion.openxr.pca_to_openxr.postprocessing import animation_signal_postprocessor
+
+conversion = openxr_conversion.OpenXRConversion.from_remote(
+    gnm_numpy.GNMMajorVersion.V4
+)
+
+# Convert one frame of GNM Head expression parameters (shape (383,)) to 68
+# OpenXR parameters. Batched inputs of shape (..., 383) return shape
+# (..., 68).
+openxr_parameters = conversion.pca_to_openxr(fitted_expression)  # (68,)
+
+# Optional: inspect channel names with the OpenXR GNM Head variant.
+openxr_gnm = gnm_numpy.GNM.from_remote(
+    version=gnm_numpy.GNMMajorVersion.V4,
+    variant=gnm_numpy.GNMVariant.OPENXR_HEAD,
+)
+for name, value in zip(
+    openxr_gnm.expression_names, openxr_parameters, strict=True
+):
+  if value &gt; 0.25:
+    print(f&quot;{name}: {value:.2f}&quot;)
+
+# Optional: postprocess a video sequence (shape (T, 383)) one frame at a time.
+postprocessors = [
+    animation_signal_postprocessor.SelectiveSmoothingPostprocessor(),
+    animation_signal_postprocessor.TonguePostprocessor(),
+    animation_signal_postprocessor.EyeWinkPostprocessor(),
+]
+postprocessed_sequence = []
+for frame_parameters in conversion.pca_to_openxr(expression_sequence):
+  for postprocessor in postprocessors:
+    frame_parameters = postprocessor.postprocess(frame_parameters)
+  postprocessed_sequence.append(frame_parameters)</code></pre><h4 id="driving-an-openxr-character">Driving an OpenXR Character</h4><p>Each of the 68 output channels matches a named <code>XR_ANDROID_face_tracking</code> blendshape (for example, <code>dimpler_l</code>, <code>lip_corner_puller_l</code>, <code>lower_lip_depressor_l</code>, and <code>eyes_closed_l</code>). To animate an OpenXR character:</p><ol><li>Bind the 68 mapped parameters to the matching blendshape channels on an</li></ol><p>OpenXR-compatible 3D rig (for example, <code>GNMVariant.OPENXR_HEAD</code>, Android XR avatars, Unity, Unreal Engine, Blender, or the <a href="https://xrblocks.github.io/docs/samples/GNM-Head/" target="_blank" rel="noopener">XR Blocks GNM Head Demo</a>).</p><ol><li>Apply the fitted joint rotations (<code>rotations</code>) to the rig's head and eye</li></ol><p>bones.</p><ol><li>For video, run the postprocessors frame by frame to keep jaw, eye-wink, and</li></ol><p>tongue motion stable. <code>SelectiveSmoothingPostprocessor</code> and <code>TonguePostprocessor</code> keep state across frames.</p><p>In the teaser above, the rightmost OpenXR Character column shows rigs from <a href="https://github.com/android/xr-unity-samples" target="_blank" rel="noopener">Android XR Unity Samples</a>. Those 68 blendshape parameters and the fitted head pose drive each rig.</p><h3 id="loading-local-checkpoints-or-alternate-hosts">Loading Local Checkpoints or Alternate Hosts</h3><p>In open-source releases, <code>LandmarkModel.from_remote</code> and <code>GMRModel.from_remote</code> accept a <code>source</code> value from <code>gnm_numpy.GNMRemoteSource</code>: <code>HTTP</code> (default), <code>HUGGING_FACE</code>, or <code>KAGGLE</code>. Both classes also load local checkpoint directories that contain weights and <code>metadata.json</code>. By default, <code>from_custom_dir</code> binds <code>default_signature</code> from <code>metadata.json</code> (pass <code>signature=...</code> to override it):</p><pre><div class="code-lang">python</div><code>landmark_model = landmarks.LandmarkModel.from_custom_dir(&quot;/path/to/checkpoint_dir&quot;)</code></pre><h2 id="examples">Examples</h2><p>The minimal scripts under <code>examples/</code> follow four steps: load media, load models, run prediction or fitting, and save a rendered overlay. When you omit <code>--input</code>, each script loads a bundled synthetic sample image or video through <code>sample_data_loader</code>.</p><div class="table-wrap"><table><thead><tr><th>Input</th><th>Task</th><th>Script</th><th>Default Output</th></tr></thead><tbody><tr><td>Image</td><td>Predict 2D landmarks (GLR)</td><td><a href="https://raw.githubusercontent.com/google/GNM/main/gnm/prediction/examples/run_landmarks_on_image.py" target="_blank" rel="noopener">run_landmarks_on_image.py</a></td><td><code>landmarks.png</code></td></tr><tr><td>Image</td><td>Predict initial GNM Head parameters (GMR)</td><td><a href="https://raw.githubusercontent.com/google/GNM/main/gnm/prediction/examples/run_gmr_on_image.py" target="_blank" rel="noopener">run_gmr_on_image.py</a></td><td><code>gmr.png</code></td></tr><tr><td>Image</td><td>Fit 3D GNM Head (GLR + GMR + Fitter)</td><td><a href="https://raw.githubusercontent.com/google/GNM/main/gnm/prediction/examples/fit_gnm_to_image.py" target="_blank" rel="noopener">fit_gnm_to_image.py</a></td><td><code>fit.png</code></td></tr><tr><td>Video</td><td>Track face and predict 2D landmarks (GLR)</td><td><a href="https://raw.githubusercontent.com/google/GNM/main/gnm/prediction/examples/run_landmarks_on_video.py" target="_blank" rel="noopener">run_landmarks_on_video.py</a></td><td><code>landmarks.mp4</code></td></tr><tr><td>Video</td><td>Track face and predict initial GNM Head parameters (GMR)</td><td><a href="https://raw.githubusercontent.com/google/GNM/main/gnm/prediction/examples/run_gmr_on_video.py" target="_blank" rel="noopener">run_gmr_on_video.py</a></td><td><code>gmr.mp4</code></td></tr><tr><td>Video</td><td>Track face and fit 3D GNM Head (GLR + GMR + Fitter)</td><td><a href="https://raw.githubusercontent.com/google/GNM/main/gnm/prediction/examples/fit_gnm_to_video.py" target="_blank" rel="noopener">fit_gnm_to_video.py</a></td><td><code>fit.mp4</code></td></tr></tbody></table></div><p>All scripts share consistent CLI flags: <code>--input</code>, <code>--output</code>, <code>--landmark_preset</code>, and (where applicable) <code>--gmr_preset</code>. Video scripts also accept <code>--max_frames</code> and <code>--fps</code>.</p><p>Run an example from the repository root:</p><pre><div class="code-lang">bash</div><code># Single image examples
+python gnm/prediction/examples/run_landmarks_on_image.py --output=landmarks.png
+python gnm/prediction/examples/run_gmr_on_image.py --output=gmr.png
+python gnm/prediction/examples/fit_gnm_to_image.py --output=fit.png
+
+# Video examples (pass --max_frames for a quick smoke test)
+python gnm/prediction/examples/run_landmarks_on_video.py --output=landmarks.mp4
+python gnm/prediction/examples/run_gmr_on_video.py --output=gmr.mp4
+python gnm/prediction/examples/fit_gnm_to_video.py --output=fit.mp4</code></pre><h2 id="package-structure">Package Structure</h2><pre><div class="code-lang">text</div><code>gnm/prediction/
+├── assets/                     # Teaser and pipeline diagram shown in this README
+├── data/fitter/vertex_groups/  # Vertex groups for fitting constraints (.npz)
+├── demos/                      # Interactive end-to-end demo notebook (.ipynb)
+├── examples/                   # Minimal CLI examples for images and videos
+├── fitter/                     # Composable JAX-based 3D fitting library
+│   ├── initialization/         # Rigid pose alignment with PnP
+│   ├── losses/                 # Reprojection, prior, temporal, and collision terms
+│   ├── metrics/                # Optimization diagnostics
+│   ├── processors/             # Pipeline stages (image I/O, boxes, landmarks, GMR)
+│   ├── sample_data/            # Bundled synthetic sample images and videos
+│   ├── scenarios/              # Scenario definitions, builder, and stage presets
+│   └── visualization/          # 2D landmark overlays and mesh rendering with Mitsuba
+├── models/                     # Model catalog and checkpoint loaders
+│   └── cards/                  # Model cards for released checkpoints (.md)
+├── predictors/                 # Standalone inference APIs
+│   ├── backends/               # TFLite inference runner
+│   ├── core/                   # ROIs, rectangles, cameras, and sliding windows
+│   ├── detectors/              # Iterative and sliding-window detectors and NMS
+│   ├── metadata/               # Model schema and metadata parsers
+│   └── trackers/               # Uncertainty-guided video trackers
+├── gnm_loader.py               # GNM Shape loader that registers vertex groups
+└── README.md                   # Overview, quick start, and example guide</code></pre><h2 id="citation">Citation</h2><p>Report coming soon.</p><h2 id="contributing">Contributing</h2><p>We welcome patches and contributions. See <a href="https://github.com/google/gnm/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">CONTRIBUTING.md</a> for guidelines on submitting pull requests.</p><h2 id="license">License</h2><p>This project is licensed under the Apache License, Version 2.0. See the <a href="https://github.com/google/gnm/blob/main/LICENSE" target="_blank" rel="noopener">LICENSE</a> file for details.</p><h2 id="changelog">Changelog</h2><ul><li><strong>Coming soon:</strong> Technical report for GNM Prediction.</li><li><strong>2026-12:</strong> Initial release of GNM Prediction for GNM Head.</li></ul></main></div><button id="atlas-theme-toggle" type="button" aria-label="切换为浅色主题" aria-pressed="false">☀️ 浅色</button>
+<script id="atlas-theme-script">
+(()=>{
+  const root=document.documentElement;
+  const button=document.getElementById('atlas-theme-toggle');
+  button.addEventListener('click',()=>{
+    const light=root.dataset.theme!=='light';
+    root.dataset.theme=light?'light':'dark';
+    button.textContent=light?'🌙 深色':'☀️ 浅色';
+    button.setAttribute('aria-pressed',String(light));
+    button.setAttribute('aria-label',light?'切换为深色主题':'切换为浅色主题');
+    window.dispatchEvent(new Event('atlas-theme-change'));
+  });
+})();
+</script></body></html>

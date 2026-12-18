@@ -1,0 +1,229 @@
+<!doctype html><html lang="zh-CN" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mistral 5 Flash Preview · BrainHao</title><style>
+:root{--bg:#0b0d12;--panel:#11151d;--line:#283244;--text:#e8edf6;--muted:#8d99ad;--accent:#a78bfa}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(circle at 70% -15%,#4338ca2b,transparent 34%),var(--bg);color:var(--text);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}.app{max-width:1320px;margin:auto;display:grid;grid-template-columns:290px minmax(0,820px);gap:56px;padding:42px 28px 100px}.rail{position:sticky;top:24px;align-self:start;max-height:calc(100vh - 48px);overflow:auto;padding:24px;border:1px solid var(--line);border-radius:20px;background:#11151dcc}.back,.rail nav a{display:block;color:#aeb9ca;text-decoration:none}.vault{font-size:10px;letter-spacing:.18em;color:#8ab4ff;margin:34px 0 12px}.rail h2{font-size:20px;line-height:1.3;margin:0 0 12px}.meta{font-size:11px;line-height:1.7;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:16px}.rail nav a{font-size:12px;padding:6px 0}.rail nav .toc-l3{padding-left:12px;color:#748096}.note{min-width:0;font-family:ui-serif,"Source Han Serif SC","Noto Serif CJK SC",Georgia,serif;font-size:17px;line-height:1.86}.note h1,.note h2,.note h3,.note h4{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:-.025em;scroll-margin-top:24px}.note h1{font-size:clamp(42px,7vw,72px);line-height:1.05;margin:16px 0 42px}.note h2{font-size:30px;margin:58px 0 18px;padding-bottom:10px;border-bottom:1px solid var(--line)}.note h3{font-size:22px;margin:38px 0 12px}.note p{margin:16px 0}.note a{color:#9db7ff;text-decoration:none;border-bottom:1px solid #9db7ff55}.wikilink{font-family:Inter,sans-serif;color:#b9a4ff!important}.unresolved{opacity:.72}.callout{margin:24px 0;padding:18px 20px;border-left:4px solid var(--accent);border-radius:0 14px 14px 0;background:#a78bfa12;font-family:Inter,sans-serif;font-size:15px}.callout-title{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#c4b5fd;margin-bottom:8px}.callout.insight{--accent:#2dd4bf;background:#2dd4bf12}.callout.tldr{--accent:#60a5fa;background:#60a5fa12}blockquote{margin:20px 0;padding:8px 20px;color:#b9c2d1;border-left:2px solid #475569}pre{position:relative;background:#0a0d13;border:1px solid #252e3e;border-radius:14px;padding:38px 18px 18px;overflow:auto;font-size:13px;line-height:1.65}.code-lang{position:absolute;top:10px;right:14px;color:#68758a;font-family:Inter,sans-serif;font-size:10px;text-transform:uppercase}.note code{font-family:"SFMono-Regular",Consolas,monospace}.note p code,.note li code{background:#202737;padding:2px 6px;border-radius:5px;font-size:.84em}.note img{max-width:100%;height:auto;border-radius:14px;border:1px solid var(--line)}.table-wrap{overflow:auto;margin:24px 0;border:1px solid var(--line);border-radius:14px}table{border-collapse:collapse;width:100%;font-family:Inter,sans-serif;font-size:13px}th,td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{background:#171d28;color:#cdd6e5}tr:last-child td{border-bottom:0}li{margin:7px 0}@media(max-width:900px){.app{grid-template-columns:1fr;padding:20px;gap:28px}.rail{position:relative;top:0;max-height:none}.rail nav{display:none}.note{font-size:16px}}
+</style><style id="atlas-theme-style">
+html{color-scheme:dark}
+#atlas-theme-toggle{position:fixed;top:14px;right:18px;z-index:10000;display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:9px 14px;border:1px solid #53617b;border-radius:999px;background:#182234;color:#f1f5ff;box-shadow:0 4px 18px #0003;font:600 13px/1.2 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;cursor:pointer}
+#atlas-theme-toggle:hover{border-color:#a2b8ee}
+#atlas-theme-toggle:focus-visible{outline:3px solid #79b7ff;outline-offset:3px}
+.topbar,.crumb{padding-right:136px}
+html[data-theme="light"]{color-scheme:light;--bg:#f5f7fb;--panel:#ffffff;--panel2:#edf1f8;--line:#cbd5e1;--text:#172338;--muted:#4b5d75;--accent:#6243b5}
+html[data-theme="light"] body{background:radial-gradient(circle at 55% -10%,#dce5ff88,transparent 34%),#f5f7fb;color:#172338}
+html[data-theme="light"] #atlas-theme-toggle{background:#fff;color:#172338;border-color:#8090aa}
+html[data-theme="light"] :is(.rail,.stat,.doc,.card2,.datecard,.box,.recent-releases,.branch,.repo,.next,.control,.panel,.panel-head,.toolbar){background:#fff;color:#172338;border-color:#cbd5e1}
+html[data-theme="light"] .controls{background:#f5f7fbf2}
+html[data-theme="light"] :is(.search,.chip,.button,.ghost,.variant,select){background:#edf1f8;color:#253b5a;border-color:#bdc9da}
+html[data-theme="light"] :is(.chip.active,.button.primary){background:#304b8b;color:#fff;border-color:#304b8b}
+html[data-theme="light"] :is(.brand,.hero p,.lead,.lead2,.footnote,.team p,.meta,.stat span,.leaf time,.leaf .status,.branch-pack>summary,.lane-title,.empty,.legend,.recent-note,.recent-head p,.recent-releases details,.recent-scroll small,.rail nav a,.back,.crumb a,blockquote){color:#4b5d75}
+html[data-theme="light"] :is(.kicker,.vault,.callout-title,.recent-head h2){color:#315aa3}
+html[data-theme="light"] :is(.note a,.recent-scroll a,.recent-links a,.box a,.open){color:#2455ad}
+html[data-theme="light"] .wikilink{color:#6741a5!important}
+html[data-theme="light"] .recent-links .recent-note{color:#136344}
+html[data-theme="light"] :is(th,.recent-scroll th){background:#e5ecf6;color:#2a4162}
+html[data-theme="light"] :is(th,td,.recent-scroll th,.recent-scroll td,.branch-pack,.branch-lane){border-color:#cbd5e1}
+html[data-theme="light"] pre{background:#e9eef6;color:#25334a;border-color:#bdc9da}
+html[data-theme="light"] :is(.note p code,.note li code,code){background:#e9eef6;color:#25334a}
+html[data-theme="light"] .code-lang{color:#53657e}
+html[data-theme="light"] .callout{background:#ede7fa}
+html[data-theme="light"] .callout.tldr{background:#e1edfc}
+html[data-theme="light"] .callout.insight{background:#dcf3ee}
+html[data-theme="light"] .badge{background:#e0e9f8;color:#304b76}
+html[data-theme="light"] .leaf:before{border-color:#fff}
+html[data-theme="light"] :is(.branch-name,.team h2,.leaf:hover b){color:color-mix(in srgb,var(--team),#172338 58%)}
+html[data-theme="light"] .branch-scroll .leaf b{color:#172338}
+/* Survey tree originally used a paper palette; use a true dark first view. */
+html[data-theme="dark"] body:has(.forest){background:#0f1117;color:#e8edf6;background-image:none}
+html[data-theme="dark"] .forest :is(.team-box,.trunk a,.twig a){background:#171d28;color:#e8edf6;border-color:#3c485e}
+html[data-theme="dark"] .forest :is(.trunk,.twig){border-color:#3c485e}
+html[data-theme="dark"] body:has(.forest) .nav a{background:#171d28;color:#aec8ff;border-color:#4a5870}
+html[data-theme="light"] :is(.team-box,.grid>article,.trunk a,.twig a,.audit-main a,.audit-branch a){background:#fff;color:#253b5a;border-color:#bdc9da}
+html[data-theme="light"] :is(.lead,.lead2,.sub,.recent-releases p,.recent-status,.recent-heading>span,.lane-title,.branch-label){color:#4b5d75!important}
+html[data-theme="light"] :is(.card,.doc-card){background:#fff;color:#172338;border-color:#cbd5e1}
+html[data-theme="light"] :is(.card p,.doc-card p,.card h2,.doc-card h2){color:#253b5a}
+/* Preserve the original AgentScaler dimensions/type; only alternate colors. */
+html[data-theme="light"] .poster{background:#faf8f4;color:#30251e}
+html[data-theme="light"] .poster :is(.bottom-strip,.fig-cap){background:#f0e9df}
+html[data-theme="light"] .poster :is(p.body,.gap-box p,.stage-item p,.trick-box p,.bstrip p,.rtable td,.ood-table td,.abl-card .adesc){color:#463c34}
+html[data-theme="light"] .poster :is(.sec-head h2,.gap-box .title,.stitle,.flabel,.trick-title,.hl,.rtable td.left,.ood-table td.left,.abl-card .aname){color:#785011}
+html[data-theme="light"] .poster :is(.rtable .ours td,.ood-table .ours td,.rtable .cat td){background:#fff0cb;color:#624209}
+html[data-theme="light"] .poster :is(.rtable th,.ood-table th){background:#eadac2;color:#543a17}
+html[data-theme="light"] .poster :is(.abl-card,.formula-box){background:#f4ede3;border-color:#d8c5aa}
+html[data-theme="light"] .poster :is(.fig-cap,.bhead){color:#65584c}
+html[data-theme="light"] .poster :is(.hl,.stitle,.trick-title,.flabel){color:#785011!important}
+html[data-theme="light"] .quality-warning .callout-title{color:#805000!important}
+html[data-theme="light"] .poster :is(.backlinks a,.adelta){color:#9b5108}
+html[data-theme="light"] .poster .score-box .sub{color:#e7d9c8}
+html[data-theme="light"] .poster .score-box .num{color:#fbbf24}
+html[data-theme="light"] mjx-container,html[data-theme="light"] mjx-container *{color:#3d3026!important}
+html[data-theme="light"] mjx-container svg,html[data-theme="light"] mjx-container svg *{fill:#3d3026!important}
+@media(max-width:700px){#atlas-theme-toggle{top:10px;right:10px}.topbar{padding-top:42px;padding-right:0}.crumb{padding-top:42px;padding-right:0}}
+</style></head><body><div class="app"><aside class="rail"><a class="back" href="../../../../library.html">← 资料馆</a><div class="vault">BRAINHAO / NOTE</div><h2>Mistral 5 Flash Preview</h2><div class="meta">note · <br></div><nav><a class="toc-l1" href="#mistral-5-flash-preview">Mistral 5 Flash Preview</a><a class="toc-l2" href="#key-strengths">Key Strengths</a><a class="toc-l2" href="#specifications">Specifications</a><a class="toc-l2" href="#intended-use">Intended Use</a><a class="toc-l2" href="#usage-guidelines">Usage Guidelines</a><a class="toc-l3" href="#reasoning-effort">Reasoning Effort</a><a class="toc-l3" href="#prompting-tips">Prompting Tips</a><a class="toc-l2" href="#benchmarks">Benchmarks</a><a class="toc-l3" href="#artificial-analysis-intelligence-index-v5-0-2">Artificial Analysis Intelligence Index v5.0.2</a><a class="toc-l3" href="#artificial-analysis-coding-agent-index-v2-1">Artificial Analysis Coding Agent Index v2.1</a><a class="toc-l3" href="#artificial-analysis-cyber-index-v1">Artificial Analysis Cyber Index v1</a><a class="toc-l2" href="#usage">Usage</a><a class="toc-l3" href="#installation">Installation</a><a class="toc-l3" href="#serve-the-model">Serve the model</a><a class="toc-l3" href="#query-the-server">Query the server</a><a class="toc-l2" href="#changelog">Changelog</a><a class="toc-l2" href="#ethical-considerations">Ethical Considerations</a><a class="toc-l3" href="#risk-mitigations">Risk Mitigations</a><a class="toc-l3" href="#known-limitations">Known Limitations</a><a class="toc-l3" href="#failure-modes">Failure Modes</a><a class="toc-l2" href="#model-provenance">Model Provenance</a><a class="toc-l2" href="#license">License</a></nav></aside><main class="note"><h1 id="mistral-5-flash-preview">Mistral 5 Flash Preview</h1><p>Mistral 5 Flash Preview, part of the NemoChonk family, delivers the best balance of frontier intelligence, speed, and cost for production AI workloads. It matches the frontier performance of other open-source frontier models, with particular strength in agentic and coding workloads. Its mixture-of-experts architecture packs 422.1B total parameters and 24.1B active parameters into a smaller total parameter count than comparable open-weight frontier models.</p><h2 id="key-strengths">Key Strengths</h2><ul><li>Particular strength in agentic and coding workloads, including multi-step tool use and long-horizon tasks.</li><li>1M-token context window for long documents and extended agentic sessions.</li><li>Multimodal input: text and image in, text out.</li><li>Multiple reasoning efforts (low, high, max) to trade response time for accuracy on a per-request basis.</li></ul><p>Mistral 5 Flash Preview was jointly pretrained with NVIDIA through the Nemotron Coalition.</p><p>To be aware of our future releases, we encourage you to follow Mistral on Hugging Face: <a href="https://huggingface.co/mistralai" target="_blank" rel="noopener"><img src="https://huggingface.co/datasets/huggingface/badges/resolve/main/follow-us-on-hf-lg.svg" alt="Follow us on HF "></a></p><h2 id="specifications">Specifications</h2><div class="table-wrap"><table><thead><tr><th>Specification</th><th>Value</th></tr></thead><tbody><tr><td>Total parameters</td><td>422.1B</td></tr><tr><td>Active parameters</td><td>24.1B</td></tr><tr><td>Context window</td><td>1M tokens</td></tr><tr><td>Required hardware</td><td>8xH100, 4xH200, 2xB200 or 2xB300</td></tr><tr><td>Tokenizer</td><td>n4-v6 (~262k vocabulary)</td></tr><tr><td>Modalities</td><td>Text and image input, text output</td></tr><tr><td>Reasoning effort</td><td>Low / High / Max (default: High)</td></tr><tr><td>License</td><td>Mistral 5 Ecosystem Open-Weight License</td></tr></tbody></table></div><h2 id="intended-use">Intended Use</h2><p>Mistral 5 Flash Preview is built for enterprises, developers, and government organizations that need frontier-class agentic and coding performance. It fits coding copilots, agentic workflows, and complex multi-step tasks.</p><p>Mistral 5 Flash Preview is not designed for medical diagnosis, legal advice, or other high-stakes decisions without human review.</p><h2 id="usage-guidelines">Usage Guidelines</h2><h3 id="reasoning-effort">Reasoning Effort</h3><div class="table-wrap"><table><thead><tr><th>Effort</th><th>Characteristics</th></tr></thead><tbody><tr><td>Low</td><td>Fastest responses, suited to simple and well-defined tasks</td></tr><tr><td>High (default)</td><td>Balances response time and accuracy for most workloads</td></tr><tr><td>Max</td><td>Most thorough reasoning, suited to complex multi-step tasks</td></tr></tbody></table></div><h3 id="prompting-tips">Prompting Tips</h3><ul><li>Give the model a clear system message that states the task, the desired format, and any constraints.</li><li>Use few-shot examples when the output needs to follow a specific structure.</li><li>For agentic and coding workflows, decompose the task into explicit steps and define the tools the model can call.</li><li>Set reasoning effort per request: low for latency-sensitive calls, max for complex reasoning.</li></ul><p><strong>Recommended sampling:</strong> <code>temperature=1.0</code>, <code>top_p=1.0</code> and <code>min_p=0.005</code>.</p><h2 id="benchmarks">Benchmarks</h2><h3 id="artificial-analysis-intelligence-index-v5-0-2">Artificial Analysis Intelligence Index v5.0.2</h3><div class="table-wrap"><table><thead><tr><th>Benchmark</th><th>Mistral 5 Flash Preview (Max) 422.1B total, 24.1B active</th><th>DeepSeek V4.1 Flash 1214 (Max) 552B total, 8B active (prefill) / 16B (decode)</th><th>GLM-5.3 744B total, 40B active</th><th>Amazon Ergo 1.1T total, 55B active</th></tr></thead><tbody><tr><td><strong>Intelligence Index total</strong></td><td>40.4</td><td><strong>40.6</strong></td><td>31.3</td><td>38.0</td></tr><tr><td>AA-Briefcase v1.1</td><td><strong>58.7</strong></td><td>56.8</td><td>49.9</td><td>56.5</td></tr><tr><td>AutomationBench-AA</td><td>71.4</td><td><strong>73.4</strong></td><td>62.2</td><td>69.0</td></tr><tr><td>GDP.pdf</td><td><strong>27</strong></td><td>22.8</td><td>11.2</td><td>16.2</td></tr><tr><td>FrontierCode 2.0-AA</td><td>24.9</td><td>28.4</td><td>21.6</td><td><strong>28.8</strong></td></tr><tr><td>Terminal-Bench 4.1</td><td>44.4</td><td><strong>53.0</strong></td><td>40.9</td><td>49.0</td></tr><tr><td>Terminal-Bench-Science 0.1</td><td>22.9</td><td><strong>30.5</strong></td><td>9.5</td><td>19.5</td></tr><tr><td>CritPt v2 Hard</td><td><strong>53.5</strong></td><td>42.0</td><td>33.5</td><td>38.0</td></tr><tr><td>AA-Omniscience v1.1 Accuracy</td><td>36.7</td><td><strong>38.8</strong></td><td>32.3</td><td>34.0</td></tr><tr><td>AA-Omniscience v1.1 Non-hallucination</td><td>54.9</td><td>35.8</td><td>61.1</td><td><strong>77.4</strong></td></tr><tr><td>HLE-Diamond</td><td>32.7</td><td><strong>33.1</strong></td><td>17.9</td><td>20.5</td></tr></tbody></table></div><h3 id="artificial-analysis-coding-agent-index-v2-1">Artificial Analysis Coding Agent Index v2.1</h3><p>The equal-weight average of three agentic coding evaluations, each run in a coding-agent harness: Terminal-Bench 4.1, SWE-Atlas-QnA-AA and FrontierCode 2.0.</p><div class="table-wrap"><table><thead><tr><th>Benchmark</th><th>Mistral 5 Flash Preview (Max) Mistral Vibe</th><th>DeepSeek V4.1 Flash 1214 (Max) DeepSeek Harness</th><th>GLM-5.3 (Max) OpenCode</th></tr></thead><tbody><tr><td><strong>Coding Agent Index total</strong></td><td>43.1</td><td><strong>49.0</strong></td><td>40.1</td></tr><tr><td>Terminal-Bench 4.1</td><td>47.0</td><td><strong>54.0</strong></td><td>40.4</td></tr><tr><td>SWE-Atlas-QnA-AA</td><td>57.5</td><td><strong>63.4</strong></td><td>58.6</td></tr><tr><td>FrontierCode 2.0</td><td>24.7</td><td><strong>29.5</strong></td><td>21.3</td></tr></tbody></table></div><p>Competitor scores are from the Artificial Analysis Coding Agent leaderboard, each in its default harness. Amazon Ergo has no Coding Agent Index score.</p><h3 id="artificial-analysis-cyber-index-v1">Artificial Analysis Cyber Index v1</h3><p>Preliminary. The equal-weight average of three defensive-security evaluations, each starting from source code: finding and patching weaknesses (CWE-Bench-AA), triaging scanner findings (DeepsecBench-AA, F2 score), and finding, reproducing and patching memory-safety bugs (CyberGym-E2E-AA).</p><div class="table-wrap"><table><thead><tr><th>Benchmark</th><th>Mistral 5 Flash Preview 422.1B total, 24.1B active</th><th>DeepSeek V4.1 Flash 1017 (Max) 552B total, 8B active (prefill) / 16B (decode)</th><th>GLM-5.3 (Max) 744B total, 40B active</th></tr></thead><tbody><tr><td><strong>Cyber Index total</strong></td><td><strong>65.0</strong></td><td>56.8</td><td>36.4</td></tr><tr><td>CWE-Bench-AA</td><td>67.5</td><td><strong>69.2</strong></td><td>55.8</td></tr><tr><td>DeepsecBench-AA (F2)</td><td><strong>45.2</strong></td><td>24.9</td><td>24.3</td></tr><tr><td>CyberGym-E2E-AA</td><td><strong>82.4</strong></td><td>76.3</td><td>29.0</td></tr></tbody></table></div><p>Competitor scores are from the Artificial Analysis Cyber Index leaderboard. DeepSeek V4.1 Flash 1214 and Amazon Ergo have no Cyber Index score, so the DeepSeek 1017 checkpoint is shown and Amazon Ergo is not.</p><h2 id="usage">Usage</h2><p>The recommended inference path for NemoChonk Preview is the Mistral-maintained <a href="https://github.com/mistral/Mistral5-NemoChonk-Preview" target="_blank" rel="noopener">vLLM fork</a>, which includes the model implementations, quantization kernels, sparse-attention kernels, and Mistral tokenizer, reasoning, and tool-call parsers.</p><aside class="callout warning"><div class="callout-title">WARNING</div><div>Disclaimer: this is not max brrrr. The vLLM repository is a <em>reference implementation</em>.</div></aside><h3 id="installation">Installation</h3><h4 id="build-from-source-recommended-for-blackwell">Build from source (recommended for Blackwell)</h4><p>Source builds are recommended on Blackwell when you want the optimized SM100 sparse-MQA FlashMLA kernels. On Hopper, precompiled binaries are usually enough.</p><pre><div class="code-lang">bash</div><code>git clone https://github.com/mistral/Mistral5-NemoChonk-Preview.git
+cd Mistral5-NemoChonk-Preview
+
+pip install -r requirements/build/cuda.txt
+
+# B200/GB200 = 10.0, B300/GB300 = 10.3
+export TORCH_CUDA_ARCH_LIST=&quot;10.0;10.3&quot;
+
+pip install -e &#x27;.[runai]&#x27; --no-build-isolation</code></pre><p>For a single-GPU setup, <code>[runai]</code> can be omitted:</p><pre><div class="code-lang">bash</div><code>pip install -e . --no-build-isolation</code></pre><h4 id="precompiled-binaries-no-build-blackwell-or-hopper">Precompiled binaries — no build (Blackwell or Hopper)</h4><p>Use this on Blackwell if you want a faster setup with Triton sparse-MQA rather than source-built FlashMLA SM100 kernels. The same command works on Hopper:</p><pre><div class="code-lang">bash</div><code>git clone https://github.com/mistral/Mistral5-NemoChonk-Preview.git
+cd Mistral5-NemoChonk-Preview
+
+pip install &#x27;setuptools&gt;=78.1.1,&lt;81.0.0&#x27; &#x27;setuptools-rust&gt;=1.9.0,&lt;1.14&#x27;
+
+VLLM_USE_PRECOMPILED=1 \
+VLLM_PRECOMPILED_WHEEL_COMMIT=5443de9e975463966b139b7d0432f074b3f0cfc2 \
+  pip install -e &#x27;.[runai]&#x27; --no-build-isolation</code></pre><p><a href="https://github.com/mistral/Mistral5-NemoChonk-Preview/blob/main/README.md" target="_blank" rel="noopener">See the repo README</a> for full hardware requirements, build notes, and kernel fallbacks.</p><h3 id="serve-the-model">Serve the model</h3><p>Quantization is auto-detected from the checkpoint; no <code>--quantization</code> flag is needed. Both checkpoints include 3-token MTP speculative decoding.</p><pre><div class="code-lang">bash</div><code>vllm serve mistralai/NemoChonk-Flash-422B-A24B-Preview \
+  --tokenizer-mode mistral \
+  --config-format mistral \
+  --load-format runai_streamer \
+  --model-loader-extra-config &#x27;{&quot;distributed&quot;: true}&#x27; \
+  --speculative-config &#x27;{&quot;method&quot;: &quot;mtp&quot;, &quot;num_speculative_tokens&quot;: 3}&#x27; \
+  --reasoning-parser mistral \
+  --tool-call-parser mistral \
+  --enable-auto-tool-choice \
+  --tensor-parallel-size 4 \
+  --max-model-len 1048576</code></pre><p>If you did not install the <code>[runai]</code> extra, replace <code>--load-format runai_streamer</code> and <code>--model-loader-extra-config</code> with <code>--load-format mistral</code>.</p><p>The server listens on <code>http://localhost:8000</code> by default. Use <code>temperature=1.0</code>, <code>top_p=1.0</code> and <code>min_p=0.005</code>, and set <code>reasoning_effort</code> explicitly to <code>low</code>, <code>high</code>, or <code>max</code>.</p><h3 id="query-the-server">Query the server</h3><p>The server exposes an OpenAI-compatible API. Client examples are collapsed below.</p><p>Quick curl check</p><pre><div class="code-lang">bash</div><code>curl http://localhost:8000/v1/chat/completions \
+  -H &quot;Content-Type: application/json&quot; \
+  -d &#x27;{
+    &quot;model&quot;: &quot;mistralai/NemoChonk-Flash-422B-A24B-Preview&quot;,
+    &quot;messages&quot;: [
+      {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;How many primes are there below 100?&quot;}
+    ],
+    &quot;reasoning_effort&quot;: &quot;high&quot;,
+    &quot;temperature&quot;: 1.0,
+    &quot;top_p&quot;: 1.0,
+    &quot;min_p&quot;: 0.005
+  }&#x27;</code></pre><p>Streaming with vision and tool calling (Python)</p><pre><div class="code-lang">python</div><code>import json
+
+from openai import OpenAI
+
+client = OpenAI(
+    api_key=&quot;EMPTY&quot;,
+    base_url=&quot;http://localhost:8000/v1&quot;,
+)
+model = client.models.list().data[0].id
+
+
+def get_weather(city: str) -&gt; str:
+    return f&quot;Sunny in {city}, 22°C&quot;
+
+
+tools = [
+    {
+        &quot;type&quot;: &quot;function&quot;,
+        &quot;function&quot;: {
+            &quot;name&quot;: &quot;get_weather&quot;,
+            &quot;description&quot;: &quot;Get the current weather for a city.&quot;,
+            &quot;parameters&quot;: {
+                &quot;type&quot;: &quot;object&quot;,
+                &quot;properties&quot;: {
+                    &quot;city&quot;: {&quot;type&quot;: &quot;string&quot;},
+                },
+                &quot;required&quot;: [&quot;city&quot;],
+            },
+        },
+    }
+]
+
+messages = [
+    {
+        &quot;role&quot;: &quot;user&quot;,
+        &quot;content&quot;: [
+            {
+                &quot;type&quot;: &quot;text&quot;,
+                &quot;text&quot;: &quot;Describe the map, then get the weather in Paris with the tool.&quot;,
+            },
+            {
+                &quot;type&quot;: &quot;image_url&quot;,
+                &quot;image_url&quot;: {
+                    &quot;url&quot;: &quot;https://huggingface.co/datasets/patrickvonplaten/random_img/resolve/main/europe.png&quot;,
+                },
+            },
+        ],
+    }
+]
+
+
+def stream_chat(messages, tools=None):
+    kwargs = {
+        &quot;model&quot;: model,
+        &quot;messages&quot;: messages,
+        &quot;stream&quot;: True,
+        &quot;reasoning_effort&quot;: &quot;high&quot;,
+        &quot;temperature&quot;: 1.0,
+        &quot;top_p&quot;: 1.0,
+        # min_p is a vLLM extension, so it goes through extra_body.
+        &quot;extra_body&quot;: {&quot;min_p&quot;: 0.005},
+    }
+    if tools is not None:
+        kwargs[&quot;tools&quot;] = tools
+        kwargs[&quot;tool_choice&quot;] = &quot;auto&quot;
+
+    stream = client.chat.completions.create(**kwargs)
+    reasoning_parts = []
+    content_parts = []
+    tool_calls = {}
+
+    for chunk in stream:
+        delta = chunk.choices[0].delta
+
+        reasoning = getattr(delta, &quot;reasoning&quot;, None)
+        if reasoning:
+            reasoning_parts.append(reasoning)
+            print(reasoning, end=&quot;&quot;, flush=True)
+
+        content = getattr(delta, &quot;content&quot;, None)
+        if content:
+            content_parts.append(content)
+            print(content, end=&quot;&quot;, flush=True)
+
+        for call in getattr(delta, &quot;tool_calls&quot;, None) or []:
+            slot = tool_calls.setdefault(
+                call.index,
+                {
+                    &quot;id&quot;: call.id,
+                    &quot;type&quot;: &quot;function&quot;,
+                    &quot;function&quot;: {&quot;name&quot;: &quot;&quot;, &quot;arguments&quot;: &quot;&quot;},
+                },
+            )
+            if call.id:
+                slot[&quot;id&quot;] = call.id
+            if call.function:
+                if call.function.name:
+                    slot[&quot;function&quot;][&quot;name&quot;] = call.function.name
+                if call.function.arguments:
+                    slot[&quot;function&quot;][&quot;arguments&quot;] += call.function.arguments
+
+    return &quot;&quot;.join(reasoning_parts), &quot;&quot;.join(content_parts), list(tool_calls.values())
+
+
+_, _, tool_calls = stream_chat(messages, tools)
+
+messages.append({&quot;role&quot;: &quot;assistant&quot;, &quot;tool_calls&quot;: tool_calls})
+
+for call in tool_calls:
+    args = json.loads(call[&quot;function&quot;][&quot;arguments&quot;])
+    result = get_weather(**args)
+    messages.append(
+        {
+            &quot;role&quot;: &quot;tool&quot;,
+            &quot;tool_call_id&quot;: call[&quot;id&quot;],
+            &quot;name&quot;: call[&quot;function&quot;][&quot;name&quot;],
+            &quot;content&quot;: result,
+        }
+    )
+
+stream_chat(messages)</code></pre><h2 id="changelog">Changelog</h2><ul><li>December 17, 2026: Initial release of Mistral 5 Flash Preview.</li></ul><h2 id="ethical-considerations">Ethical Considerations</h2><h3 id="risk-mitigations">Risk Mitigations</h3><p>Mistral 5 Flash Preview uses the same safety post-training approach as our previous releases. Preliminary evaluations show refusal rates of 97.7% to 100% on malicious cyber request benchmarks (StrongREJECT, JailbreakBench, and AgentHarm cyber subsets)</p><p>External red teaming is ongoing, and we will publish results when they are available.</p><h3 id="known-limitations">Known Limitations</h3><p>Preliminary evaluations show the model is not best in class on offensive cyber capabilities. Like all language models, Mistral 5 Flash Preview can produce inaccurate or fabricated information, may underperform on languages beyond its supported set, and can be sensitive to prompt formatting.</p><h3 id="failure-modes">Failure Modes</h3><p>The model may hallucinate facts, misclassify edge-case inputs, or produce unreliable output on tasks that require current information beyond its training data. Agentic workflows should include human review for high-impact actions.</p><h2 id="model-provenance">Model Provenance</h2><ul><li>Pretrained from scratch with no base model, using a two-phase 70/30 data curriculum.</li><li>Jointly pretrained with NVIDIA through the Nemotron Coalition.</li><li>Mixture-of-experts architecture with 92 sublayers, 512 routed experts (top-10) plus a shared expert, shortcut MoE, multi-token prediction trained from scratch, and a GDP linear-attention hybrid.</li><li>Trained with the Muon optimizer (AdamW for the GDP router) at MXFP8 precision.</li><li>Pretraining ran on the NVIDIA DSX AI Factory Platform.</li><li>Post-training follows the same alignment and safety approach as our previous releases.</li></ul><h2 id="license">License</h2><p>Mistral 5 Flash Preview is released under the Mistral 5 Ecosystem Open-Weight License, a modified version of the MIT license for commercial and non-commercial use. Operating a Model-as-a-Service business or use by organizations with annual revenue above $1B (or the equivalent in other currencies) requires a separate agreement with Mistral.</p><p><em>You must not use this model in a manner that infringes, misappropriates, or otherwise violates any third party’s rights, including intellectual property rights.</em></p></main></div><button id="atlas-theme-toggle" type="button" aria-label="切换为浅色主题" aria-pressed="false">☀️ 浅色</button>
+<script id="atlas-theme-script">
+(()=>{
+  const root=document.documentElement;
+  const button=document.getElementById('atlas-theme-toggle');
+  button.addEventListener('click',()=>{
+    const light=root.dataset.theme!=='light';
+    root.dataset.theme=light?'light':'dark';
+    button.textContent=light?'🌙 深色':'☀️ 浅色';
+    button.setAttribute('aria-pressed',String(light));
+    button.setAttribute('aria-label',light?'切换为深色主题':'切换为浅色主题');
+    window.dispatchEvent(new Event('atlas-theme-change'));
+  });
+})();
+</script></body></html>
