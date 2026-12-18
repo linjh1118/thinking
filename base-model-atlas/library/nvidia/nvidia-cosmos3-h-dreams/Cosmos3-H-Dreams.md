@@ -1,9 +1,10 @@
 ---
 title: "Cosmos3-H-Dreams — 从双向教师到实时因果世界模型"
 type: model-note
+html_tabs: true
 tags: [model, nvidia, world-model, distillation]
 created: 2026-10-21
-updated: 2026-10-21
+updated: 2026-12-18
 url: "https://huggingface.co/nvidia/Cosmos3-H-Dreams"
 ---
 
@@ -43,7 +44,38 @@ Cosmos3-Nano→Cosmos3-H-Embodied-Nano→CMR专项teacher→H-Dreams学生。它
 
 评估两个固定面板各48quality+12action-control，共120cases。它们来自同10recordings，不是120个独立病人或procedure。30.4秒rollout与旋转探针是视觉检查；卡中未给相应定量质量值。
 
-## 速度：不同分辨率与步数不能混比
+![教师至学生与三项分离验收目标示意；并非全部已证改善](src/assets/handdrawn-20261218.png)
+
+## 12/18复核速度表：当前BF16与量化分开
+
+> [!warning] 原族资料修订，非新权重首发
+> 10/20首次发布日期不变；当前原卡更新性能表，没有单凭lastModified认定模型升级。旧30.0/43.2、Spark16.9与Max-Q20.2/31.2为历史快照，已不在当前表中，不能继续作最新速度。
+
+Base BF16 inference:
+
+| GPU | Resolution (W x H) | Diffusion steps | Inference FPS |
+|---|---|---:|---:|
+| RTX PRO 6000 Blackwell Workstation Edition | 832 x 480 | 4 | 33.3 |
+| RTX PRO 6000 Blackwell Workstation Edition | 832 x 480 | 2 | 55.9 |
+| DGX Spark | 512 x 288 | 2 | 19.3 |
+
+
+Other quantizations:
+| GPU | Resolution (W x H) | Diffusion steps | Quantization | Inference FPS |
+|---|---|---:|---:|---:|
+| RTX PRO 6000 Blackwell Workstation Edition | 832 x 480 | 4 | FP8 | 39.6 |
+| RTX PRO 6000 Blackwell Workstation Edition | 832 x 480 | 4 | Hybrid (FP8 + NVFP4) | 44.4 |
+| RTX PRO 6000 Blackwell Workstation Edition | 832 x 480 | 4 | NVFP4 | 48.9 |
+| DGX Spark | 512 x 288 | 2 | FP8 | 35.5 |
+| DGX Spark | 512 x 288 | 2 | Hybrid (FP8 + NVFP4) | 40.4 |
+| DGX Spark | 512 x 288 | 2 | NVFP4 | 43.7 |
+
+
+Spark512×288与Workstation832×480分辨率不同；BF16与FP8/Hybrid/NVFP4精度和画质未同表验证。FPS不是首帧、网络或P95；本轮未复测，不能从表更新推定等画质加速或重新发布。
+
+### 历史性能快照（10/21研读）
+
+
 
 | 硬件 | 分辨率 | 步数 | 官方FPS |
 |---|---|---|---|
@@ -54,6 +86,7 @@ Cosmos3-Nano→Cosmos3-H-Embodied-Nano→CMR专项teacher→H-Dreams学生。它
 Spark用了更低分辨率；不能从这个表推断同画质下相对速度。FPS不是首帧等待或含网络/工具的P95延迟。README默认480×832、12history latents需超过32GB显存，首次编译更慢；H100“能运行”也没有给同设置吞吐。
 
 ![研读验收示意：性能、时延、动态质量分别控制变量](src/assets/protocol.svg)
+
 
 ## 原卡与代码页的版本差异
 

@@ -1,9 +1,10 @@
 ---
 title: "Granite Switch 4.1 — 在同一主干上切换决策、安全与转写"
 type: model-note
+html_tabs: true
 tags: [base-model, granite, alora, decision, agent-training]
 created: 2026-10-16
-updated: 2026-10-29
+updated: 2026-12-18
 release_date: 2026-10-14
 url: "https://huggingface.co/ibm-granite/granite-switch-4.1-30b"
 ---
@@ -15,6 +16,127 @@ url: "https://huggingface.co/ibm-granite/granite-switch-4.1-30b"
 
 > [!warning] 材料与深度
 > 已阅读 30B 完整模型卡、官方发布博客和 BUILD 清单，归档 8B 原卡。现有材料足以核对组合方式、推理约束和部分训练目标，但缺少完整训练报告、数据配比与逐组件消融，达不到 GLM / Kimi 完整报告级深度。没有可核实的独立 Tech Report 就不伪造链接。下文手绘机制图依据原卡整理；当前结果采用原卡表值，Poster另附标准绘图，不冒充官方实验图片；本次没有运行权重。
+
+
+## 12/17同族修订：4.1.2是新Decision权重，不是新4.1首发
+
+> [!tldr] 本轮变化
+> 保留4.1首发10/14和原URL。12/17发布4.1.2：Decision重训、七项adapter功能、同checkpoint的七语ASR。4.2 Preview另有SR与11probe结构，不能套到本族。以下原4.1/4.1.1内容保留作历史，当前配置以本节及冻结原卡为准。
+
+![七功能与部署边界，内置ImageGen示意](src/assets/handdrawn-20261218.png)
+
+新训练目标同时鼓励正确选项排首与概率匹配真实置信度；仍未公开完整目标公式、数据/各项权重和训练预算，不把宣传“calibrated”当已完成本地校准。Decision现在直接用普通context user turns + 最后问题turn，**删除旧State:与### DECISION标记**；4.1.1旧样例只用于旧tag。
+
+| 功能 | 类型 | 激活与输出 |
+|---|---|---|
+| decision | aLoRA | 最后问题user turn触发，读候选标签概率 |
+| guardian-core | aLoRA | 指定criteria并生成yes/no JSON |
+| answerability | aLoRA | 文档是否可答 |
+| query_clarification | aLoRA | 歧义问题澄清 |
+| query_rewrite | aLoRA | 将追问改成独立query |
+| citations | LoRA | 句子对应支持来源 |
+| hallucination_detection | LoRA | 按句检查来源支持 |
+
+不能说七项都共享同一种cache边界：aLoRA只在其应答区间激活，普通LoRA全prompt活跃。Speech仍470M TurboCTC，七语言先转录再给语言模型，非联合音频语言训练。main移动，重现须固定4.1.2-8b/30b tag与granite-switch>=.1.2。
+
+`/v1/systemone`在vLLM.32支持choice（≤26选项）、noul、score，一次多问，context拼为单个文本块；>26选项走chat标签。API变化本身不是模型发布，**本次计更新的证据是新Decision权重及adapter组装**。
+
+### 当前完整分数和版本冲突
+原卡完整表为JEV v.3 full public set，Overall chance-corrected；LoRA与aLoRA是两个评测版本，不能只拿更高LoRA分代表本checkpoint的aLoRA。8B完整表aLoRA62.1/LoRA64.4，30B66.2/67.6；headline却写61.9/66.1，与表有0.2/0.1差异，原样保留并待厂商解释。旧4.1.1的46.7/51.3只是旧表，不能继续标“当前”。
+
+AskIBM测试是**定制三adapter**（quick-action/router/guardrail）、约3.5%参数增量，并非公开4.1.2原checkpoint原样部署。1000个heldout真实turn的85%是“与Claude answer-or-route决策一致率”，不是独立正确率；quickaction69%→finetune87%是另任务。3.65秒P50是三adapter完整turn，8.5秒是Claude路由调用单项，约2.33倍跨系统观测，非匹配硬件/等质量的通用加速。
+
+507对话MT-RAG-UN又是独立外部主模型调Switch工具实验；78个歧义对话澄清67/78对31/78（约85.9%对39.7%），不是507都被正确回答或总体成功率提升46pp。博客展示Opus仅为已发表案例；本轮未调用任何Opus或重跑该实验。新adapter的完整训练配方、独立评测、置信区间与业务校准仍缺。
+
+### 4.1.2原卡完整表
+
+#### card-ibm-granite--granite-switch-4.1-8b.md · 表1
+
+| Revision | Tag | Adapters | Speech |
+|---|---|---|---|
+| **4.1.2** (latest, on `main`) | `granite-switch-4.1.2-8b` | 7: Decision (new), Guardian Core, Answerability, Query Clarification, Query Rewrite, Citations, Hallucination Detection | 7 languages |
+| 4.1.1 | `granite-switch-4.1.1-8b` | Guardian Core, Decision | 7 languages |
+| 4.1 | `granite-switch-4.1-8b` | Guardian Core, Decision | English |
+
+#### card-ibm-granite--granite-switch-4.1-8b.md · 表2
+
+| Adapter | What it does | Type |
+|---|---|---|
+| `decision` | Answers a question with labelled options and gives a probability for each option | aLoRA |
+| `guardian-core` | Flags safety risks: harm, jailbreaks, profanity, violence, sexual content, social bias, unethical behavior | aLoRA |
+| `answerability` | Says whether your documents can answer the question at all | aLoRA |
+| `query_clarification` | Spots a vague question and suggests what to ask back | aLoRA |
+| `query_rewrite` | Turns a follow-up like "and how many live there?" into a full, standalone question | aLoRA |
+| `citations` | Points each sentence of an answer to the document sentences that support it | LoRA |
+| `hallucination_detection` | Checks each sentence of an answer against your documents | LoRA |
+
+#### card-ibm-granite--granite-switch-4.1-8b.md · 表3
+
+| Model | Version | Knowledge | Language | Retrieval | Tools | Arts | Overall |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Decision LoRA, Granite-4.1-30B  | 4.1.2 | 53.2 | 67.9 | 71.4 | 88.1 | 58.6 | **67.6** |
+| Decision aLoRA, Granite-4.1-30B | 4.1.2 | 51.8 | 64.9 | 73.6 | 86.0 | 56.3 | **66.2** |
+| Decision LoRA, Granite-4.1-30B  | 4.1.1 | 36.0 | 61.0 | 63.9 | 70.9 | 29.8 | 53.8 |
+| Decision aLoRA, Granite-4.1-30B | 4.1.1 | 34.8 | 58.5 | 59.8 | 69.0 | 25.9 | 51.3 |
+| Jev 1.14 (as of 12/17)   | — | — | — | — | — | — | 60.7 |
+
+#### card-ibm-granite--granite-switch-4.1-8b.md · 表4
+
+| Model | Version | Knowledge | Language | Retrieval | Tools | Arts | Overall |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Decision LoRA, Granite-4.1-8B  | 4.1.2 | 45.7 | 63.9 | 72.6 | 86.8 | 56.3 | **64.4** |
+| Decision aLoRA, Granite-4.1-8B | 4.1.2 | 44.2 | 62.2 | 71.1 | 81.9 | 53.7 | **62.1** |
+| Decision LoRA, Granite-4.1-8B  | 4.1.1 | 29.2 | 53.5 | 60.3 | 67.2 | 24.2 | 48.2 |
+| Decision aLoRA, Granite-4.1-8B | 4.1.1 | 28.7 | 53.1 | 60.4 | 63.4 | 19.0 | 46.7 |
+| Jev 1.14 (as of 12/17)  | — | — | — | — | — | — | 60.7 |
+
+#### card-ibm-granite--granite-switch-4.1-30b.md · 表1
+
+| Revision | Tag | Adapters | Speech |
+|---|---|---|---|
+| **4.1.2** (latest, on `main`) | `granite-switch-4.1.2-30b` | 7: Decision (new), Guardian Core, Answerability, Query Clarification, Query Rewrite, Citations, Hallucination Detection | 7 languages |
+| 4.1.1 | `granite-switch-4.1.1-30b` | Guardian Core, Decision | 7 languages |
+| 4.1 | `granite-switch-4.1-30b` | Guardian Core, Decision | English |
+
+#### card-ibm-granite--granite-switch-4.1-30b.md · 表2
+
+| Adapter | What it does | Type |
+|---|---|---|
+| `decision` | Answers a question with labelled options and gives a probability for each option | aLoRA |
+| `guardian-core` | Flags safety risks: harm, jailbreaks, profanity, violence, sexual content, social bias, unethical behavior | aLoRA |
+| `answerability` | Says whether your documents can answer the question at all | aLoRA |
+| `query_clarification` | Spots a vague question and suggests what to ask back | aLoRA |
+| `query_rewrite` | Turns a follow-up like "and how many live there?" into a full, standalone question | aLoRA |
+| `citations` | Points each sentence of an answer to the document sentences that support it | LoRA |
+| `hallucination_detection` | Checks each sentence of an answer against your documents | LoRA |
+
+#### card-ibm-granite--granite-switch-4.1-30b.md · 表3
+
+| Model | Version | Knowledge | Language | Retrieval | Tools | Arts | Overall |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Decision LoRA, Granite-4.1-30B  | 4.1.2 | 53.2 | 67.9 | 71.4 | 88.1 | 58.6 | **67.6** |
+| Decision aLoRA, Granite-4.1-30B | 4.1.2 | 51.8 | 64.9 | 73.6 | 86.0 | 56.3 | **66.2** |
+| Decision LoRA, Granite-4.1-30B  | 4.1.1 | 36.0 | 61.0 | 63.9 | 70.9 | 29.8 | 53.8 |
+| Decision aLoRA, Granite-4.1-30B | 4.1.1 | 34.8 | 58.5 | 59.8 | 69.0 | 25.9 | 51.3 |
+| Jev 1.14 (as of 12/17)   | — | — | — | — | — | — | 60.7 |
+
+#### card-ibm-granite--granite-switch-4.1-30b.md · 表4
+
+| Model | Version | Knowledge | Language | Retrieval | Tools | Arts | Overall |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Decision LoRA, Granite-4.1-8B  | 4.1.2 | 45.7 | 63.9 | 72.6 | 86.8 | 56.3 | **64.4** |
+| Decision aLoRA, Granite-4.1-8B | 4.1.2 | 44.2 | 62.2 | 71.1 | 81.9 | 53.7 | **62.1** |
+| Decision LoRA, Granite-4.1-8B  | 4.1.1 | 29.2 | 53.5 | 60.3 | 67.2 | 24.2 | 48.2 |
+| Decision aLoRA, Granite-4.1-8B | 4.1.1 | 28.7 | 53.1 | 60.4 | 63.4 | 19.0 | 46.7 |
+| Jev 1.14 (as of 12/17)  | — | — | — | — | — | — | 60.7 |
+
+
+官方：[4.1.2发布博客](https://huggingface.co/blog/ibm-granite/granite-switch-4-1-2)；两卡与BUILD已原样保存在src/updates/2026-12-18。
+
+---
+
+## 历史研读（4.1首发与4.1.1，保留原证据）
+
 
 ## 日期、模型和组件先分开
 
@@ -37,13 +159,13 @@ BUILD 给出的组合增量约 3.89%，还包含打包组件，不能只按 LoRA
 
 *手绘研读图，依据4.1.1原卡；不是官方消融。*
 
-## 4.1.1：同family更新，不改4.1首发
+## 历史4.1.1：同family更新，不改4.1首发
 
 两张当前原卡明确：4.1首发10/14，revision4.1.1为**2026-10-27**。更新了decision aLoRA权重，prompt/invocation/readout接口不变；仍只有decision与guardian-core两个adapter，不是第三个adapter或Granite4.2正代。另同步TurboCTC多语言路径。main跟随最新版本，复现旧版需显式使用`granite-switch-4.1-30b`或`granite-switch-4.1-8b`tag；新版tag为`granite-switch-4.1.1-30b/8b`，不能只固定仓库名。
 
 原卡提供新版Tech Blog链接，但本轮官方URL返回401，网页读取同样失败，未绕过访问限制，也不假装读过。当前变化以两张可公开读取的HF原卡为证据；旧发布博客继续保留，两个版本卡均已归档。
 
-## aLoRA 的开关有时间边界
+## 历史4.1.1的aLoRA开关有时间边界
 
 检测控制 token 后，系统在一段连续生成跨度内激活对应 adapter，影响所有层。它是一种粗粒度能力切换，不是 MoE 对每个 token 选专家，也不是多个 Agent 各自独立思考。
 
@@ -61,13 +183,13 @@ $$P(t_i\mid x,\{t_j\})=\frac{\exp(z_i)}{\sum_j\exp(z_j)}.$$
 
 vLLM 的 logprob_token_ids 最多一次请求 128 个 token。选项多时，保持完全相同 prompt / decoding 条件，分块取得各 token 的全词表 logprob，再在完整候选集上统一 softmax；不能每块各自归一化后直接拼接。
 
-安全 adapter 则可以输出含 score 的 JSON，如 yes/no 结果；它不是同一个 decision label 分布。当前打包只有 guardian-core 与 decision，不自动包含其他库里的 factuality、correction、policy 等 adapter。
+安全 adapter 则可以输出含 score 的 JSON，如 yes/no 结果；它不是同一个 decision label 分布。历史4.1.1打包只有 guardian-core 与 decision，不自动包含其他库里的 factuality、correction、policy 等 adapter。
 
 ## Decision Index：能比较什么，不能比较什么
 
-当前卡标明4.1.1在Jev Decision Index v0.3上的结果。旧4.1卡为public fast 1,068样本；新卡删除了这一样本量说明，并改称Overall为chance-corrected weighted aggregate。因此保留旧数值作历史，不能直接相减宣称纯adapter增益。
+10/29冻结卡标明4.1.1在Jev Decision Index v0.3上的结果。旧4.1卡为public fast 1,068样本；新卡删除了这一样本量说明，并改称Overall为chance-corrected weighted aggregate。因此保留旧数值作历史，不能直接相减宣称纯adapter增益。
 
-| 项目 | 当前30B / 4.1.1 | 当前8B / 4.1.1 | 旧30B / 4.1历史快照 |
+| 项目 | 历史30B / 4.1.1 | 历史8B / 4.1.1 | 旧30B / 4.1历史快照 |
 |---|---:|---:|---:|
 | Overall | 51.33 | 46.72 | 50.1 |
 | Knowledge | 34.8 | 28.7 | 32.4 |
