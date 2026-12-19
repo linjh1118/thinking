@@ -102,3 +102,8 @@ Spark用了更低分辨率；不能从这个表推断同画质下相对速度。
 本文不执行训练/推理、不控制设备、不把模拟视频当真实安全证据。关联：[[NVIDIA_Nemotron/Variants/2610_Cosmos3_H_Embodied_Nano/Cosmos3-H-Embodied-Nano]]。
 
 > 📊 中文 Poster：[[cosmos3_h_dreams_poster_zh.html]]
+
+
+## 12/19原卡更新声明
+
+官方新增Update—December18明确发布新的量化checkpoint以提高FPS；只确认量化工件发布，不当新正代，也不证明BF16重训。10/20首发与昨日性能表/画质限制保留。[当前原卡](https://huggingface.co/nvidia/Cosmos3-H-Dreams)。
