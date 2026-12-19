@@ -1,0 +1,104 @@
+<!doctype html><html lang="zh-CN" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LongCat 2.6 Flash Preview：独立上线与接口边界 · BrainHao</title><style>
+:root{--bg:#0b0d12;--panel:#11151d;--line:#283244;--text:#e8edf6;--muted:#8d99ad;--accent:#a78bfa}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(circle at 70% -15%,#4338ca2b,transparent 34%),var(--bg);color:var(--text);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}.app{max-width:1320px;margin:auto;display:grid;grid-template-columns:290px minmax(0,820px);gap:56px;padding:42px 28px 100px}.rail{position:sticky;top:24px;align-self:start;max-height:calc(100vh - 48px);overflow:auto;padding:24px;border:1px solid var(--line);border-radius:20px;background:#11151dcc}.back,.rail nav a{display:block;color:#aeb9ca;text-decoration:none}.vault{font-size:10px;letter-spacing:.18em;color:#8ab4ff;margin:34px 0 12px}.rail h2{font-size:20px;line-height:1.3;margin:0 0 12px}.meta{font-size:11px;line-height:1.7;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:16px}.rail nav a{font-size:12px;padding:6px 0}.rail nav .toc-l3{padding-left:12px;color:#748096}.note{min-width:0;font-family:ui-serif,"Source Han Serif SC","Noto Serif CJK SC",Georgia,serif;font-size:17px;line-height:1.86}.note h1,.note h2,.note h3,.note h4{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:-.025em;scroll-margin-top:24px}.note h1{font-size:clamp(42px,7vw,72px);line-height:1.05;margin:16px 0 42px}.note h2{font-size:30px;margin:58px 0 18px;padding-bottom:10px;border-bottom:1px solid var(--line)}.note h3{font-size:22px;margin:38px 0 12px}.note p{margin:16px 0}.note a{color:#9db7ff;text-decoration:none;border-bottom:1px solid #9db7ff55}.wikilink{font-family:Inter,sans-serif;color:#b9a4ff!important}.unresolved{opacity:.72}.callout{margin:24px 0;padding:18px 20px;border-left:4px solid var(--accent);border-radius:0 14px 14px 0;background:#a78bfa12;font-family:Inter,sans-serif;font-size:15px}.callout-title{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#c4b5fd;margin-bottom:8px}.callout.insight{--accent:#2dd4bf;background:#2dd4bf12}.callout.tldr{--accent:#60a5fa;background:#60a5fa12}blockquote{margin:20px 0;padding:8px 20px;color:#b9c2d1;border-left:2px solid #475569}pre{position:relative;background:#0a0d13;border:1px solid #252e3e;border-radius:14px;padding:38px 18px 18px;overflow:auto;font-size:13px;line-height:1.65}.code-lang{position:absolute;top:10px;right:14px;color:#68758a;font-family:Inter,sans-serif;font-size:10px;text-transform:uppercase}.note code{font-family:"SFMono-Regular",Consolas,monospace}.note p code,.note li code{background:#202737;padding:2px 6px;border-radius:5px;font-size:.84em}.note img{max-width:100%;height:auto;border-radius:14px;border:1px solid var(--line)}.table-wrap{overflow:auto;margin:24px 0;border:1px solid var(--line);border-radius:14px}table{border-collapse:collapse;width:100%;font-family:Inter,sans-serif;font-size:13px}th,td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{background:#171d28;color:#cdd6e5}tr:last-child td{border-bottom:0}li{margin:7px 0}@media(max-width:900px){.app{grid-template-columns:1fr;padding:20px;gap:28px}.rail{position:relative;top:0;max-height:none}.rail nav{display:none}.note{font-size:16px}}
+</style><style id="atlas-theme-style">
+html{color-scheme:dark}
+#atlas-theme-toggle{position:fixed;top:14px;right:18px;z-index:10000;display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:9px 14px;border:1px solid #53617b;border-radius:999px;background:#182234;color:#f1f5ff;box-shadow:0 4px 18px #0003;font:600 13px/1.2 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;cursor:pointer}
+#atlas-theme-toggle:hover{border-color:#a2b8ee}
+#atlas-theme-toggle:focus-visible{outline:3px solid #79b7ff;outline-offset:3px}
+.topbar,.crumb{padding-right:136px}
+html[data-theme="light"]{color-scheme:light;--bg:#f5f7fb;--panel:#ffffff;--panel2:#edf1f8;--line:#cbd5e1;--text:#172338;--muted:#4b5d75;--accent:#6243b5}
+html[data-theme="light"] body{background:radial-gradient(circle at 55% -10%,#dce5ff88,transparent 34%),#f5f7fb;color:#172338}
+html[data-theme="light"] #atlas-theme-toggle{background:#fff;color:#172338;border-color:#8090aa}
+html[data-theme="light"] :is(.rail,.stat,.doc,.card2,.datecard,.box,.recent-releases,.branch,.repo,.next,.control,.panel,.panel-head,.toolbar){background:#fff;color:#172338;border-color:#cbd5e1}
+html[data-theme="light"] .controls{background:#f5f7fbf2}
+html[data-theme="light"] :is(.search,.chip,.button,.ghost,.variant,select){background:#edf1f8;color:#253b5a;border-color:#bdc9da}
+html[data-theme="light"] :is(.chip.active,.button.primary){background:#304b8b;color:#fff;border-color:#304b8b}
+html[data-theme="light"] :is(.brand,.hero p,.lead,.lead2,.footnote,.team p,.meta,.stat span,.leaf time,.leaf .status,.branch-pack>summary,.lane-title,.empty,.legend,.recent-note,.recent-head p,.recent-releases details,.recent-scroll small,.rail nav a,.back,.crumb a,blockquote){color:#4b5d75}
+html[data-theme="light"] :is(.kicker,.vault,.callout-title,.recent-head h2){color:#315aa3}
+html[data-theme="light"] :is(.note a,.recent-scroll a,.recent-links a,.box a,.open){color:#2455ad}
+html[data-theme="light"] .wikilink{color:#6741a5!important}
+html[data-theme="light"] .recent-links .recent-note{color:#136344}
+html[data-theme="light"] :is(th,.recent-scroll th){background:#e5ecf6;color:#2a4162}
+html[data-theme="light"] :is(th,td,.recent-scroll th,.recent-scroll td,.branch-pack,.branch-lane){border-color:#cbd5e1}
+html[data-theme="light"] pre{background:#e9eef6;color:#25334a;border-color:#bdc9da}
+html[data-theme="light"] :is(.note p code,.note li code,code){background:#e9eef6;color:#25334a}
+html[data-theme="light"] .code-lang{color:#53657e}
+html[data-theme="light"] .callout{background:#ede7fa}
+html[data-theme="light"] .callout.tldr{background:#e1edfc}
+html[data-theme="light"] .callout.insight{background:#dcf3ee}
+html[data-theme="light"] .badge{background:#e0e9f8;color:#304b76}
+html[data-theme="light"] .leaf:before{border-color:#fff}
+html[data-theme="light"] :is(.branch-name,.team h2,.leaf:hover b){color:color-mix(in srgb,var(--team),#172338 58%)}
+html[data-theme="light"] .branch-scroll .leaf b{color:#172338}
+/* Survey tree originally used a paper palette; use a true dark first view. */
+html[data-theme="dark"] body:has(.forest){background:#0f1117;color:#e8edf6;background-image:none}
+html[data-theme="dark"] .forest :is(.team-box,.trunk a,.twig a){background:#171d28;color:#e8edf6;border-color:#3c485e}
+html[data-theme="dark"] .forest :is(.trunk,.twig){border-color:#3c485e}
+html[data-theme="dark"] body:has(.forest) .nav a{background:#171d28;color:#aec8ff;border-color:#4a5870}
+html[data-theme="light"] :is(.team-box,.grid>article,.trunk a,.twig a,.audit-main a,.audit-branch a){background:#fff;color:#253b5a;border-color:#bdc9da}
+html[data-theme="light"] :is(.lead,.lead2,.sub,.recent-releases p,.recent-status,.recent-heading>span,.lane-title,.branch-label){color:#4b5d75!important}
+html[data-theme="light"] :is(.card,.doc-card){background:#fff;color:#172338;border-color:#cbd5e1}
+html[data-theme="light"] :is(.card p,.doc-card p,.card h2,.doc-card h2){color:#253b5a}
+/* Preserve the original AgentScaler dimensions/type; only alternate colors. */
+html[data-theme="light"] .poster{background:#faf8f4;color:#30251e}
+html[data-theme="light"] .poster :is(.bottom-strip,.fig-cap){background:#f0e9df}
+html[data-theme="light"] .poster :is(p.body,.gap-box p,.stage-item p,.trick-box p,.bstrip p,.rtable td,.ood-table td,.abl-card .adesc){color:#463c34}
+html[data-theme="light"] .poster :is(.sec-head h2,.gap-box .title,.stitle,.flabel,.trick-title,.hl,.rtable td.left,.ood-table td.left,.abl-card .aname){color:#785011}
+html[data-theme="light"] .poster :is(.rtable .ours td,.ood-table .ours td,.rtable .cat td){background:#fff0cb;color:#624209}
+html[data-theme="light"] .poster :is(.rtable th,.ood-table th){background:#eadac2;color:#543a17}
+html[data-theme="light"] .poster :is(.abl-card,.formula-box){background:#f4ede3;border-color:#d8c5aa}
+html[data-theme="light"] .poster :is(.fig-cap,.bhead){color:#65584c}
+html[data-theme="light"] .poster :is(.hl,.stitle,.trick-title,.flabel){color:#785011!important}
+html[data-theme="light"] .quality-warning .callout-title{color:#805000!important}
+html[data-theme="light"] .poster :is(.backlinks a,.adelta){color:#9b5108}
+html[data-theme="light"] .poster .score-box .sub{color:#e7d9c8}
+html[data-theme="light"] .poster .score-box .num{color:#fbbf24}
+html[data-theme="light"] mjx-container,html[data-theme="light"] mjx-container *{color:#3d3026!important}
+html[data-theme="light"] mjx-container svg,html[data-theme="light"] mjx-container svg *{fill:#3d3026!important}
+@media(max-width:700px){#atlas-theme-toggle{top:10px;right:10px}.topbar{padding-top:42px;padding-right:0}.crumb{padding-top:42px;padding-right:0}}
+</style></head><body><div class="app"><aside class="rail"><a class="back" href="../../../library.html">← 资料馆</a><div class="vault">BRAINHAO / NOTE</div><h2>LongCat 2.6 Flash Preview：独立上线与接口边界</h2><div class="meta">model-note · 2026<br>model-note, base-model, official-source, agent-training</div><nav><a class="toc-l1" href="#longcat-2-6-flash-preview">LongCat 2.6 Flash Preview：独立上线与接口边界</a><a class="toc-l2" href="#section-2">已知信息与未知机制</a><a class="toc-l2" href="#section-3">上下文、采样与错误处理</a><a class="toc-l2" href="#flash">如何验收“Flash更快”</a><a class="toc-l2" href="#section-5">完整官方表格</a><a class="toc-l3" href="#1">官方参数页表1</a><a class="toc-l3" href="#2">官方参数页表2</a><a class="toc-l2" href="#section-8">官方来源与关联</a></nav></aside><main class="note"><h1 id="longcat-2-6-flash-preview">LongCat 2.6 Flash Preview：独立上线与接口边界</h1><aside class="callout tldr"><div class="callout-title">TLDR</div><div>官方确实宣布了新的2.6Preview型号，但公开资料主要是产品定位与API合同。能确认上下文、输出和思考参数；不能据“旗舰性能、Flash速度”补造架构、训练配方或吞吐榜。</div></aside><aside class="callout warning"><div class="callout-title">材料不足</div><div>官方更新日志明确2026-12-18上线，日级无时区/小时；它与2.5分为独立型号，不按页面lastModified定日期。已读更新日志、模型参数页及列表接口文档。未找到对应开放权重、专属技术报告、训练数据或标准数值评测；本页为带显著缺口的型号笔记，不冒充完整技术报告精读。</div></aside><style id="note-tabs-style">[data-note-panel][hidden]{display:none!important}.note-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:24px 0;padding:6px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}.note-tabs button{font:inherit;font-family:Inter,sans-serif;font-size:13px;color:var(--muted);border:1px solid transparent;background:transparent;border-radius:9px;padding:10px 13px;cursor:pointer}.note-tabs button[aria-selected="true"]{background:#223d66;color:#eaf2ff;border-color:#6689ba}.note-tabs button:focus-visible{outline:3px solid #70d9ff}.note [data-note-panel]>h2:first-child{margin-top:20px}html[data-theme="light"] .note-tabs button[aria-selected="true"]{background:#dceaff;color:#15375e;border-color:#7ca1ce}</style><nav class="note-tabs" role="tablist" aria-label="研读板块"><button type="button" role="tab" id="note-tab-0" aria-controls="note-panel-0" aria-selected="true" tabindex="0" data-note-tab="0">已知信息与未知机制</button><button type="button" role="tab" id="note-tab-1" aria-controls="note-panel-1" aria-selected="false" tabindex="-1" data-note-tab="1">上下文、采样与错误处理</button><button type="button" role="tab" id="note-tab-2" aria-controls="note-panel-2" aria-selected="false" tabindex="-1" data-note-tab="2">如何验收“Flash更快”</button><button type="button" role="tab" id="note-tab-3" aria-controls="note-panel-3" aria-selected="false" tabindex="-1" data-note-tab="3">完整官方表格</button><button type="button" role="tab" id="note-tab-4" aria-controls="note-panel-4" aria-selected="false" tabindex="-1" data-note-tab="4">官方来源与关联</button></nav><section role="tabpanel" id="note-panel-0" aria-labelledby="note-tab-0" data-note-panel="0"><h2 id="section-2">已知信息与未知机制</h2><p><img src="src/assets/handdrawn-20261219.png" alt="手绘：左右是证据边界，不是虚构训练流水线"></p><p>官方定位为LongCat-2.6-Flash-Preview，强调旗舰级表现和更快响应、推理速度，以及ClaudeCode、Hermes、OpenClaw、OpenCode、KiloCode等开发环境适配。<strong>Harness兼容性不等于新模型由这些工具训练，也不等于在这些工具上均有独立评测。</strong> 不继承旧LongCat2.0“万亿参数”、2.5多模态训练或其他型号MoE配置作为2.6已证事实。</p></section><section role="tabpanel" id="note-panel-1" aria-labelledby="note-tab-1" data-note-panel="1" hidden><h2 id="section-3">上下文、采样与错误处理</h2><p>参数对照页将2.5和2.6Preview并列：最大总窗1048576，含输入和输出；max_tokens上限262144，只限制输出，不含输入。总窗1M和输出256K要同时满足，不能计算成输入1M再额外输出256K。</p><p>思考开启temperature固定1.0，关闭固定.7；传其他数值会被覆盖而非报错。thinking_budget固定65536，传其他值被忽略。top_p默认.95范围(0,1]；top_k默认−1范围[−1,100]；repetition_penalty默认1范围[1,1.5]。后三者以及max_tokens越界返回400/invalid_parameter。比较任务时只看客户端发送参数可能误判实际设置，应同时保存服务端返回与实际生效值。</p><p>thinking对象type=enabled/disabled。生成达到输出上限时finish_reason=length，不能当成任务成功完成。模型列表与详情页是接口文档，不是本轮已认证请求回执；没有创建APIkey或发送模型请求。</p></section><section role="tabpanel" id="note-panel-2" aria-labelledby="note-tab-2" data-note-panel="2" hidden><h2 id="flash">如何验收“Flash更快”</h2><aside class="callout insight"><div class="callout-title">INSIGHT</div><div>在同一任务、输入长度、工具权限和思考预算下比较2.5与2.6，分开报告TTFT、输出速度、总墙钟、成功率、重试、工具等待和成本。若temperature或thinking_budget被服务覆盖，必须按实际值解释结果。</div></aside><p>Preview说明可用性阶段，不是速度或安全认证。本轮没有架构图、官方技术原图或量化成绩，图为证据范围示意；完整技术材料不足这一缺口不会用旧代数据填平。后续官方公开报告再原地补齐，保持本族稳定入口。</p></section><section role="tabpanel" id="note-panel-3" aria-labelledby="note-tab-3" data-note-panel="3" hidden><h2 id="section-5">完整官方表格</h2><aside class="callout tldr"><div class="callout-title">TLDR</div><div>下列表保留全部已读原始数值与空缺，均为官方报告成绩，非本轮复测。不同协议和分母分别解释。</div></aside><h3 id="1">官方参数页表1</h3><div class="table-wrap"><table><thead><tr><th></th><th>LongCat-2.5</th><th>LongCat-2.6-Flash-Preview</th></tr></thead><tbody><tr><td>上下文长度</td><td>1,048,576（1M）</td><td>1,048,576（1M）</td></tr><tr><td>max_tokens 上限</td><td>262,144（256K）</td><td>262,144（256K）</td></tr></tbody></table></div><h3 id="2">官方参数页表2</h3><div class="table-wrap"><table><thead><tr><th>参数</th><th>类型</th><th>默认值</th><th>范围 / 约束</th></tr></thead><tbody><tr><td>temperature</td><td>number</td><td>1.0（开启思考）0.7（关闭思考）</td><td>固定值，传入其他值将被覆盖</td></tr><tr><td>top_p</td><td>number</td><td>0.95</td><td>(0, 1]</td></tr><tr><td>top_k</td><td>integer</td><td>-1</td><td>[-1, 100]</td></tr><tr><td>repetition_penalty</td><td>number</td><td>1</td><td>[1, 1.5]</td></tr><tr><td>thinking_budget</td><td>integer</td><td>65536</td><td>固定值，传入其他值会忽略</td></tr></tbody></table></div></section><section role="tabpanel" id="note-panel-4" aria-labelledby="note-tab-4" data-note-panel="4" hidden><h2 id="section-8">官方来源与关联</h2><ul><li><a href="https://longcat.chat/platform/docs/zh/ChangeLog.html" target="_blank" rel="noopener">官方原件 · ChangeLog.html</a></li><li><a href="https://longcat.chat/platform/docs/zh/api/model-params" target="_blank" rel="noopener">官方原件 · model-params</a></li><li><a href="https://longcat.chat/platform/docs/zh/api/models" target="_blank" rel="noopener">官方原件 · models</a></li></ul><p>关联：<a class="wikilink" href="../../meta/meta-muse-realtime-voice/Muse-Realtime-Voice.html">实时前台与后台协议</a>；<a class="wikilink" href="../../nvidia/nvidia-solospec/SoloSpec.html">草稿核验与分母</a>。</p><blockquote>📊 相关可视化: <a class="wikilink" href="longcat26_poster_zh.html">中文 Poster</a></blockquote></section><script id="note-tabs-script">(() => {
+const tabs = [...document.querySelectorAll('[data-note-tab]')];
+function select(index) {
+    tabs.forEach(tab => {
+        const active = tab.dataset.noteTab === String(index);
+        tab.setAttribute('aria-selected', String(active));
+        tab.tabIndex = active ? 0 : -1;
+        document.getElementById(tab.getAttribute('aria-controls')).hidden = !active;
+    });
+}
+function reveal() {
+    const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    const panel = target?.closest('[data-note-panel]');
+    if (panel) { select(panel.dataset.notePanel); requestAnimationFrame(() => target.scrollIntoView({block:'start'})); }
+}
+tabs.forEach((tab,index) => {
+    tab.onclick = () => select(tab.dataset.noteTab);
+    tab.onkeydown = event => {
+        if (!['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
+        event.preventDefault();
+        const next = event.key==='Home' ? 0 : event.key==='End' ? tabs.length-1 : (index+(event.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;
+        tabs[next].click(); tabs[next].focus();
+    };
+});
+document.addEventListener('click',event => {
+    const link = event.target.closest('a[href^="#"]');
+    const target = link && document.getElementById(decodeURIComponent(link.hash.slice(1)));
+    const panel = target?.closest('[data-note-panel]');
+    if (panel) select(panel.dataset.notePanel);
+});
+window.addEventListener('hashchange',reveal); reveal();
+})();</script></main></div><button id="atlas-theme-toggle" type="button" aria-label="切换为浅色主题" aria-pressed="false">☀️ 浅色</button>
+<script id="atlas-theme-script">
+(()=>{
+  const root=document.documentElement;
+  const button=document.getElementById('atlas-theme-toggle');
+  button.addEventListener('click',()=>{
+    const light=root.dataset.theme!=='light';
+    root.dataset.theme=light?'light':'dark';
+    button.textContent=light?'🌙 深色':'☀️ 浅色';
+    button.setAttribute('aria-pressed',String(light));
+    button.setAttribute('aria-label',light?'切换为深色主题':'切换为浅色主题');
+    window.dispatchEvent(new Event('atlas-theme-change'));
+  });
+})();
+</script></body></html>

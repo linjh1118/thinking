@@ -7,8 +7,52 @@ arxiv: "2609.36173"
 tags: [model-note, speculative-decoding, inference, agent-training]
 html_tabs: true
 created: 2026-11-08
-updated: 2026-11-08
+updated: 2026-12-19
 ---
+
+# DSpine · 12/18 DSpine2共族更新
+
+> [!tldr]
+> 0.6B草稿共享Qwen4目标的稀疏attentionKV与DeltaNet状态，再用词表桥接和尾部条件修正，提高长上下文接受长度。4.02是每次核验平均接受token，含目标bonus，不是4.02倍实际吞吐。
+
+HF实际publish UTC12/18 06:26:47.263，即北京12/18 14:26:47.263。原DSpine首发仍2026-10且精确日待核；本次新机制/目标适配合回原专项族，不是Qwen4新正代。旧8B/27B论文与结果保留历史，不移植到DSpine2。
+
+![手绘：目标共享记忆、草稿提出、目标核验](src/assets/handdrawn-20261219.png)
+
+官方卡给0.6B草稿、训练序列128K，block8=一个anchor+七个proposal。CLSM从目标QSA KV与GatedDeltaNet状态经学习gate融合互补记忆；SDCB用固定shortlist和动态词表簇传递期望tokenembedding；CausalTailCorrector沿anchor/前驱proposal逐位置重评分。目标仍负责核验；不是八个独立Agent，也不能因草稿均值更长就声称无条件相同吞吐或端任务成功率。
+
+3000prompts、八类任务，0–128K上下文；相同目标Qwen4-35B-A3B、T=.6/top_p=.95/top_k20。各baseline仍用各自公开推荐block，所以并非完全相同核验预算。MeanAcceptedLength含目标bonus，overall4.02，对DMTP3.55、三DFlash2为3.07/3.14/3.22；64–128K为5.12。完整套件与复现脚本仍将发布，不能冒称已拿到3000原题。未给本轮独立GPU吞吐/P95/任务成功率，不用旧27B回放表替代。
+
+示例Python3.11+/SGLang1.0.0、DSPINE2、8drafttoken、TP1、extra_buffer、静态内存.85、context131072、maxrequests32；均为配置非硬件验收，本轮未安装或执行。完整草稿网络/训练损失配比/数据生成/步数GPU预算仍缺。官方上下文原图和任务完整表如下。
+
+![官方上下文分桶接受长度，非吞吐曲线](src/assets/official-context.png)
+
+### DSpine2原卡完整任务表
+
+| Method | Block | Code Gen | Code Editing | Tool Calling | Math | Knowledge QA | Long-Doc QA | JSON & SQL | Chat & Writing | Overall |
+| --- | :---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Native MTP | 4 | 2.53 | 2.66 | 2.69 | 2.51 | 2.37 | 2.52 | 2.52 | 2.33 | 2.50 |
+| [DFlash2 (RadixArk)](https://huggingface.co/RadixArk/Qwen4-35B-A3B-Dflash2) | 8 | 3.49 | 3.41 | 3.18 | 3.32 | 2.86 | 2.81 | 3.10 | 2.63 | 3.07 |
+| [DFlash2 (incoai)](https://huggingface.co/incoai/Qwen4-35B-A3B-DFlash2) | 8 | 3.58 | 3.53 | 3.26 | 3.34 | 2.87 | 2.89 | 3.21 | 2.67 | 3.14 |
+| [DFlash2 (dymoo)](https://huggingface.co/dymoo/Qwen4-35B-A3B-DFlash2) | 16 | 3.70 | 3.67 | 3.46 | 3.46 | 2.93 | 2.93 | 3.31 | 2.67 | 3.22 |
+| [DMTP (Piggy12)](https://huggingface.co/Piggy12/Qwen4-35B-A3B-dmtp) | 8 | 3.61 | 4.30 | 4.31 | 3.58 | 3.14 | 3.55 | 3.62 | 2.99 | 3.55 |
+| **DSpine2** | 8 | **4.11** | **4.82** | **4.73** | **4.19** | **3.56** | **3.96** | **4.02** | **3.37** | **4.02** |
+
+
+## 12/19来源与研究判断
+
+- [官方原件](https://huggingface.co/tencent/Qwen4-35B-A3B-DSpine2-b8/resolve/main/README.md)
+- [官方原件](https://raw.githubusercontent.com/Tencent/DSpine/main/README.md)
+- [官方原件](https://huggingface.co/organizations/tencent/activity/all)
+- [官方原件](https://huggingface.co/api/models/tencent/Qwen4-35B-A3B-DSpine2-b8)
+- [官方原件](https://huggingface.co/tencent/Qwen4-35B-A3B-DSpine2-b8/resolve/main/comparison_by_context.png)
+
+> [!insight]
+> 同尺寸/同目标、同数据切分与实际采样预算先固定，再区分接受长度、预测skill、端到端时间与任务成功率；本轮只有一手资料整理，没有模型推理或实验成绩。
+
+## 历史原文（旧快照，不作为当前数字）
+
+
 
 # DSpine · 用网络深度承载草稿 token 的依赖
 
@@ -151,3 +195,5 @@ updated: 2026-11-08
 待补：8B 精确首次公开日、27B 草稿训练配方与完整测试硬件、重复实验与真实闭环 Agent 任务结果。另见 [[Topics/13_base_model/Alibaba_Qwen/2608_Qwen3_8/Qwen3.8-Family|Qwen3.8 家族]]；这里的腾讯草稿适配不改变 Qwen 正代归属。
 
 > 📊 相关可视化 [[dspine_poster_zh.html|DSpine 中文 Poster]]
+
+> 📊 相关可视化: [[dspine_poster_zh.html|中文 Poster]]

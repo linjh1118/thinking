@@ -3,14 +3,134 @@ title: "Chronos-3：文本事件转译、概率预测与整段聚合"
 type: model-note
 year: 2026
 topic: "13_base_model"
-status: reading
+status: read
 html_tabs: true
 created: 2026-12-05
-updated: 2026-12-05
+updated: 2026-12-19
 release-date: "2026-12-05（北京时间）"
 url: "https://www.amazon.science/blog/introducing-chronos-3-steering-forecasts-with-natural-language"
 tags: [model-note, base-model, official-source, agent-training]
 ---
+
+# Chronos-3 · 12/18纯合成变体与分数修订
+
+> [!tldr]
+> Synth只用合成数据、五尺寸共族；同代码/同设置下接近混合训练版，但所有原表差值均为负，不能说已证明真实数据完全多余。原family首发仍12/5。
+
+HF实际publish UTC12/18 15:22:55.280（Large最早），即北京12/18 23:22:55.280；Tiny–Large五仓在数秒内依次发布。它是新的训练配方变体，不是五个新正代；createdAt与lastModified没有拿来定首发。
+
+![手绘：平行训练配方，同尺寸同协议比较](src/assets/handdrawn-20261219.png)
+
+Large的概率skill Synth52.2/56.3/47.6，对当前混合版53.5/57.0/48.3，差−1.3/−0.7/−0.7**百分点**。fev用SQL，GIFT与TIME用WQL，相对SeasonalNaive百分skill而非准确率；点预测MASE又是另一套。Synth不是在真实模型上做推理时替换数据，也没有证明真实业务文本、异常冲击和泄漏控制全部等价。
+
+原模型卡本轮同时修正GIFT/TIME分数，例如Large旧56.9/48.5变57.0/48.3，点预测TIME38.5变38.4。此为官方数字修订，未证其原因是权重变化，不能把修正数值当新checkpoint。下方历史原文明确仅代表12/5快照；当前数值以本段完整表为准。公开Synth卡没有完整生成器配方、seed、数据规模和训练预算，仍不能冷启动复现。
+
+### 当前混合训练版原卡表1
+
+| Capability | Chronos-3 | Chronos-2 |
+|---|---|---|
+| Univariate, multivariate, and covariate-informed forecasting | ✅ | ✅ |
+| Max. context length | 32,768 | 8,192 |
+| Quantile levels | 103 (0.001 to 0.999) | 21 (0.01 to 0.99) |
+| Aggregate forecasts (sum, max, min) | ✅ | ❌ |
+| Steering with text | ✅ | ❌ |
+| Model sizes | 5 (25M to 1.5B) | 2 (28M and 120M) |
+| Fine-tuning | ❌ (coming soon) | ✅ |
+
+
+### 当前混合训练版原卡表2
+
+| Model | Parameters | File size | Recommended for |
+|---|---|---|---|
+| [`chronos-3-tiny`](https://huggingface.co/amazon/chronos-3-tiny) | 25M | 49.5MB | Fastest on CPU; edge devices or strict latency limits |
+| [`chronos-3-mini`](https://huggingface.co/amazon/chronos-3-mini) | 46M | 92.9MB | Edge devices and CPUs with few cores; more accurate than tiny at almost the same cost |
+| [`chronos-3-small`](https://huggingface.co/amazon/chronos-3-small) | 156M | 311MB | CPUs with many cores, or high-throughput inference on GPU |
+| [`chronos-3-base`](https://huggingface.co/amazon/chronos-3-base) | 473M | 947MB | Near-best accuracy at about half the cost of large; requires a GPU |
+| [`chronos-3-large`](https://huggingface.co/amazon/chronos-3-large) | 1.5B | 3.02GB | Best accuracy; requires a GPU |
+
+
+### 当前混合训练版原卡表3
+
+| Model | fev-bench | GIFT-Eval | TIME |
+|---|---|---|---|
+| `chronos-3-large` | **53.5** | **57.0** | **48.3** |
+| `chronos-3-base` | 53.1 | 56.5 | 48.1 |
+| `chronos-3-small` | 52.6 | 55.9 | 47.8 |
+| `chronos-3-mini` | 51.2 | 55.0 | 46.9 |
+| `chronos-3-tiny` | 49.9 | 53.9 | 45.9 |
+| `chronos-2` | 47.3 | 51.5 | 44.4 |
+
+
+### 当前混合训练版原卡表4
+
+| Model | fev-bench | GIFT-Eval | TIME |
+|---|---|---|---|
+| `chronos-3-large` | **43.0** | **36.3** | **38.4** |
+| `chronos-3-base` | 42.6 | 35.6 | 38.1 |
+| `chronos-3-small` | 41.9 | 34.9 | 37.7 |
+| `chronos-3-mini` | 40.3 | 33.5 | 36.7 |
+| `chronos-3-tiny` | 38.8 | 32.3 | 35.6 |
+| `chronos-2` | 35.5 | 30.2 | 33.8 |
+
+
+### 纯合成版原卡表1
+
+| Model | fev-bench | GIFT-Eval | TIME |
+|---|---|---|---|
+| `chronos-3-synth-large` | 52.2 | 56.3 | 47.6 |
+| `chronos-3-large` | 53.5 | 57.0 | 48.3 |
+| Δ (synth − real) | −1.3 | −0.7 | −0.7 |
+
+
+### 纯合成版原卡表2
+
+| Model | fev-bench | GIFT-Eval | TIME |
+|---|---|---|---|
+| **`chronos-3-synth-large`** | **52.2 (−1.3)** | **56.3 (−0.7)** | **47.6 (−0.7)** |
+| `chronos-3-synth-base` | 51.9 (−1.2) | 56.1 (−0.4) | 47.4 (−0.7) |
+| `chronos-3-synth-small` | 51.4 (−1.2) | 55.4 (−0.5) | 47.5 (−0.3) |
+| `chronos-3-synth-mini` | 50.2 (−1.0) | 54.3 (−0.7) | 46.4 (−0.5) |
+| `chronos-3-synth-tiny` | 49.6 (−0.3) | 53.5 (−0.4) | 45.5 (−0.4) |
+
+
+### 纯合成版原卡表3
+
+| Model | fev-bench | GIFT-Eval | TIME |
+|---|---|---|---|
+| **`chronos-3-synth-large`** | **41.5 (−1.5)** | **35.3 (−1.0)** | **37.9 (−0.5)** |
+| `chronos-3-synth-base` | 41.2 (−1.4) | 35.3 (−0.3) | 37.6 (−0.5) |
+| `chronos-3-synth-small` | 40.7 (−1.2) | 34.4 (−0.5) | 37.5 (−0.2) |
+| `chronos-3-synth-mini` | 39.3 (−1.0) | 32.7 (−0.8) | 36.5 (−0.2) |
+| `chronos-3-synth-tiny` | 38.6 (−0.2) | 31.7 (−0.6) | 35.4 (−0.2) |
+
+
+## 12/19来源与研究判断
+
+- [官方原件](https://huggingface.co/amazon/chronos-3-tiny/resolve/main/README.md)
+- [官方原件](https://huggingface.co/amazon/chronos-3-mini/resolve/main/README.md)
+- [官方原件](https://huggingface.co/amazon/chronos-3-small/resolve/main/README.md)
+- [官方原件](https://huggingface.co/amazon/chronos-3-base/resolve/main/README.md)
+- [官方原件](https://huggingface.co/amazon/chronos-3-large/resolve/main/README.md)
+- [官方原件](https://raw.githubusercontent.com/amazon-science/chronos-forecasting/main/README.md)
+- [官方原件](https://huggingface.co/amazon/chronos-3-base/resolve/main/TRAINING_DATA.md)
+- [官方原件](https://www.amazon.science/blog/introducing-chronos-3-steering-forecasts-with-natural-language)
+- [官方原件](https://cdn.amazon.science/dims4/default/93ae1ae/2147483647/strip/true/crop/3000x6766+0+0/resize/1200x2706!/quality/90/?url=https%3A%2F%2Famzn-science-production-science.s3.us-east-1.amazonaws.com%2Fscience%2F01%2Ff6%2F5a2c243f4d799d96432e96093793%2Fchronos-3-benchmarks.png)
+- [官方原件](https://cdn.amazon.science/dims4/default/7a12e42/2147483647/strip/true/crop/7149x2433+0+0/resize/1200x408!/quality/90/?url=https%3A%2F%2Famzn-science-production-science.s3.us-east-1.amazonaws.com%2Fscience%2F30%2Fa3%2F6efa3cf04983ba38934991fe6c78%2F05-chronos-3-text-steering-architecture-7149px.png)
+- [官方原件](https://cdn.amazon.science/dims4/default/ce12386/2147483647/strip/true/crop/1000x866+0+0/resize/1200x1039!/quality/90/?url=https%3A%2F%2Famzn-science-production-science.s3.us-east-1.amazonaws.com%2Fscience%2Fa7%2F52%2F9184bfea4f93adfe5a39883d821a%2F06-chronos-3-fev-text-pareto.png)
+- [官方原件](ImageGen: authored mechanism illustration; not a measured result)
+- [官方原件](https://cdn.amazon.science/dims4/default/3541f8a/2147483647/strip/true/crop/1200x675+0+0/resize/1200x675!/quality/90/?url=https%3A%2F%2Famzn-science-production-science.s3.us-east-1.amazonaws.com%2Fscience%2F90%2F2f%2F3662f2714528ab0c8b2b70911dff%2F02-text-forecast-easter-monday.gif)
+- [官方原件](https://cdn.amazon.science/dims4/default/6f5d148/2147483647/strip/true/crop/1200x675+0+0/resize/1200x675!/quality/90/?url=https%3A%2F%2Famzn-science-production-science.s3.us-east-1.amazonaws.com%2Fscience%2Fdb%2F9f%2Fde058a7340bbaaa222425182b941%2F03-text-forecast-new-store.gif)
+- [官方原件](https://cdn.amazon.science/dims4/default/f534b8c/2147483647/strip/true/crop/1200x675+0+0/resize/1200x675!/quality/90/?url=https%3A%2F%2Famzn-science-production-science.s3.us-east-1.amazonaws.com%2Fscience%2Fdc%2F65%2Ff4fcfd744cadb28120599eb5c421%2F04-text-forecast-model-migration.gif)
+- [官方原件](https://huggingface.co/amazon/chronos-3-large/raw/main/README.md)
+- [官方原件](https://huggingface.co/amazon/chronos-3-synth-large/raw/main/README.md)
+- [官方原件](https://huggingface.co/organizations/amazon/activity/all)
+
+> [!insight]
+> 同尺寸/同目标、同数据切分与实际采样预算先固定，再区分接受长度、预测skill、端到端时间与任务成功率；本轮只有一手资料整理，没有模型推理或实验成绩。
+
+## 历史原文（旧快照，不作为当前数字）
+
+
 
 # Chronos-3：文本事件转译、概率预测与整段聚合
 
@@ -96,5 +216,7 @@ fev-text是官方新建44任务、515预测，含真实与模拟场景，分七�
 
 来源：[S1官方模型卡](https://huggingface.co/amazon/chronos-3-base)、[S2官方发布博客](https://www.amazon.science/blog/introducing-chronos-3-steering-forecasts-with-natural-language)、[S3训练数据与去污染](https://huggingface.co/amazon/chronos-3-base/blob/main/TRAINING_DATA.md)、[S4官方代码README](https://github.com/amazon-science/chronos-forecasting)。Chronos1/2论文不当作3代新完整报告。
 
+
+> 📊 相关可视化: [[chronos3_poster_zh.html|中文 Poster]]
 
 > 📊 相关可视化: [[chronos3_poster_zh.html|中文 Poster]]
