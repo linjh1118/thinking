@@ -118,7 +118,7 @@ OfficeQA Pro v2 为 64.4，Frontier Finance 为 58.6。后者 Fable 5.1 为 60.8
 
 内部 Hallu Bench Hard 的 claim-level 错误率从 K3 的 23.4% 降至 8.3%；绝对下降 15.1 个百分点、相对下降约 64.5%。而“含至少一处事实错误的回答占比”变成旧版的 42.4%，是**另一个 response-level 指标**，不是错误率等于 42.4%。
 
-$$\mathrm{relative\ reduction}=1-\frac{8.3}{23.4}\approx64.5\%.$$
+![依据原数值的相对降幅，MathJax离线渲染；不是训练目标](src/assets/relative-reduction.svg)
 
 这是依据官方数字的算术核验，不是 Kimi 公开的训练目标。Hard 有工具图里 GPT-6 Astra 为 5.5、Kimi 为 8.3；普通无工具图中二者为 4.2/5.4。两图难度、工具条件不同，不把 5.4→8.3 当“使用工具导致幻觉上升”的消融。该集合刻意压测容易出错的问题，不能当日常使用错误率，更不能当金融投资可靠性保证。
 
