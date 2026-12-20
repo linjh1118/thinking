@@ -2,7 +2,7 @@
 title: "Kimi K3.1 Pro — 多域联合 RL、长程交付与事实可靠性"
 type: model-note
 html_tabs: true
-updated: 2026-11-12
+updated: 2026-12-20
 authors: ["Moonshot AI / Kimi Team"]
 year: 2026
 venue: "Kimi Tech Blog"
@@ -23,6 +23,10 @@ related: ["[[Kimi-K3]]", "[[Kimi-K2.6]]"]
 > 本笔记已逐段阅读官方博客、全部评测脚注并保存八张官方图。**现已核到官方 HF 模型卡、配置、许可证和权重文件列表，独立 K3.1 Tech Report 仍待核**，因此无法达到 K3 原报告那种架构、训练超参数、数据比例、消融与复现审计的深度。这里明确承认资料不足，不用 K3 的旧报告填成 K3.1 的新增事实。发布博客承诺在 11 月 4 日前开放；11 月 5 日巡检核见官方 HF 仓库。11 月 2 日是仓库初始提交时间，公开可见时间尚待独立证实。
 
 ![Kimi K3.1 Pro 官方主视觉](src/assets/hero.webp)
+
+## 12/20服务变体与路由合同
+
+12/20官方Kimi Code合同补充：K3.1 Pro Highspeed与Pro能力相同，官方称约2–3倍速度、约2倍额度消耗，未给匹配负载的独立测速，合回K3.1而非新正代。Pro/Highspeed均仅thinking，关闭返回400；无模型或1M权限返回403，超窗返回400。错误模型ID可能静默回退K2.8 Preview非思考，必须核对响应model与实际请求。原生Responses/chat completions/messages优先，跨协议代理可能改变行为。换模型或effort建议新会话，避免旧推理链干扰与cache失效。
 
 ## 发布、模型与服务：三个概念分开
 
