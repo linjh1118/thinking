@@ -3386,7 +3386,7 @@ def recent_release_rows(records: list[dict]) -> list[dict]:
     """Represent releases and dated family updates without duplicating leaves."""
     keys = (
         "slug", "date", "name", "teamName", "region", "summary",
-        "lineageLabel", "note", "posters", "source", "officialSources",
+        "lineageLabel", "note", "posters", "source", "officialSources", "dateBasis",
     )
     rows = []
     seen_updates = set()
@@ -3400,7 +3400,7 @@ def recent_release_rows(records: list[dict]) -> list[dict]:
             if identity in seen_updates:
                 continue
             seen_updates.add(identity)
-            rows.append({**base, **update, "lineageLabel": update.get("lineageLabel") or "同族小版本升级（非新正代）"})
+            rows.append({**base, **update, "dateBasis": update.get("dateBasis", ""), "lineageLabel": update.get("lineageLabel") or "同族小版本升级（非新正代）"})
     return rows
 
 
@@ -3419,7 +3419,7 @@ def add_recent_releases(page: str, records: list[dict]) -> str:
     panel = f'''<section class="recent-releases" aria-labelledby="recent-title">
 <div class="recent-heading"><div><div class="kicker">Release Radar · Rolling 30 Days</div><h2 id="recent-title">近 30 天模型发布与更新</h2></div><span id="recent-count"></span></div>
 <p id="recent-range"></p><p class="recent-status">{html.escape(status)}</p>
-<p class="recent-status">涵盖全部团队的主干与专项支线；按官方发布日期倒序。同族小版本单列更新事件、不新增正代叶子；按月记录的模型单列为日期待核实，尺寸与重复 SKU 合并。</p>
+<p class="recent-status">涵盖全部团队的主干与专项支线；按官方发布日期倒序。同族小版本单列更新事件、不新增正代叶子；按月记录的模型单列为日期待核实，尺寸与重复 SKU 合并。有时区的时间换算北京时间；未给时区的来源保留官方日级并标明。</p>
 <div class="recent-scroll"><table><thead><tr><th>发布日期</th><th>团队</th><th>模型 / 类型</th><th>这次变化</th><th>阅读资料</th><th>官方来源</th></tr></thead><tbody id="recent-body"></tbody></table></div>
 <details id="recent-uncertain" hidden><summary>发布日期待核实</summary><ul id="recent-uncertain-list"></ul></details></section>'''
     style = '''<style>.recent-releases{padding:24px;border:1px solid #354568;border-radius:22px;background:linear-gradient(125deg,#18223a,#0e1523);margin:0 0 30px}.recent-heading{display:flex;justify-content:space-between;align-items:center;gap:16px}.recent-heading h2{font-size:28px;margin:9px 0}.recent-heading>span{color:#8fe6ff;font-size:14px}.recent-releases p{color:#aebbd2;font-size:13px;line-height:1.6}.recent-status{color:#8293b1!important;font-size:12px!important}.recent-scroll{overflow-x:auto;margin-top:18px;border:1px solid #2b3b58;border-radius:14px}.recent-scroll table{border-collapse:collapse;width:100%;min-width:850px;font-size:13px}.recent-scroll th,.recent-scroll td{padding:15px;text-align:left;border-bottom:1px solid #29354a;vertical-align:top;line-height:1.6}.recent-scroll th{background:#18233a;color:#a8bad8;font-size:11px;white-space:nowrap}.recent-scroll td:nth-child(4){min-width:240px;max-width:400px}.recent-scroll a{color:#9cbfff;text-decoration:none}.recent-scroll small{display:block;color:#8293b1}.recent-links{display:flex;gap:9px;flex-wrap:wrap;min-width:155px}.recent-links .recent-note{color:#9cf2d0;font-weight:700}.recent-empty{text-align:center!important;color:#94a5bf;padding:30px!important}.recent-releases details{margin-top:15px;color:#a5b5cc;font-size:12px}</style>'''
@@ -3445,7 +3445,8 @@ document.querySelector('#recent-body').innerHTML = exact.length ? exact.map(row 
     if (row.note) materials.push(link(`base-model-atlas/${row.note}`,'📖 笔记','recent-note'));
     for (const poster of row.posters || []) materials.push(link(`base-model-atlas/${poster}`,'🖼️ Poster'));
     const sources = row.officialSources?.length ? row.officialSources : [{url:row.source,label:'官方发布'}];
-    return `<tr><td>${escapeText(row.date)}</td><td>${escapeText(row.teamName)}<small>${escapeText(row.region)}</small></td><td>${link(`base-model-atlas/model.html?id=${encodeURIComponent(row.slug)}`,row.name)}<small>${escapeText(row.lineageLabel)}</small></td><td>${escapeText(row.summary)}</td><td><div class="recent-links">${materials.join('')}</div></td><td>${sources.map(source => link(source.url,source.label)).join('<br>')}</td></tr>`;
+    const datePrecision = /(?:无时区|时区未|未提供时区|未标时区|时区.*未知)/.test(row.dateBasis || '') ? '<small>官方日级 · 时区未明</small>' : '';
+    return `<tr><td>${escapeText(row.date)}${datePrecision}</td><td>${escapeText(row.teamName)}<small>${escapeText(row.region)}</small></td><td>${link(`base-model-atlas/model.html?id=${encodeURIComponent(row.slug)}`,row.name)}<small>${escapeText(row.lineageLabel)}</small></td><td>${escapeText(row.summary)}</td><td><div class="recent-links">${materials.join('')}</div></td><td>${sources.map(source => link(source.url,source.label)).join('<br>')}</td></tr>`;
 }).join('') : '<tr><td class="recent-empty" colspan="6">当前已归档资料中没有日期明确、落在此窗口内的模型。官方巡检完成后会自动补入；此处为空不代表近期没有新发布。</td></tr>';
 document.querySelector('#recent-uncertain').hidden = !uncertain.length;
 document.querySelector('#recent-uncertain-list').innerHTML = uncertain.map(row => `<li>${escapeText(row.date)} · ${link(`base-model-atlas/model.html?id=${encodeURIComponent(row.slug)}`,row.name)} · ${escapeText(row.teamName)}（首发日待核实，月份仅为归档线索，未计入上表）</li>`).join('');
