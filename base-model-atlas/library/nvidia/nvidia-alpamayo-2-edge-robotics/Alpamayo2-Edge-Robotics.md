@@ -9,7 +9,7 @@ topic: "13_base_model"
 status: reading
 html_tabs: true
 created: 2026-12-04
-updated: 2026-12-04
+updated: 2026-12-20
 ---
 
 # Alpamayo2 Edge Robotics：室内指令与越野点目标的不同导航合同
@@ -27,7 +27,7 @@ updated: 2026-12-04
 
 ![手绘：室内和越野合同不同，G1仅物理仿真](src/assets/handdrawn-method.png)
 
-Cosmos3Edge骨干2.44B（LM1.95B+vision.41B+projector.08B），再加约.2B动作expert，总约2.64B，营销简称2.6B。最多当前+7历史帧，uint8RGB、保持纵横比，训练至多四视角但发布代码只前视。导航每帧≤256视觉token，历史>4帧时旧帧更少；总处理prompt8192。不能据训练四视角就认为发布API可直接接四相机。
+Cosmos3Edge骨干2.44B（LM1.95B+vision.41B+projector.08B），再加约.2B动作expert，总约2.64B，营销简称2.6B。最多当前+7历史帧，uint8RGB、保持纵横比，当前官方卡明确所有卡内评测均使用单前摄并推荐单前摄输入；此前训练四视角说法已被当前卡删除。导航每帧≤256视觉token，历史>4帧时旧帧更少；总处理prompt8192。不再以已删除的训练四视角陈述推断当前模型训练相机数或多相机能力。
 
 Action从高斯噪声10步flow matching得到float32[8,3]，列为forward、left、yaw，左转为正，不是xyz三维坐标。VQA走语言骨干、不用actionexpert，greedy且默认128new tokens包含不显示的思考。VQA图像160–192visualtokens合同与导航不同；多图容易混淆，不能当安全检查器。
 
@@ -102,3 +102,8 @@ Python3.12、torch2.8/vision.23、Transformers5.17，FA2.8.3或SDPA；CPU FP32�
 关联：[[Topics/13_base_model/Ant_Ling/Variants/2610_LemonDecider/LemonDecider-Preview|LemonDecider Preview]] · [[Topics/13_base_model/Google_Gemini/Variants/261204_MedGemma_2/MedGemma-2|MedGemma 2]]。比较的是证据边界与工作流，不把不同任务的分数直接相减。
 
 > 📊 相关可视化: [[Topics/13_base_model/NVIDIA_Nemotron/Variants/261201_Alpamayo2_Edge_Robotics/alpamayo2_robotics_poster_zh.html|中文 Poster]]
+
+
+## 12/20输入合同更正
+
+当前官方卡的所有已报告结果采用单前摄，部署建议也为单前摄。旧卡“训练最多四视角”文字已删除；这次只更正证据范围，不将文档编辑当作新训练或新权重发布，12/1首发保持。原七split、动作专家与G1仿真边界不变。[官方卡](https://huggingface.co/nvidia/Alpamayo2-Edge-Robotics)。

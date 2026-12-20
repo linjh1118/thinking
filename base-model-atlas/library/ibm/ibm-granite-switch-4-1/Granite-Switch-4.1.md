@@ -4,7 +4,7 @@ type: model-note
 html_tabs: true
 tags: [base-model, granite, alora, decision, agent-training]
 created: 2026-10-16
-updated: 2026-12-18
+updated: 2026-12-20
 release_date: 2026-10-14
 url: "https://huggingface.co/ibm-granite/granite-switch-4.1-30b"
 ---
@@ -40,6 +40,10 @@ url: "https://huggingface.co/ibm-granite/granite-switch-4.1-30b"
 不能说七项都共享同一种cache边界：aLoRA只在其应答区间激活，普通LoRA全prompt活跃。Speech仍470M TurboCTC，七语言先转录再给语言模型，非联合音频语言训练。main移动，重现须固定4.1.2-8b/30b tag与granite-switch>=.1.2。
 
 `/v1/systemone`在vLLM.32支持choice（≤26选项）、noul、score，一次多问，context拼为单个文本块；>26选项走chat标签。API变化本身不是模型发布，**本次计更新的证据是新Decision权重及adapter组装**。
+
+### 单卡上下文与基座窗口
+
+12/20部署说明：30B官方vLLM示例用--max-model-len 32768，将运行上下文限制到32768以适配单张80GB GPU；更长上下文需--tensor-parallel-size。128K基座能力不等于该单卡示例已验证128K服务。仅文档补充，不另计新权重或新正代。
 
 ### 当前完整分数和版本冲突
 原卡完整表为JEV v.3 full public set，Overall chance-corrected；LoRA与aLoRA是两个评测版本，不能只拿更高LoRA分代表本checkpoint的aLoRA。8B完整表aLoRA62.1/LoRA64.4，30B66.2/67.6；headline却写61.9/66.1，与表有0.2/0.1差异，原样保留并待厂商解释。旧4.1.1的46.7/51.3只是旧表，不能继续标“当前”。

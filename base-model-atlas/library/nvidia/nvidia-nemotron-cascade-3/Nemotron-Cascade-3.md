@@ -1,14 +1,14 @@
 ---
 title: "Nemotron Cascade 3：把环境规模转成Agent后训练收益"
 type: model-note
-release: "2026-12-19"
+release: "2026-12-18"
 year: 2026
 topic: "13_base_model"
 status: read
 html_tabs: true
 tags: [model-note, base-model, official-source, agent-training]
 created: 2026-12-19
-updated: 2026-12-19
+updated: 2026-12-20
 ---
 
 # Nemotron Cascade 3：把环境规模转成Agent后训练收益
@@ -17,7 +17,7 @@ updated: 2026-12-19
 > Cascade3最值得关注的是在同一个Nemotron3Nano基座上扩展Agent环境与任务，再用Cascade RL和MOPD后训练；它并没有宣称重做一代预训练基座。公开表支持部分代码任务优势，同时保留明显推理和跨协议弱项。
 
 > [!warning] 首次公开日期
-> 官方HF组织activity的type=publish为UTC12/18 23:09:44.782，即北京12/19 07:09:44.782；建仓12/18 05:31:50Z不是首次公开。模型为专项支线，非Nemotron通用新正代。原卡、config、官方发布事件及结果图已归档；未找到新的完整技术报告链接，训练细节不足显式保留。
+> 12/20原卡新加官方Blog链接，博客明确Published: December18,2026，未提供时区/小时。首发字段修正为官方日级12/18，不伪造北京时间小时；HF组织type=publish UTC12/18 23:09:44.782→北京12/19 07:09:44.782仅作为后续权重公开时刻，不能继续替代最早公告。建仓12/18 05:31:50Z仍不作发布证据。模型为专项支线，非Nemotron通用新正代。原卡、config、官方发布事件及结果图已归档；未找到新的完整技术报告链接，训练细节不足显式保留。
 
 ## 基座与方法定位
 
@@ -104,3 +104,8 @@ NL2Repo55.6高于表中Qwen4的51.7；CyberGym74.5与BrowseComp70.5也不是全�
 关联：[[Topics/13_base_model/Meta_Llama/Variants/261217_Muse_Realtime_Voice/Muse-Realtime-Voice|实时前台与后台协议]]；[[Topics/13_base_model/NVIDIA_Nemotron/Variants/2612_SoloSpec/SoloSpec|草稿核验与分母]]。
 
 > 📊 相关可视化: [[cascade3_poster_zh.html|中文 Poster]]
+
+
+## 12/20官方博客与首发勘误
+
+[官方发布博客](https://research.nvidia.com/labs/nemotron/nemotron-cascade-3/)已亲读全文；Published为12/18日级、时区不明。技术报告仍明确will be released soon，并未补出完整训练配方。现有261219目录保留作最初归档路径，不代表首发日。近1M是环境与任务合计；博客未给独立新数表，原卡完整结果及弱项不变。

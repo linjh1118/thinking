@@ -1,0 +1,402 @@
+<!doctype html><html lang="zh-CN" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>官方网页响应 · 静态阅读</title><style>body{max-width:1000px;margin:40px auto;padding:0 24px;background:#0c111c;color:#dfe9fa;font:16px/1.8 sans-serif}a{color:#93caff}pre{white-space:pre-wrap;word-break:break-word}</style><style id="atlas-theme-style">
+html{color-scheme:dark}
+#atlas-theme-toggle{position:fixed;top:14px;right:18px;z-index:10000;display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:9px 14px;border:1px solid #53617b;border-radius:999px;background:#182234;color:#f1f5ff;box-shadow:0 4px 18px #0003;font:600 13px/1.2 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;cursor:pointer}
+#atlas-theme-toggle:hover{border-color:#a2b8ee}
+#atlas-theme-toggle:focus-visible{outline:3px solid #79b7ff;outline-offset:3px}
+.topbar,.crumb{padding-right:136px}
+html[data-theme="light"]{color-scheme:light;--bg:#f5f7fb;--panel:#ffffff;--panel2:#edf1f8;--line:#cbd5e1;--text:#172338;--muted:#4b5d75;--accent:#6243b5}
+html[data-theme="light"] body{background:radial-gradient(circle at 55% -10%,#dce5ff88,transparent 34%),#f5f7fb;color:#172338}
+html[data-theme="light"] #atlas-theme-toggle{background:#fff;color:#172338;border-color:#8090aa}
+html[data-theme="light"] :is(.rail,.stat,.doc,.card2,.datecard,.box,.recent-releases,.branch,.repo,.next,.control,.panel,.panel-head,.toolbar){background:#fff;color:#172338;border-color:#cbd5e1}
+html[data-theme="light"] .controls{background:#f5f7fbf2}
+html[data-theme="light"] :is(.search,.chip,.button,.ghost,.variant,select){background:#edf1f8;color:#253b5a;border-color:#bdc9da}
+html[data-theme="light"] :is(.chip.active,.button.primary){background:#304b8b;color:#fff;border-color:#304b8b}
+html[data-theme="light"] :is(.brand,.hero p,.lead,.lead2,.footnote,.team p,.meta,.stat span,.leaf time,.leaf .status,.branch-pack>summary,.lane-title,.empty,.legend,.recent-note,.recent-head p,.recent-releases details,.recent-scroll small,.rail nav a,.back,.crumb a,blockquote){color:#4b5d75}
+html[data-theme="light"] :is(.kicker,.vault,.callout-title,.recent-head h2){color:#315aa3}
+html[data-theme="light"] :is(.note a,.recent-scroll a,.recent-links a,.box a,.open){color:#2455ad}
+html[data-theme="light"] .wikilink{color:#6741a5!important}
+html[data-theme="light"] .recent-links .recent-note{color:#136344}
+html[data-theme="light"] :is(th,.recent-scroll th){background:#e5ecf6;color:#2a4162}
+html[data-theme="light"] :is(th,td,.recent-scroll th,.recent-scroll td,.branch-pack,.branch-lane){border-color:#cbd5e1}
+html[data-theme="light"] pre{background:#e9eef6;color:#25334a;border-color:#bdc9da}
+html[data-theme="light"] :is(.note p code,.note li code,code){background:#e9eef6;color:#25334a}
+html[data-theme="light"] .code-lang{color:#53657e}
+html[data-theme="light"] .callout{background:#ede7fa}
+html[data-theme="light"] .callout.tldr{background:#e1edfc}
+html[data-theme="light"] .callout.insight{background:#dcf3ee}
+html[data-theme="light"] .badge{background:#e0e9f8;color:#304b76}
+html[data-theme="light"] .leaf:before{border-color:#fff}
+html[data-theme="light"] :is(.branch-name,.team h2,.leaf:hover b){color:color-mix(in srgb,var(--team),#172338 58%)}
+html[data-theme="light"] .branch-scroll .leaf b{color:#172338}
+/* Survey tree originally used a paper palette; use a true dark first view. */
+html[data-theme="dark"] body:has(.forest){background:#0f1117;color:#e8edf6;background-image:none}
+html[data-theme="dark"] .forest :is(.team-box,.trunk a,.twig a){background:#171d28;color:#e8edf6;border-color:#3c485e}
+html[data-theme="dark"] .forest :is(.trunk,.twig){border-color:#3c485e}
+html[data-theme="dark"] body:has(.forest) .nav a{background:#171d28;color:#aec8ff;border-color:#4a5870}
+html[data-theme="light"] :is(.team-box,.grid>article,.trunk a,.twig a,.audit-main a,.audit-branch a){background:#fff;color:#253b5a;border-color:#bdc9da}
+html[data-theme="light"] :is(.lead,.lead2,.sub,.recent-releases p,.recent-status,.recent-heading>span,.lane-title,.branch-label){color:#4b5d75!important}
+html[data-theme="light"] :is(.card,.doc-card){background:#fff;color:#172338;border-color:#cbd5e1}
+html[data-theme="light"] :is(.card p,.doc-card p,.card h2,.doc-card h2){color:#253b5a}
+/* Preserve the original AgentScaler dimensions/type; only alternate colors. */
+html[data-theme="light"] .poster{background:#faf8f4;color:#30251e}
+html[data-theme="light"] .poster :is(.bottom-strip,.fig-cap){background:#f0e9df}
+html[data-theme="light"] .poster :is(p.body,.gap-box p,.stage-item p,.trick-box p,.bstrip p,.rtable td,.ood-table td,.abl-card .adesc){color:#463c34}
+html[data-theme="light"] .poster :is(.sec-head h2,.gap-box .title,.stitle,.flabel,.trick-title,.hl,.rtable td.left,.ood-table td.left,.abl-card .aname){color:#785011}
+html[data-theme="light"] .poster :is(.rtable .ours td,.ood-table .ours td,.rtable .cat td){background:#fff0cb;color:#624209}
+html[data-theme="light"] .poster :is(.rtable th,.ood-table th){background:#eadac2;color:#543a17}
+html[data-theme="light"] .poster :is(.abl-card,.formula-box){background:#f4ede3;border-color:#d8c5aa}
+html[data-theme="light"] .poster :is(.fig-cap,.bhead){color:#65584c}
+html[data-theme="light"] .poster :is(.hl,.stitle,.trick-title,.flabel){color:#785011!important}
+html[data-theme="light"] .quality-warning .callout-title{color:#805000!important}
+html[data-theme="light"] .poster :is(.backlinks a,.adelta){color:#9b5108}
+html[data-theme="light"] .poster .score-box .sub{color:#e7d9c8}
+html[data-theme="light"] .poster .score-box .num{color:#fbbf24}
+html[data-theme="light"] mjx-container,html[data-theme="light"] mjx-container *{color:#3d3026!important}
+html[data-theme="light"] mjx-container svg,html[data-theme="light"] mjx-container svg *{fill:#3d3026!important}
+@media(max-width:700px){#atlas-theme-toggle{top:10px;right:10px}.topbar{padding-top:42px;padding-right:0}.crumb{padding-top:42px;padding-right:0}}
+</style></head><body><h1>官方网页响应 · 静态阅读</h1><p>若这里只显示站点导航，原始响应为动态壳；完整正文请打开官方网页，不能视为已离线归档。</p><p><a href="https://arxiv.org/html/2612.26159v1">打开官方原文 ↗</a> · <a href="livoice-report.html.raw.txt">原始HTML响应源码（不运行脚本）</a></p><pre>LIVoice-Simul Technical Report Skip to main content Report GitHub Issue × Title: 
+Content selection saved. Describe the issue below: Description: Submit without GitHub Submit in GitHub Why HTML? Report Issue Back to Abstract Download PDF Contents Reading mode Colour theme 
+1 Introduction 
+2 Related Work 
+2.1 Cascaded and Direct Simultaneous Speech Translation 
+Playback continuity. 
+2.2 Unified and Full-Duplex Speech LLMs 
+2.3 Decoupled Thinker–Talker and Streaming Speech LLMs 
+3 Model Architecture 
+3.1 Audio Input and Thinker 
+3.2 Thinker–Talker Bridge 
+3.3 Streaming Talker and Acoustic Backend 
+Read–write control interface. 
+4 Training Data 
+4.1 Source Datasets and Automated Data Production 
+Offline translation data. 
+4.2 Constructing Streaming Translation Trajectories 
+4.3 Dataset Scale and Coverage 
+5 Training Recipe 
+5.1 Five-Stage Training Curriculum 
+5.2 Streaming Action and Speech Supervision 
+6 Streaming Inference 
+6.1 Streaming Queue Architecture 
+6.2 RelayCache: Double-Buffered Long-Stream Rollover 
+7 Evaluation Setup 
+7.1 Evaluation Target and Quality Metrics 
+7.2 Datasets, Baselines, and Inference Settings 
+7.3 Latency and Lag During Playback 
+7.4 FluentS2STBench for Playback Continuity 
+Benchmark design. 
+Grammar-Aware Pause Score (GAP). 
+7.5 Speaker Similarity and Prosody Preservation 
+8 Main Results 
+8.1 Chinese–English Translation on RealSI and ACL 60/60 
+8.2 Multilingual Translation on FLEURS 
+8.3 Streaming Latency: Response, Lag, and Completion 
+8.4 Playback Continuity on FluentS2STBench 
+8.5 Speaker Similarity and Prosody Preservation 
+9 Ablation Analysis 
+9.1 Input Chunk Size, Translation Quality, and Playback Continuity 
+9.2 Write Threshold: Latency and Quality Trade-off 
+10 Conclusion 
+Limitations and release. 
+References License: CC BY 4.0 arXiv:2612.26159v1 [cs.CL] 16 Dec 2026 
+LIVoice-Simul Technical Report Hao Guo Wenqiang Liu * Zeyang Song Haoming Li Yangjing Zhou Zihan Li Zezhong Jin Zaitian Wang Jin Li Aokai Hao Junyao Yang Zhaoyu Wang Boyu Di Zegao Yu Xinyu Yang Songqing Yang Xiaoping Lei Yuchen Song Yucheng Huang Junxuan Huang Haiman Situ Hao Fu Liang Wang Ruidong Wang Zeng Zhao \setCJKmainfont 
+FandolSong-Regular.otf[BoldFont=FandolSong-Bold.otf] 
+LIVoice-Simul Technical Report 
+0.6B and 4B End-to-End Streaming Speech-to-Speech Simultaneous Translation Models 
+Hao Guo, Wenqiang Liu * , Zeyang Song, Haoming Li, Yangjing Zhou,
+Zihan Li, Zezhong Jin, Zaitian Wang, Jin Li, Aokai Hao,
+Junyao Yang, Zhaoyu Wang, Boyu Di, Zegao Yu, Xinyu Yang,
+Songqing Yang, Xiaoping Lei, Yuchen Song, Yucheng Huang, Junxuan Huang,
+Haiman Situ, Hao Fu, Liang Wang, Ruidong Wang, Zeng Zhao 
+IEGG, Tencent 1 1 footnotetext: Corresponding author. Abstract We introduce LIVoice-Simul, an open-weight family of end-to-end streaming models for simultaneous speech-to-speech translation. The 0.6B model translates between Chinese and English, and the 4B model supports ten directions across Chinese, English, Japanese, and Korean. Both use a Thinker–Talker architecture with explicit read/write decisions. A gated bridge passes committed text and contextual states to the Talker, and a causal acoustic backend renders speech in the source speaker’s voice. A five-stage training curriculum teaches the models to maintain prosody across consecutive commits. At inference time, asynchronous queues coordinate streaming generation, RelayCache bounds the 4B model’s cache memory, and an adjustable write threshold controls startup latency without retraining. A translation can start promptly and still stall mid-phrase. We introduce FluentS2STBench , a benchmark for playback continuity covering 13 subsets of RealSI, ACL 60/60, and FLEURS. Its core metric, the Grammar-Aware Pause Score (GAP), measures excess silence in seconds per 100 non-whitespace characters. GAP allows longer pauses between sentences than within words. LIVoice-Simul 4B ranks first or second by GAP on 12 of 13 subsets and achieves the lowest GAP in both directions into Korean. It averages 23.17 ASR-BLEU across ten FLEURS directions and ranks first in speaker similarity and prosody preservation on ACL 60/60 English-to-Chinese. On RealSI, the 0.6B model delivers first audio in a median of 1.33 s for English-to-Chinese and 1.38 s for Chinese-to-English. 
+https://github.com/Tencent/LIVoice-Simul 
+https://huggingface.co/tencent/LIVoice-Simul-4B Figure 1 : FLEURS results for LIVoice-Simul 4B (purple) and baselines. Panels (a)–(f) average quality scores and median first-audio latencies across directions. Panels (g)–(j) show mean GAP on the FLEURS portion of FluentS2STBench, grouped by target language (lower is better). Seed LiveInterpret 2.0 covers only Chinese–English, so its two GAP values appear separately (Section 7 ). 
+1  Introduction 
+Simultaneous speech-to-speech translation (Simul-S2ST) must produce playable translations while the speaker is still talking. Waiting for a clause-final verb in Japanese or Korean can improve accuracy at the cost of a later start. Committing early can leave the system with no audio to play halfway through a phrase. Two systems can therefore produce the same transcript with the same first-audio latency yet differ in how often they interrupt playback. 
+Cascaded speech recognition, machine translation, and text-to-speech pipelines can propagate errors and lose speaker identity at the text interface. Incremental translation policies have been studied for text [ 1 ] and speech [ 2 , 3 ] . Moshi and Hibiki [ 4 , 5 ] synchronize speech streams at the frame level. Thinker–Talker architectures and streaming speech language models [ 6 , 7 , 8 , 9 , 10 ] can reuse pretrained language models but typically target conversational turn-taking. A simultaneous interpreter must also preserve voice and prosody across incremental translation decisions while sustaining playback over long sessions [ 11 , 12 ] . 
+We introduce LIVoice-Simul, an open-weight family of end-to-end streaming models with explicit read/write control. The 0.6B model supports Chinese–English translation, and the 4B model spans ten directions across Chinese (zh), English (en), Japanese (ja), and Korean (ko) (Table 1 ). Table 1 : Model scales and supported translation directions. Model names reflect the Thinker parameter count. 
+Model Thinker / Talker Supported directions 
+0.6B 0.6B / approx. 0.1B zh ↔ \leftrightarrow en (2 directions) 
+4B 4B / approx. 0.6B zh ↔ \leftrightarrow en, zh ↔ \leftrightarrow ja, zh ↔ \leftrightarrow ko, en ↔ \leftrightarrow ja, en ↔ \leftrightarrow ko (10 directions) 
+To reduce interruptions, we synthesize adjacent phrases together during training. To measure interruptions during playback, we introduce FluentS2STBench . It distinguishes pauses by their position in the translation. The same silence can mark a natural break between sentences or split a word in two. 
+We make three contributions. 
+• 
+Two open-weight models for simultaneous translation. We release weights and streaming inference code for both models. We adapt the Thinker–Talker architecture [ 6 , 11 ] with a gated bridge, a five-stage training curriculum, and a causal acoustic backend conditioned on the source speaker’s voice [ 13 ] . 
+• 
+FluentS2STBench and the Grammar-Aware Pause Score (GAP). We benchmark playback continuity on 13 subsets spanning four languages and ten translation directions. GAP counts only the portion of each internal pause that exceeds the allowance for its syntactic position (Section 7.4 ). 
+• 
+Streaming inference with bounded memory and adjustable latency. Both models use asynchronous queues. RelayCache bounds the 4B model’s memory use over long streams, and a write threshold lets us adjust the latency–quality trade-off without retraining. 
+Figure 1 summarizes results on the ten FLEURS directions. On FluentS2STBench, LIVoice-Simul 4B ranks first or second by GAP on 12 of 13 subsets, with the lowest GAP for both English-to-Korean and Chinese-to-Korean (Table 6 ). It also achieves the highest AutoPCP Δ \Delta on all three RealSI and ACL 60/60 subsets (Table 7 ). The 0.6B model has the lowest median first-audio latency on all five Chinese–English subsets (Table 4 ). 
+2  Related Work 
+We review simultaneous translation policies, measures of playback continuity, and speech models for streaming generation. 
+2.1  Cascaded and Direct Simultaneous Speech Translation 
+Simultaneous translation policies began with fixed prefix-to-prefix read/write schedules for text [ 1 ] and chunked speech [ 14 ] . Because fixed schedules cannot adapt to speaking-rate changes or syntactic reordering, subsequent methods learned adaptive policies via monotonic attention, information-transport criteria, and cross-attention alignments [ 15 , 16 , 17 , 18 ] . Recent streaming interpreters remove heuristic word alignments by optimizing commit timing directly with reinforcement learning over joint quality and latency rewards [ 12 , 19 , 20 , 21 ] . 
+Direct speech-to-speech translation (S2ST) models avoid the error propagation and prosody loss of cascaded ASR–MT–TTS chains through discrete-unit prediction, variational monotonic attention, and multi-task alignment [ 22 , 23 , 2 , 3 ] . Expressive systems such as SeamlessExpressive [ 2 ] and TransVIP [ 24 ] preserve cross-lingual timbre, prosody, and isochrony, while earlier Simul-S2ST models relied on offline pipelines, single-voice canonical synthesis (StreamSpeech [ 3 ] ), or short segmented utterances. Recent LLM-based Simul-S2ST systems unlock test-time streaming over offline speech LLMs [ 25 ] or supervise explicit incremental commit trajectories with adjustable latency [ 11 , 26 ] . LIVoice-Simul also supervises explicit read/write trajectories, pairing them with multi-phrase prosody-continuous target synthesis so commit boundaries do not insert acoustic pauses across ten zh, en, ja, and ko directions. Playback continuity. 
+NaturalFlow [ 27 ] measures the fraction of time spent in silence between speech onset and offset. This silence ratio can be identical for two translations with pauses in different places. GAP incorporates pause position by assigning separate tolerances to word interiors, tightly connected syntactic units, phrase boundaries, and sentence boundaries (Section 7.4 ). 
+2.2  Unified and Full-Duplex Speech LLMs 
+Unified speech–text LLMs combine audio perception and speech generation inside one decoder-only backbone. Early sequential and turn-interleaved prototypes [ 28 , 29 ] gave way to large-scale speech–text pretraining over compact semantic or patched residual-quantization tokenizers, pairing audio perception with interleaved text–audio generation in GLM-4-Voice, Kimi-Audio, Step-Audio 2, and MiMo-Audio [ 30 , 31 , 32 , 33 ] . 
+Full-duplex multistream architectures process input and output audio synchronously. Moshi [ 4 ] pairs time-aligned inner-monologue text prefixing with a hierarchical codec decoder over parallel residual-quantization streams, and StepAudio 3 Realtime [ 34 ] coordinates continuous duplex streams with parallel reasoning. Extending frame-synchronous decoding to Simul-S2ST, Hibiki [ 5 ] and Hibiki-Zero [ 19 ] enable batchable, voice-preserving interpretation (with Hibiki-Zero replacing synthetic alignments with reinforcement learning), while FAST-CAP [ 35 ] separates lexical speech encoding from neural codec streams to curb perception–generation interference. Eliminating module boundaries simplifies frame synchronization, but modeling cross-lingual translation and multi-codebook acoustics in one backbone restricts reuse of pretrained multilingual LLMs, increases per-frame decoding cost, and ties semantic alignment to codec frame rates. LIVoice-Simul instead separates cross-lingual translation and commit timing (Thinker) from speech-unit generation (Talker) and causal waveform rendering, preserving pretrained multilingual LLM capacity with exact handoffs at commit boundaries. 
+2.3  Decoupled Thinker–Talker and Streaming Speech LLMs 
+Decoupled speech LLMs keep a text-centric LLM backbone for semantic reasoning and route its contextual representations to a dedicated streaming speech generator. Spoken dialogue and omni-modal systems connect LLM backbones to streaming decoders via non-autoregressive connectionist temporal classification (CTC) heads, gated fusion of hidden states and lexical embeddings, chunk-level duplex state prediction, or shared millisecond timelines, as in LLaMA-Omni, LLaMA-Omni 2, Freeze-Omni, and MiniCPM-o 4.5 [ 36 , 8 , 9 , 10 ] . Qwen2.5-Omni [ 6 ] and Qwen3-Omni [ 7 ] formalize this Thinker–Talker factorization by combining block-wise streaming encoders with an autoregressive Talker and low-latency causal waveform decoding. 
+Live interpretation requires aligning incremental translation commits with continuous, voice-preserving acoustics. Causal flow-matching decoders over discrete speech units such as Fun-CosyVoice 3 [ 13 ] provide zero-shot multilingual voice rendering, while dedicated interpreters pair end-to-end voice preservation with multi-turn reinforcement learning (Seed LiveInterpret 2.0 [ 12 ] ) or couple Thinker–Talker translation with explicit commit supervision and multi-layer hidden-state fusion (SimulS2ST-Omni [ 11 ] and S3-S2ST [ 26 ] ). Unlike conversational speech LLMs tuned for turn-taking, LIVoice-Simul binds the Thinker–Talker interface strictly to irrevocable translation commits via a dual-path gated bridge and a learned turn-return signal, anchoring causal Fun-CosyVoice 3 rendering directly to source reference speech rather than target-mel self-feedback [ 11 ] . 
+3  Model Architecture 
+Both LIVoice-Simul 0.6B and LIVoice-Simul 4B use a unified streaming Thinker–Talker architecture (Figure 2 ). A streaming audio encoder and projector pass source speech chunks into a Thinker , which emits interleaved WAIT / WRITE decisions and incremental target text. A Dual-Path Gating Bridge routes committed tokens and Thinker hidden states to an autoregressive Talker , and a causal acoustic backend renders target speech in the source speaker’s voice. Following Qwen2.5-Omni [ 6 ] and SimulS2ST-Omni [ 11 ] , we adopt this decoupled layout over unified multistream decoding [ 4 , 5 ] to separate cross-lingual translation from dense speech-unit generation. Figure 2 : Unified streaming Thinker–Talker architecture shared by LIVoice-Simul 0.6B and LIVoice-Simul 4B, comprising the streaming audio encoder, Thinker, Dual-Path Gating Bridge, autoregressive Talker, and causal acoustic backend conditioned on reference speech. Sections 3.1 – 3.3 specify the backbones for both configurations. 
+3.1  Audio Input and Thinker 
+In both scales, a causal Voxtral Realtime encoder [ 37 ] and an audio projector map incoming speech in 640 ms base chunks into Thinker space. At inference time, an integer chunk multiplier m m sets the decision step x t x_{t} to 640 ​ m 640m ms (Section 7 ). The Thinker uses Qwen3-0.6B for bilingual zh ↔ \leftrightarrow en deployment and Qwen3.5-4B for ten-direction deployment across zh, en, ja, and ko. Qwen3.5-4B interleaves full-attention layers with Gated DeltaNet linear-attention layers [ 38 ] . Conditioned on the observed source prefix x 1 , … , x t x_{1},\dots,x_{t} and prior commits, the Thinker decides at each step boundary whether to wait for more audio or commit an incremental target text segment. 
+3.2  Thinker–Talker Bridge 
+Following prior Thinker–Talker interfaces [ 6 , 8 , 11 ] , the Dual-Path Gating Bridge passes Thinker representations to the Talker strictly at committed WRITE positions. Let m i ∈ { 0 , 1 } m_{i}\in\{0,1\} denote the commit mask, with m i = 1 m_{i}=1 on committed translation tokens and m i = 0 m_{i}=0 on WAIT , audio, and control steps. At step i i with Thinker hidden state 𝐡 i \mathbf{h}_{i} and committed token y i y_{i} , the Bridge projects both streams into Talker space and applies gated residual fusion: 
+𝐠 i = ϕ hid ​ ( 𝐡 i ) , 𝐭 i = 𝐖 t ​ 𝐄 lex ​ ( y i ) , 𝐩 i = [ 𝐠 i ; 𝐭 i ] , \mathbf{g}_{i}=\phi_{\mathrm{hid}}(\mathbf{h}_{i}),\qquad\mathbf{t}_{i}=\mathbf{W}_{t}\mathbf{E}_{\mathrm{lex}}(y_{i}),\qquad\mathbf{p}_{i}=[\mathbf{g}_{i};\,\mathbf{t}_{i}], (1) 
+𝐜 i = m i ⋅ RMSNorm ⁡ ( 𝐠 i + σ ⁡ ( 𝐖 g ​ 𝐩 i ) ⊙ 𝐭 i ) , \mathbf{c}_{i}=m_{i}\cdot\mathrm{RMSNorm}\!\Big(\mathbf{g}_{i}+\sigma(\mathbf{W}_{g}\mathbf{p}_{i})\odot\mathbf{t}_{i}\Big), (2) 
+where ϕ hid ​ ( ⋅ ) \phi_{\mathrm{hid}}(\cdot) is a gated hidden-state projection, 𝐄 lex ​ ( y i ) \mathbf{E}_{\mathrm{lex}}(y_{i}) looks up y i y_{i} in a dedicated lexical embedding table decoupled from the Thinker, σ ⁡ ( ⋅ ) \sigma(\cdot) is the element-wise sigmoid gate over 𝐩 i \mathbf{p}_{i} , ⊙ \odot denotes element-wise multiplication, and RMSNorm \mathrm{RMSNorm} denotes root mean square normalization. Retaining 𝐠 i \mathbf{g}_{i} as the residual trunk preserves cross-lingual context, while the gated lexical update supplies explicit word identity. Masking non-commit positions ( m i = 0 m_{i}=0 ) keeps WAIT and control steps out of Talker conditioning. 
+3.3  Streaming Talker and Acoustic Backend 
+For each committed segment, an autoregressive Qwen3-based Talker (approx. 0.1B in 0.6B and approx. 0.6B in 4B) generates finite scalar quantization (FSQ) speech units without a fixed unit-to-word ratio. At non-final segment boundaries, the Talker emits a learned FILL token to hand control back to the Thinker without passing through the Bridge. Downstream, the causal Fun-CosyVoice 3 Flow Matching decoder and HiFT vocoder [ 13 ] render these units into target speech conditioned on reference speech extracted directly from arrived source chunks ( x 1 , … , x t x_{1},\dots,x_{t} ). Read–write control interface. 
+Three control tokens coordinate the incremental loop in Figure 2 . WAIT defers translation so the Thinker ingests the next source chunk x t + 1 x_{t+1} (dashed left loop). WRITE commits an irrevocable target text segment ( y i , 𝐡 i ) (y_{i},\mathbf{h}_{i}) across the Bridge to the Talker. FILL terminates non-final Talker speech-unit emission and returns control to the Thinker for the next chunk decision (dashed right loop). Section 6 describes the streaming queue schedule and bounded-memory runtime serving. 
+4  Training Data 
+Both LIVoice-Simul configurations train on three supervision sources across Chinese, English, Japanese, and Korean: multilingual TTS pairs, offline speech-to-text translation (S2TT) and S2ST datasets, and prosody-continuous streaming translation trajectories. 
+4.1  Source Datasets and Automated Data Production 
+We standardize offline data production into a modular pipeline that processes open-source, web-collected, and synthetic audio across all ten directions (Figure 3 ). For the multilingual TTS dataset, which covers read and conversational speech, we resample recordings to 16 kHz mono and encode them into single-codebook FSQ speech units paired with transcripts. Figure 3 : Automated production of offline speech translation data. Source audio paired with cross-checked target text forms an S2TT pair; the S2ST branch synthesizes target speech conditioned on source-speaker reference speech and encodes it into discrete FSQ units. Offline translation data. 
+Web-collected audio passes through denoising, loudness normalization, and speaker segmentation before transcription. Multiple ASR models transcribe each segment independently, and we retain audio–transcript pairs that pass cross-ASR consensus and quality filters. Candidate translations from multiple MT models are cross-checked to select target text, forming S2TT pairs. For S2ST, a cross-lingual TTS synthesizer renders target speech conditioned on the selected text and source-speaker reference speech, which is encoded into FSQ units to form source-audio, target-text, and target-unit triples. The S2ST pool also includes same-language pairs and noise-only audio paired with empty translations so the model remains silent on non-speech input. 
+4.2  Constructing Streaming Translation Trajectories 
+Fixed-interval splitting breaks phrases mid-constituent or forces translation before sufficient source context arrives. Instead, an LLM rewrites each offline translation into simultaneous-delivery phrases and marks the minimum source prefix required for each phrase. Forced alignment maps these phrase boundaries onto 640 ms base source-audio windows, labeling a window WRITE when a phrase becomes ready and WAIT otherwise. 
+Because the model commits translations phrase by phrase, synthesized target speech must flow smoothly across adjacent commits rather than resetting prosody at each boundary. We synthesize consecutive phrases together in a multi-phrase run and align the resulting speech units back to their respective commits. Conditioning each run on source reference speech while anchoring subsequent runs to preceding target speech aligns training acoustics with continuous, voice-consistent streaming delivery. We filter synthesized trajectories by content accuracy, duration, and onset alignment at each commit boundary. 
+4.3  Dataset Scale and Coverage 
+Across four languages and ten directions, training draws on four task-aligned pools corresponding to Stages 1–5 of the curriculum (Section 5 ): 
+• 
+Multilingual TTS (Stages 1 and 3; approx. 191,000 hours): Covers read and conversational recordings across Chinese, English, Japanese, and Korean encoded into single-codebook FSQ units with transcripts for Talker pretraining and Bridge alignment. 
+• 
+Offline S2TT (Stage 2; approx. 170,000 hours): Spans the ten-direction multilingual pool, approx. 10% larger than the offline S2ST pool, for multilingual speech understanding and offline text translation. 
+• 
+Offline S2ST (Stage 4; approx. 154,000 hours / 88M sentence pairs): Weights the eight Japanese and Korean directions at 72% (and zh ↔ \leftrightarrow en at 28%) to strengthen translation across divergent word orders, supplemented with same-language pairs and noise-only examples for joint text and speech-unit prediction. 
+• 
+Streaming Trajectories (Stage 5; approx. 16,000 hours / 10.1M sentence pairs): Comprises source speech across Chinese, English, Japanese, and Korean with matching target speech over 640 ms base chunks to supervise incremental read/write decisions and streaming synthesis. 
+5  Training Recipe 
+5.1  Five-Stage Training Curriculum 
+Both LIVoice-Simul 0.6B and LIVoice-Simul 4B follow the same five-stage curriculum over the datasets in Section 4 , with 0.6B trained on the zh ↔ \leftrightarrow en subset and 4B trained across all ten directions. Stages 1 and 2 train speech synthesis and offline translation independently; Stages 3 and 4 align the Thinker and Talker across the Bridge; and Stage 5 adapts the full pipeline to streaming translation via Low-Rank Adaptation (LoRA). This staging preserves pretrained translation capacity across all supported directions. Across all five stages, the Voxtral Realtime encoder, Talker lexical embedding table, and Fun-CosyVoice 3 acoustic backend remain frozen: 
+• 
+Stage 1 (TTS pretraining): Trains the Talker on TTS data to predict FSQ target speech units from text. 
+• 
+Stage 2 (Offline S2TT pretraining): Jointly trains the audio projector and Thinker on offline S2TT pairs to build speech understanding and text translation. 
+• 
+Stage 3 (Bridge alignment on TTS): Connects the Stage 1 Talker to the Stage 2 Thinker while keeping the Thinker and audio projector frozen. Training warms up the gated Bridge on TTS units, then jointly updates the Bridge and Talker. 
+• 
+Stage 4 (Offline S2ST): Warms up the gated Bridge on cross-lingual S2ST triples, then jointly trains the audio projector, Thinker, Bridge, and Talker on offline S2ST. 
+• 
+Stage 5 (Streaming adaptation): Freezes the audio projector and backbone weights, and trains Thinker and Talker LoRA adapters, the gated Bridge, and streaming control-token embeddings on streaming trajectories covering read/write actions, incremental text, and speech units. 
+5.2  Streaming Action and Speech Supervision 
+Stage 5 uses the trajectories from Section 4.2 to jointly supervise read/write timing, incremental translation, and speech synthesis. Given the observed source prefix and prior translation context, the Thinker learns when to wait or commit and which tokens to emit; the Talker predicts FSQ units from the Bridge states and yields via FILL . 
+Decision boundaries remain decoupled from acoustic pauses. WAIT requests additional source audio without inserting silence, consecutive WRITE commits share continuous target speech across boundaries, and FILL returns control immediately once a segment’s speech units finish. Stage 5 minimizes the sum of cross-entropy losses over read/write actions, incremental text, and speech units, yielding a commit-aligned streaming loop served over asynchronous queues at inference time (Section 6 ). 
+6  Streaming Inference 
+Real-time Simul-S2ST requires low first-audio latency, stall-free playback, and stable voice rendering over unbounded sessions. Both LIVoice-Simul models run the unified Thinker–Talker pipeline over decoupled asynchronous queues that absorb inter-stage rate mismatches, and the hybrid 4B model additionally uses RelayCache to bound Thinker cache memory over long sessions. 
+6.1  Streaming Queue Architecture 
+Runtime execution connects four asynchronous stages operating at different cadences: continuous audio ingestion, bursty phrase translation, steady speech-unit generation, and continuous waveform playout. Explicit queues between stages absorb rate mismatches and prevent pipeline stalls or playback underruns. 
+At ingestion, a front-end queue buffers incoming audio packets after leading voice activity detection (VAD) gating and packs them into fixed-cadence decision chunks (integer multiples of the 640 ms base unit) for the audio encoder and Thinker. Buffering isolates arrival jitter and feeds a steady causal grid into the interleaved WAIT / WRITE loop (Section 5 ) under a configurable write threshold (Section 9 ). 
+Thinker commits arrive in irregular bursts: WAIT emits nothing, whereas WRITE produces variable-length phrases. A Thinker-to-Talker handoff queue stages each committed phrase as fused Bridge conditioning segments (Section 3 ). The Talker drains these segments into FSQ speech units, emitting FILL to return control to the Thinker between segments and reserving the end-of-sequence token ( EOS ) for source completion. Downstream, a speech-token queue feeds units into the causal Fun-CosyVoice 3 Flow Matching decoder and HiFT vocoder [ 13 ] . Progressive hop scheduling starts with short initial blocks for fast startup and switches to larger blocks thereafter to sustain smooth playout. 
+6.2  RelayCache: Double-Buffered Long-Stream Rollover 
+Extended sessions exhaust naive streaming caches once history exceeds the trained context window. Pure-Transformer eviction schemes such as sliding windows and attention sinks [ 39 , 40 ] prune softmax key–value (KV) caches, whereas the hybrid Qwen3.5-4B Thinker interleaves full attention with Gated DeltaNet linear-attention layers [ 38 ] whose fixed-shape recurrent states compress the entire prefix and cannot evict stale interior history in place. Hard resets sever discourse context, and periodic full-prefix recomputation [ 11 ] stalls live output. 
+To bound runtime memory across the hybrid Qwen3.5-4B layers without recomputation stalls, our serving engine introduces RelayCache . RelayCache serves only the hybrid 4B model; the pure-Transformer 0.6B Thinker does not use RelayCache. RelayCache maintains two weight-sharing Thinker buffers: an active buffer serving live decoding and a shadow buffer warmed in parallel. As the active buffer approaches capacity, the shadow buffer initializes from pinned prefix anchors (the system prompt) and mirrors incoming turns, retaining recent context while omitting stale interior history from both KV caches and recurrent states. Strictly between decision steps at a sentence boundary, and never mid- WRITE , RelayCache swaps atomically to the shadow buffer, retires the old buffer, and re-anchors positional indices contiguously. 
+Downstream synthesis follows the same bounded-memory invariant. The Talker executes over a bounded local cache anchored to its sequence prefix, and the Fun-CosyVoice 3 backend [ 13 ] synthesizes over bounded local acoustic windows conditioned directly on source reference speech rather than target-mel self-feedback [ 11 ] , preventing feedback accumulation across commits. 
+7  Evaluation Setup 
+7.1  Evaluation Target and Quality Metrics 
+We transcribe the translated speech and compare the transcript with the reference translation using ASR-BLEU (n-gram overlap) and ASR-COMET (semantic similarity). Our scoring protocol specifies Qwen3-ASR for Chinese, Japanese, and Korean target speech and Whisper for English target speech. 
+The 0.6B evaluation covers five subsets: RealSI [ 41 ] en → \rightarrow zh and zh → \rightarrow en, ACL 60/60 [ 42 ] en → \rightarrow zh, and the two FLEURS [ 43 ] zh ↔ \leftrightarrow en directions. The 4B evaluation adds eight FLEURS directions pairing zh and en with ja and ko, spanning all ten FLEURS directions. On all shared subsets, both models are evaluated on the same quality, latency, and continuity metrics. 
+7.2  Datasets, Baselines, and Inference Settings 
+We parameterize the input chunk duration as 640 ​ m 640m ms, where m ∈ { 1 , 2 , 3 } m\in\{1,2,3\} corresponds to 640, 1,280, and 1,920 ms. Main results use m = 1 m=1 for LIVoice-Simul 0.6B and m = 3 m=3 for LIVoice-Simul 4B. For 4B, read/write decisions use argmax decoding on the five zh ↔ \leftrightarrow en subsets and a write threshold of τ = 0.2 \tau=0.2 on the eight Japanese and Korean FLEURS directions. Ten-direction macro-averages weight all ten FLEURS directions equally and cover systems evaluated on all ten directions. 
+External baselines include SimulS2ST-Omni [ 11 ] , Qwen3.8-LiveTranslate-Flash-Realtime [ 44 ] (hereafter Qwen3.8-LiveTranslate), GPT-Realtime-Translate [ 45 ] , and Seed LiveInterpret 2.0 [ 12 ] , evaluated via the Volcengine simultaneous interpretation API. Seed LiveInterpret 2.0 covers the five zh ↔ \leftrightarrow en subsets and is excluded from ten-direction averages. Its FLEURS quality scores use one recording per reference sentence. Qwen3.8-LiveTranslate runs with real-time voice cloning and default speaker detection settings (threshold 0.5, silence duration 2,500 ms). In tables, dashes for 0.6B on Japanese or Korean directions mark unsupported directions; other dashes mark unavailable measurements. 
+7.3  Latency and Lag During Playback 
+We report sentence-level medians for three timing metrics: first-audio latency (start time of the first translated speech segment relative to source onset), Length-Adaptive Average Lagging at beginning-of-word timestamps (LAAL-BOW) (ongoing playback lag relative to the source timeline), and completion offset (end time of the final translated segment relative to source end). Together, these capture initial responsiveness, mid-utterance tracking, and tail completion. 
+Both LIVoice-Simul models report local computation-aware medians: 0.6B measurements include online per-chunk vocoding, and 4B measurements allocate utterance-level vocoding time across segments proportionally to token count. API baselines report end-to-end timing including network and server latency. For Qwen3.8-LiveTranslate and GPT-Realtime-Translate, first-audio latency times the arrival of the first retained audio packet relative to source onset, excluding leading noise packets, while LAAL-BOW and completion offset use the playback timeline. For Seed LiveInterpret 2.0, we report median first-audio latency, LAAL-BOW, and completion offset on all five zh ↔ \leftrightarrow en subsets; Figure 1 averages direction medians separately over the two zh ↔ \leftrightarrow en FLEURS directions and the other eight directions. 
+7.4  FluentS2STBench for Playback Continuity 
+Listeners rely on continuous playback in simultaneous speech-to-speech translation, yet existing evaluations lack a metric that separates mid-utterance playback interruptions from natural pauses. Benchmark design. 
+FluentS2STBench measures interruptions after translated speech begins. Each of its 13 subsets pairs a dataset with a translation direction. RealSI contributes two Chinese–English directions, ACL 60/60 contributes English-to-Chinese, and FLEURS contributes all ten directions in Table 1 . We compare systems within each subset, since the number of characters needed to express a phrase varies across languages. Grammar-Aware Pause Score (GAP). 
+We use voice activity detection to locate internal pauses on the playback timeline, including waits between translated segments. We exclude initial waiting time and trailing silence. We align pauses to the target transcript to determine their syntactic position. The allowance is 0.15 s within a word, 0.30 s within a tightly connected syntactic unit, 0.50 s at a phrase or clause boundary, and 1.00 s between sentences. For example, a 0.80 s pause contributes 0.65 s of excess silence within a word, 0.30 s at a clause boundary, and zero between sentences. 
+For each system and subset, we pool excess silence across valid utterances and report seconds of excess silence per 100 non-whitespace characters. 
+GAP = 100 ​ ∑ i ∈ 𝒱 ∑ j max ⁡ ( 0 , p i ​ j − τ i ​ j ) ∑ i ∈ 𝒱 N i . \mathrm{GAP}=\frac{100\sum_{i\in\mathcal{V}}\sum_{j}\max(0,p_{ij}-\tau_{ij})}{\sum_{i\in\mathcal{V}}N_{i}}. 
+Here 𝒱 \mathcal{V} contains utterances with valid speech and pause measurements, p i ​ j p_{ij} is the duration of pause j j in utterance i i , τ i ​ j \tau_{ij} is its tolerance, and N i N_{i} counts non-whitespace characters in the target transcript. Utterances with no excess silence still contribute to the denominator. Lower GAP means less excess silence per 100 characters. 
+Figure 1 averages FLEURS GAP values over directions with the same target language, weighting each direction equally. Seed LiveInterpret 2.0 covers only the two Chinese–English directions on FLEURS, so we show its scores separately. 
+7.5  Speaker Similarity and Prosody Preservation 
+We evaluate LIVoice-Simul 4B acoustic fidelity on the RealSI and ACL 60/60 subsets ( m = 3 m=3 , argmax decoding). Generated speech segments are concatenated without playback waiting intervals so these metrics isolate voice quality from playback continuity (Section 7.4 ). 
+SIM-o quantifies speaker embedding similarity as the mean cosine similarity between source and generated speech embeddings extracted by Microsoft’s wavlm-base-plus-sv model [ 46 ] . Audio is converted to 16 kHz mono, using up to the first 30 s of each recording; higher SIM-o indicates closer timbre preservation. 
+AutoPCP Δ \Delta quantifies cross-lingual prosodic consistency using the Automatic Prosodic Consistency Protocol (AutoPCP) model AutoPCP-multilingual-v2 [ 2 ] via the official Stopes implementation (layer 9 of XLSR-53, averaged over both pair orders). Letting C ⁡ ( x , y ) C(x,y) denote this symmetric score for source x x and output y y , we compute over N N valid pairs: 
+Δ AutoPCP = 1 N ​ ∑ i = 1 N [ C ⁡ ( x i , y i ) − C ⁡ ( x π ⁡ ( i ) , y i ) ] , \Delta_{\mathrm{AutoPCP}}=\frac{1}{N}\sum_{i=1}^{N}\left[C(x_{i},y_{i})-C(x_{\pi(i)},y_{i})\right], 
+where π ⁡ ( i ) \pi(i) selects a fixed mismatched source utterance from a different talk in the same dataset when available. Higher positive values indicate stronger prosodic transfer relative to the mismatched control. Both SIM-o and AutoPCP Δ \Delta are averaged within each subset. External acoustic scores for GPT-Realtime-Translate, Qwen3.8-LiveTranslate (voice-cloning mode), and Seed LiveInterpret 2.0 (voice-cloning mode) are evaluated on the same three subsets. 
+8  Main Results 
+We evaluate LIVoice-Simul 0.6B and LIVoice-Simul 4B across translation quality, streaming latency, and playback continuity, alongside speaker similarity and prosody preservation for 4B, following the protocol in Section 7 . Throughout the discussion, we refer to our models as 0.6B and 4B and compare them against SimulS2ST-Omni [ 11 ] , Qwen3.8-LiveTranslate [ 44 ] , GPT-Realtime-Translate [ 45 ] , and Seed LiveInterpret 2.0 [ 12 ] . Translation quality and GAP results for 0.6B, SimulS2ST-Omni, and Seed LiveInterpret 2.0 cover the five zh ↔ \leftrightarrow en subsets (RealSI en → \rightarrow zh, RealSI zh → \rightarrow en, ACL 60/60 en → \rightarrow zh, and FLEURS zh ↔ \leftrightarrow en); results for 4B, Qwen3.8-LiveTranslate, and GPT-Realtime-Translate additionally cover the eight FLEURS directions involving Japanese or Korean. Bold entries denote the best score per subset and metric. 
+8.1  Chinese–English Translation on RealSI and ACL 60/60 
+Table 2 reports ASR-BLEU and ASR-COMET on RealSI and ACL 60/60, with Qwen3.8-LiveTranslate evaluated in real-time voice-cloning mode on all three subsets. Scaling from 0.6B to 4B raises ASR-BLEU by 3.23, 4.04, and 2.86 points across RealSI en → \rightarrow zh, RealSI zh → \rightarrow en, and ACL 60/60 en → \rightarrow zh, alongside ASR-COMET gains on every subset. Table 2 : Chinese–English translation quality on RealSI and ACL 60/60 (ASR-BLEU and ASR-COMET; higher is better). LIVoice-Simul 4B ranks first in ASR-COMET on RealSI en → \rightarrow zh and top three across all three subsets. Shaded rows denote our models. 
+RealSI en → \rightarrow zh RealSI zh → \rightarrow en ACL en → \rightarrow zh 
+System ASR-BLEU ASR-COMET ASR-BLEU ASR-COMET ASR-BLEU ASR-COMET 
+LIVoice-Simul 0.6B 23.90 0.7446 15.40 0.7142 40.22 0.7648 
+LIVoice-Simul 4B 27.13 0.7785 19.44 0.7475 43.08 0.8094 
+SimulS2ST-Omni 25.24 0.7126 20.44 0.7340 46.47 0.7670 
+Qwen3.8-LiveTranslate 25.69 0.7716 21.00 0.7774 44.21 0.8202 
+GPT-Realtime-Translate 23.13 0.7014 15.43 0.7229 34.01 0.7274 
+Seed LiveInterpret 2.0 28.98 0.7769 22.38 0.7634 47.74 0.8041 
+Among all six systems in Table 2 , 4B ranks first in ASR-COMET (0.7785) and second in ASR-BLEU (27.13) on RealSI en → \rightarrow zh. It ranks second in ASR-COMET on ACL 60/60 en → \rightarrow zh (0.8094) and third on RealSI zh → \rightarrow en (0.7475), placing among the top three systems in semantic quality across all three core subsets. 
+8.2  Multilingual Translation on FLEURS 
+Table 3 reports ASR-BLEU and ASR-COMET across all ten FLEURS directions. Both 0.6B and 4B appear on zh ↔ \leftrightarrow en, while ten-direction macro-averages cover the three systems evaluated on all ten directions (4B, Qwen3.8-LiveTranslate, and GPT-Realtime-Translate). Table 3 : Spoken translation quality across ten FLEURS directions. Upper panel: ASR-BLEU; lower panel: ASR-COMET (higher is better). LIVoice-Simul 4B reaches 23.17 mean ASR-BLEU and 0.8356 mean ASR-COMET, outperforming GPT-Realtime-Translate on every direction. 
+(a) ASR-BLEU ↑ \uparrow 
+Direction LIVoice-Simul SimulS2ST- Omni Qwen3.8- LiveTranslate GPT-Realtime- Translate Seed LiveInterpret 2.0 
+0.6B 4B 
+en → \rightarrow zh 30.18 35.47 34.91 38.78 25.20 40.23 
+zh → \rightarrow en 14.35 17.85 16.33 23.86 16.97 22.41 
+en → \rightarrow ja — 25.39 — 26.39 16.64 — 
+en → \rightarrow ko — 23.40 — 23.13 11.68 — 
+zh → \rightarrow ja — 20.27 — 20.60 15.12 — 
+zh → \rightarrow ko — 16.86 — 17.99 10.31 — 
+ja → \rightarrow zh — 27.07 — 28.00 19.97 — 
+ja → \rightarrow en — 19.28 — 21.13 15.12 — 
+ko → \rightarrow zh — 27.90 — 31.31 21.23 — 
+ko → \rightarrow en — 18.25 — 23.89 17.86 — 
+Ten-direction mean — 23.17 — 25.51 17.01 — 
+(b) ASR-COMET ↑ \uparrow 
+Direction LIVoice-Simul SimulS2ST- Omni Qwen3.8- LiveTranslate GPT-Realtime- Translate Seed LiveInterpret 2.0 
+0.6B 4B 
+en → \rightarrow zh 0.7591 0.8254 0.7789 0.8388 0.6429 0.8327 
+zh → \rightarrow en 0.7589 0.8123 0.7665 0.8492 0.7882 0.8338 
+en → \rightarrow ja — 0.8572 — 0.8871 0.7277 — 
+en → \rightarrow ko — 0.8640 — 0.8787 0.6666 — 
+zh → \rightarrow ja — 0.8570 — 0.8780 0.7596 — 
+zh → \rightarrow ko — 0.8474 — 0.8636 0.6930 — 
+ja → \rightarrow zh — 0.8224 — 0.8314 0.6963 — 
+ja → \rightarrow en — 0.8288 — 0.8493 0.7835 — 
+ko → \rightarrow zh — 0.8169 — 0.8331 0.6923 — 
+ko → \rightarrow en — 0.8245 — 0.8583 0.8008 — 
+Ten-direction mean — 0.8356 — 0.8568 0.7251 — 
+Across all ten FLEURS directions, 4B ranks second in both ten-direction macro-average ASR-BLEU (23.17) and ASR-COMET (0.8356), outperforming GPT-Realtime-Translate on every direction in both metrics. On the eight Japanese and Korean directions, 4B ranks first in en → \rightarrow ko ASR-BLEU (23.40) and second on the other seven directions, staying within 0.33–1.00 ASR-BLEU of Qwen3.8-LiveTranslate on zh → \rightarrow ja, ja → \rightarrow zh, and en → \rightarrow ja while trailing by 5.64 ASR-BLEU on ko → \rightarrow en (18.25 vs. 23.89). Its ASR-COMET ranks second on all eight directions (0.8169–0.8640). 
+On the two zh ↔ \leftrightarrow en FLEURS directions, 4B ranks third among all six systems on both ASR-BLEU and ASR-COMET, behind Qwen3.8-LiveTranslate and Seed LiveInterpret 2.0 (40.23/22.41 ASR-BLEU and 0.8327/0.8338 ASR-COMET). Relative to 0.6B, 4B improves ASR-BLEU by 5.29 points on en → \rightarrow zh and 3.50 points on zh → \rightarrow en, confirming consistent quality gains across the LIVoice-Simul family. 
+8.3  Streaming Latency: Response, Lag, and Completion 
+Table 4 summarizes median first-audio latency, LAAL-BOW, and completion offset on the five shared zh ↔ \leftrightarrow en subsets, and Table 5 covers the eight FLEURS directions involving Japanese or Korean. Table 4 : Streaming latency on five zh ↔ \leftrightarrow en subsets (seconds; lower is better). Each cell lists sentence-level medians for first-audio latency / LAAL-BOW / completion offset. LIVoice-Simul 0.6B achieves the lowest first-audio median on all five subsets and the lowest LAAL-BOW on four. 
+Dataset / direction LIVoice-Simul SimulS2ST- Omni Qwen3.8- LiveTranslate GPT-Realtime- Translate Seed LiveInterpret 2.0 
+0.6B 4B 
+RealSI en → \rightarrow zh 1.333 2.258 3.407 2.487 3.144 3.895 3.531 3.780 4.350 4.420 4.521 6.231 2.428 2.924 4.312 2.798 2.644 2.556 
+RealSI zh → \rightarrow en 1.376 2.378 3.846 2.522 2.984 3.972 3.622 3.737 4.447 4.099 4.459 6.253 2.460 2.812 3.627 2.572 2.511 2.601 
+ACL en → \rightarrow zh 1.282 2.145 2.858 2.425 2.951 3.421 3.450 3.725 4.199 4.481 4.452 5.422 2.464 2.778 3.472 2.758 2.818 2.698 
+FLEURS en → \rightarrow zh 2.075 3.011 3.175 4.221 4.028 3.767 3.494 4.084 3.729 5.344 5.335 5.361 3.329 3.764 3.728 4.446 4.180 3.849 
+FLEURS zh → \rightarrow en 3.196 4.143 4.466 4.516 4.406 3.269 5.427 6.199 6.434 5.455 5.194 4.435 4.412 3.785 2.439 5.169 4.184 2.667 
+Across all five zh ↔ \leftrightarrow en subsets, 0.6B ( m = 1 m=1 ) delivers the lowest median first-audio latency among all six systems: 1.333 s on RealSI en → \rightarrow zh, 1.376 s on RealSI zh → \rightarrow en, 1.282 s on ACL 60/60 en → \rightarrow zh, 2.075 s on FLEURS en → \rightarrow zh, and 3.196 s on FLEURS zh → \rightarrow en. It also attains the lowest LAAL-BOW on four of the five subsets (2.145–3.011 s). Under its m = 3 m=3 configuration, 4B holds 2.425–2.522 s first-audio medians on RealSI and ACL 60/60 and cuts FLEURS zh → \rightarrow en completion offset from 4.466 s (0.6B) to 3.269 s. Table 5 : Streaming latency on eight FLEURS directions involving Japanese or Korean (seconds; lower is better; first-audio latency / LAAL-BOW / completion offset). LIVoice-Simul 4B leads first-audio latency on seven of eight directions, LAAL-BOW on six, and completion offset on all eight. 
+Direction LIVoice-Simul 4B Qwen3.8-LiveTranslate GPT-Realtime-Translate 
+en → \rightarrow ja 2.800 / 4.480 / 5.275 5.532 / 5.867 / 8.235 5.299 / 5.848 / 7.380 
+en → \rightarrow ko 4.723 / 5.163 / 5.353 5.418 / 5.641 / 6.763 5.145 / 5.713 / 6.498 
+zh → \rightarrow ja 4.368 / 4.401 / 3.557 5.535 / 5.559 / 6.306 5.529 / 5.164 / 4.718 
+zh → \rightarrow ko 4.792 / 4.829 / 3.554 5.877 / 5.414 / 4.566 5.205 / 4.661 / 3.763 
+ja → \rightarrow zh 6.141 / 4.878 / 2.181 6.878 / 5.783 / 3.663 7.445 / 7.396 / 5.855 
+ja → \rightarrow en 6.881 / 6.432 / 3.953 7.031 / 6.283 / 4.391 6.854 / 6.655 / 5.078 
+ko → \rightarrow zh 4.351 / 3.822 / 1.320 6.212 / 5.259 / 3.309 6.208 / 6.159 / 3.833 
+ko → \rightarrow en 4.407 / 4.321 / 2.315 6.434 / 5.800 / 4.002 7.239 / 7.419 / 6.656 
+Among the three systems in Table 5 , 4B achieves the lowest median first-audio latency in seven of eight directions (ranking second on ja → \rightarrow en at 6.881 s vs. 6.854 s for GPT-Realtime-Translate), the lowest LAAL-BOW in six directions, and the lowest completion offset in all eight. On ko → \rightarrow zh, its first-audio latency, LAAL-BOW, and completion offset reach 4.351, 3.822, and 1.320 s, delivering responsive startup and completion across distant word orders. 
+8.4  Playback Continuity on FluentS2STBench 
+Table 6 reports GAP for all 13 subsets of FluentS2STBench. The two LIVoice-Simul models illustrate why we measure continuity alongside startup latency. On FLEURS zh → \rightarrow en, 0.6B starts earlier than 4B (3.196 vs. 4.516 s, Table 4 ), but 4B has less excess silence during playback (GAP of 0.6876 vs. 1.8067). This pattern holds across all five shared Chinese–English subsets. Table 6 : Grammar-Aware Pause Score (GAP) on FluentS2STBench, in seconds of excess silence per 100 non-whitespace characters. Lower is better. Bold marks the lowest GAP in each row. Dashes indicate unavailable measurements. 
+Dataset / direction LIVoice-Simul SimulS2ST- Omni Qwen3.8- LiveTranslate GPT-Realtime- Translate Seed LiveInterpret 2.0 
+0.6B 4B 
+RealSI en → \rightarrow zh 3.4155 2.8562 3.7166 1.5011 4.1300 3.6690 
+RealSI zh → \rightarrow en 1.9268 1.0283 1.5789 0.7452 1.6200 1.8555 
+ACL en → \rightarrow zh 3.8957 3.7804 5.3504 2.2796 4.3100 4.3028 
+FLEURS en → \rightarrow zh 3.2787 2.5975 4.1969 1.0732 4.6302 2.4967 
+FLEURS zh → \rightarrow en 1.8067 0.6876 0.9584 0.3572 1.2656 0.7761 
+FLEURS en → \rightarrow ja — 1.9570 — 1.0166 6.1409 — 
+FLEURS en → \rightarrow ko — 1.4324 — 1.5538 7.4358 — 
+FLEURS zh → \rightarrow ja — 1.4843 — 1.3843 3.7010 — 
+FLEURS zh → \rightarrow ko — 1.4946 — 1.5153 4.1685 — 
+FLEURS ja → \rightarrow zh — 3.5877 — 2.3027 8.5115 — 
+FLEURS ja → \rightarrow en — 0.7584 — 0.5423 2.7723 — 
+FLEURS ko → \rightarrow zh — 2.9375 — 2.7295 8.0358 — 
+FLEURS ko → \rightarrow en — 1.1443 — 0.5618 3.5447 — 
+Across the systems evaluated on each subset, 4B ranks first or second by GAP on 12 of 13 subsets. It has the lowest GAP on both FLEURS directions into Korean (1.4324 for en → \rightarrow ko and 1.4946 for zh → \rightarrow ko). Its only third-place result is on FLEURS en → \rightarrow zh (2.5975), behind Qwen3.8-LiveTranslate and Seed LiveInterpret 2.0. 
+Figure 4 compares translation quality, startup latency, and GAP across the ten FLEURS directions. On all ten, 4B starts earlier than Qwen3.8-LiveTranslate, which achieves the highest ASR-COMET. Compared with GPT-Realtime-Translate, 4B has higher ASR-COMET and lower GAP on all ten directions and starts earlier on seven. Figure 4 : FLEURS results by translation direction. Bubbles farther left indicate lower median first-audio latency, and higher bubbles indicate higher ASR-COMET. Bubble area is proportional to GAP, so smaller bubbles indicate less excess silence. All panels share the same scales. Seed LiveInterpret 2.0 covers only zh ↔ \leftrightarrow en. 
+8.5  Speaker Similarity and Prosody Preservation 
+Table 7 reports SIM-o and AutoPCP Δ \Delta on the three RealSI and ACL 60/60 subsets under the acoustic evaluation protocol in Section 7.5 . Table 7 : Speaker similarity (SIM-o) and prosody preservation (AutoPCP Δ \Delta ) on RealSI and ACL 60/60 (higher is better). LIVoice-Simul 4B leads AutoPCP Δ \Delta on all three subsets and achieves the highest SIM-o on ACL 60/60 en → \rightarrow zh. The shaded row denotes our 4B model. 
+RealSI en → \rightarrow zh RealSI zh → \rightarrow en ACL en → \rightarrow zh 
+System SIM-o ↑ \uparrow AutoPCP Δ ↑ \Delta\uparrow SIM-o ↑ \uparrow AutoPCP Δ ↑ \Delta\uparrow SIM-o ↑ \uparrow AutoPCP Δ ↑ \Delta\uparrow 
+LIVoice-Simul 4B 0.790 0.594 0.853 0.549 0.946 0.631 
+Qwen3.8-LiveTranslate 0.727 0.462 0.860 0.548 0.924 0.470 
+GPT-Realtime-Translate 0.730 0.255 0.657 0.100 0.857 0.206 
+Seed LiveInterpret 2.0 0.812 0.582 0.854 0.523 0.934 0.627 
+Among the four systems in Table 7 , 4B ranks first in SIM-o on ACL 60/60 en → \rightarrow zh (0.946), second on RealSI en → \rightarrow zh (0.790), and third on RealSI zh → \rightarrow en (0.853, 0.196 above GPT-Realtime-Translate), finishing in the top three on every subset. 
+On AutoPCP Δ \Delta , 4B attains the highest score on all three subsets: 0.594 on RealSI en → \rightarrow zh, 0.549 on RealSI zh → \rightarrow en (closely matched by Qwen3.8-LiveTranslate at 0.548), and 0.631 on ACL 60/60 en → \rightarrow zh. Conditioning the causal acoustic backend directly on source reference speech yields strong speaker timbre and cross-lingual prosody retention across streaming commits. 
+9  Ablation Analysis 
+With the LIVoice-Simul 4B weights fixed, two inference-time controls set the streaming operating point: the input chunk multiplier m m balances local acoustic context for playback continuity and lexical stability, and the write threshold τ \tau tunes the latency–quality trade-off on Japanese and Korean pairs without retraining. 
+9.1  Input Chunk Size, Translation Quality, and Playback Continuity 
+We vary the input chunk size from 640 to 1,920 ms ( m = 1 , 2 , 3 m=1,2,3 ) while holding 4B weights and argmax read/write decisions fixed. This ablation covers 11 of the 13 FluentS2STBench subsets, comprising the three RealSI and ACL 60/60 subsets and the eight FLEURS directions involving Japanese or Korean (Figures 5 and 6 ). Figure 5 : ASR-BLEU versus input chunk multiplier m m with fixed LIVoice-Simul 4B weights and argmax decisions (higher is better; each panel spans 4 ASR-BLEU points). Total spread across m ∈ { 1 , 2 , 3 } m\in\{1,2,3\} remains within 0.13–1.19 points across all eleven subsets. Figure 6 : GAP versus input chunk multiplier m m under the settings in Figure 5 . Lower values indicate less excess silence per 100 non-whitespace characters. Each panel uses its own vertical scale. 
+Increasing m m from 1 to 3 lowers GAP on all three RealSI and ACL 60/60 subsets and raises ASR-BLEU on both en → \rightarrow zh subsets. On FLEURS, the effect depends on direction. For example, GAP falls from 4.8069 to 4.4370 on ko → \rightarrow zh but rises from 0.5406 to 1.2717 on en → \rightarrow ja. Across the 11 subsets, the ASR-BLEU range over the three chunk sizes is 0.13–1.19 points. We use m = 3 m=3 for 4B and m = 1 m=1 for the low-latency 0.6B model. 
+9.2  Write Threshold: Latency and Quality Trade-off 
+With 4B weights fixed and m = 3 m=3 , setting τ = 0.2 \tau=0.2 reduces the mean of the eight direction-level first-audio medians from 8.010 s to 4.808 s, a 40.0% reduction without retraining (Figure 7 ). 
+At each step, we compute the normalized write probability q t = p t ​ ( WRITE ) / [ p t ​ ( WRITE ) + p t ​ ( WAIT ) ] q_{t}=p_{t}(\mathrm{WRITE})/\allowbreak[p_{t}(\mathrm{WRITE})+p_{t}(\mathrm{WAIT})] . The decoder commits whenever q t ≥ τ q_{t}\geq\tau and waits otherwise, so smaller τ \tau triggers earlier commits (a symmetric boundary lies at q t = 0.5 q_{t}=0.5 ). We compare τ = 0.3 \tau=0.3 and τ = 0.2 \tau=0.2 against default argmax decoding across all eight Japanese and Korean FLEURS directions. Figure 7 : Translation quality and first-audio latency under three read/write policies with fixed LIVoice-Simul 4B weights and m = 3 m=3 across the eight Japanese and Korean FLEURS directions. Setting τ = 0.2 \tau=0.2 (blue) cuts the mean of direction-level first-audio medians by 40.0% (8.010 s to 4.808 s) while retaining 22.30 mean ASR-BLEU and 0.8398 mean ASR-COMET. 
+Relative to argmax, τ = 0.2 \tau=0.2 lowers the mean of direction-level first-audio medians from 8.010 s to 4.808 s (a 3.202 s, or 40.0%, reduction), while mean ASR-BLEU shifts from 23.51 to 22.30 and mean ASR-COMET from 0.8494 to 0.8398. Relative to τ = 0.3 \tau=0.3 , τ = 0.2 \tau=0.2 reduces first-audio latency by another 1.073 s (18.2%) at a cost of 0.70 ASR-BLEU and 0.0055 ASR-COMET. 
+Compared with argmax, τ = 0.2 \tau=0.2 reduces first-audio latency by 3.1%–61.3% and LAAL-BOW by 13.3%–52.8% across the eight directions. For example, first-audio latency falls from 7.234 s to 2.800 s on en → \rightarrow ja. Given the 40.0% reduction in mean startup latency and the 0.0096 drop in mean ASR-COMET, we use τ = 0.2 \tau=0.2 for all eight directions. 
+10  Conclusion 
+We introduced LIVoice-Simul, an open-weight family of end-to-end streaming Simul-S2ST models (0.6B and 4B) that adapts the decoupled Thinker–Talker architecture to explicit read/write simultaneous translation. Across both scales, committed Thinker tokens and hidden states pass through a commit-masked gated bridge to an autoregressive Talker, while a causal acoustic backend renders target speech anchored to source reference speech. Both models train under a shared five-stage curriculum on prosody-continuous trajectories (using the zh ↔ \leftrightarrow en subset for 0.6B and all ten directions for 4B), decoupling translation commits from acoustic pauses. At inference time, asynchronous streaming queues coordinate live execution across both models, RelayCache bounds hybrid-state memory for the 4B model over long sessions, and write-threshold control tunes the latency–quality operating point without retraining. 
+We also introduced FluentS2STBench and its Grammar-Aware Pause Score (GAP) to measure playback continuity. The two model sizes illustrate the distinction between starting early and sustaining speech. The 0.6B model delivers first audio fastest on all five Chinese–English subsets, while 4B achieves lower GAP on all five. Across the full benchmark, 4B ranks first or second by GAP on 12 of 13 subsets and leads both FLEURS directions into Korean. 
+On FLEURS, 4B averages 23.17 ASR-BLEU and 0.8356 ASR-COMET over ten directions and outperforms GPT-Realtime-Translate in both metrics on every direction. On the eight directions involving Japanese or Korean, 4B achieves the lowest first-audio latency on seven, the lowest LAAL-BOW on six, and the lowest completion offset on all eight. Setting the write threshold to τ = 0.2 \tau=0.2 reduces the mean of direction-level first-audio medians by 40.0% (8.010 s to 4.808 s), with mean ASR-BLEU falling from 23.51 to 22.30 and ASR-COMET from 0.8494 to 0.8398. On the three RealSI and ACL 60/60 subsets, 4B achieves the highest AutoPCP Δ \Delta on all three and the highest SIM-o on ACL 60/60 en → \rightarrow zh. Limitations and release. 
+GAP measures the timing and placement of pauses. Listener studies are needed to determine how closely it tracks perceived fluency across languages. Early commits also constrain translation accuracy when verbs or grammatical markers arrive late in the source utterance. Future work will examine noisier environments and additional language families. We release the LIVoice-Simul 0.6B and 4B weights and streaming inference code to support reproducible Simul-S2ST research. 
+References 
+[1] M. Ma, L. Huang, H. Xiong, R. Zheng, K. Liu, B. Zheng, C. Zhang, Z. He, H. Liu, X. Li, H. Wu, and H. Wang (2019) STACL: simultaneous translation with implicit anticipation and controllable latency using prefix-to-prefix framework . In Proceedings of the 57th Annual Meeting of the Association for Computational Linguistics (ACL) , pp. 3025–3036 . External Links: 1810.08398 , Link Cited by: §1 , §2.1 . 
+[2] Seamless Communication, L. Barrault, Y. Chung, M. C. Meglioli, D. Dale, N. Dong, M. Duppenthaler, P. Duquenne, B. Ellis, H. Elsahar, et al. (2023) Seamless: multilingual expressive and streaming speech translation . arXiv preprint arXiv:2312.05187 . External Links: Link Cited by: §1 , §2.1 , §7.5 . 
+[3] S. Zhang, Q. Fang, S. Guo, Z. Ma, M. Zhang, and Y. Feng (2024) StreamSpeech: simultaneous speech-to-speech translation with multi-task learning . In Proceedings of the 62nd Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers) , External Links: 2406.03049 , Link Cited by: §1 , §2.1 . 
+[4] A. Défossez, L. Mazaré, M. Orsini, A. Royer, P. Pérez, H. Jégou, E. Grave, and N. Zeghidour (2024) Moshi: a speech-text foundation model for real-time dialogue . arXiv preprint arXiv:2410.00037 . External Links: Link Cited by: §1 , §2.2 , §3 . 
+[5] T. Labiausse, L. Mazaré, E. Grave, A. Défossez, and N. Zeghidour (2025) High-fidelity simultaneous speech-to-speech translation . In Proceedings of the 42nd International Conference on Machine Learning (ICML) , PMLR , Vol. 267 , pp. 32116–32129 . External Links: 2502.03382 , Link Cited by: §1 , §2.2 , §3 . 
+[6] J. Xu, Z. Guo, J. He, H. Hu, T. He, S. Bai, K. Chen, J. Wang, Y. Fan, K. Dang, B. Zhang, X. Wang, Y. Chu, and J. Lin (2025) Qwen2.5-Omni technical report . arXiv preprint arXiv:2503.20215 . External Links: Link Cited by: 1st item , §1 , §2.3 , §3.2 , §3 . 
+[7] Qwen Team, J. Xu, Z. Guo, H. Hu, Y. Chu, X. Wang, J. He, Y. Wang, X. Shi, T. He, et al. (2025) Qwen3-Omni technical report . arXiv preprint arXiv:2509.17765 . External Links: Link Cited by: §1 , §2.3 . 
+[8] Q. Fang, Y. Zhou, S. Guo, S. Zhang, and Y. Feng (2025) LLaMA-Omni 2: LLM-based real-time spoken chatbot with autoregressive streaming speech synthesis . In Proceedings of the 63rd Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers) , External Links: 2505.02625 , Link Cited by: §1 , §2.3 , §3.2 . 
+[9] X. Wang, Y. Li, C. Fu, Y. Zhang, Y. Shen, L. Xie, K. Li, X. Sun, and L. Ma (2025) Freeze-Omni: a smart and low latency speech-to-speech dialogue model with frozen LLM . In Proceedings of the 42nd International Conference on Machine Learning (ICML) , PMLR , Vol. 267 , pp. 63345–63354 . External Links: 2411.00774 , Link Cited by: §1 , §2.3 . 
+[10] J. Cui, B. Xu, C. Wang, T. Yu, W. Sun, Y. Xu, T. Wang, Z. He, W. Ma, T. Cai, et al. (2026) MiniCPM-o 4.5: towards real-time full-duplex omni-modal interaction . arXiv preprint arXiv:2604.27393 . External Links: Link Cited by: §1 , §2.3 . 
+[11] R. He, X. Liang, D. Chen, J. Li, M. Chen, and Z. Wu (2026) SimulS2ST-Omni: data-efficient streaming speech-to-speech translation via explicit trajectory supervision . In Proceedings of the 2026 Conference on Empirical Methods in Natural Language Processing (EMNLP) , External Links: 2607.19810 , Link Cited by: 1st item , §1 , §2.1 , §2.3 , §3.2 , §3 , §6.2 , §6.2 , §7.2 , §8 . 
+[12] S. Cheng, Y. Bao, Z. Huang, Y. Lu, N. Peng, L. Xu, R. Yu, R. Cao, Y. Du, T. Han, Y. Hu, Z. Li, S. Liu, S. Ma, S. Pan, J. Xiao, N. Xu, M. Yang, R. Ye, Y. Yu, J. Zhang, R. Zhang, W. Zhang, W. Zhu, L. Zou, L. Lu, Y. Wang, and Y. Wu (2025) Seed LiveInterpret 2.0: End-to-end Simultaneous Speech-to-speech Translation with Your Voice . arXiv preprint arXiv:2507.17527 . External Links: Link Cited by: §1 , §2.1 , §2.3 , §7.2 , §8 . 
+[13] Z. Du, C. Gao, Y. Wang, F. Yu, T. Zhao, H. Wang, X. Lv, H. Wang, C. Ni, X. Shi, K. An, G. Yang, Y. Li, Y. Chen, Z. Gao, Q. Chen, Y. Gu, M. Chen, Y. Chen, S. Zhang, W. Wang, and J. Ye (2025) CosyVoice 3: towards in-the-wild speech generation via scaling-up and post-training . arXiv preprint arXiv:2505.17589 . External Links: Link Cited by: 1st item , §2.3 , §3.3 , §6.1 , §6.2 . 
+[14] X. Ma, J. Pino, and P. Koehn (2020) SimulMT to SimulST: adapting simultaneous text translation to end-to-end simultaneous speech translation . In Proceedings of the 1st Conference of the Asia-Pacific Chapter of the Association for Computational Linguistics and the 10th International Joint Conference on Natural Language Processing (AACL-IJCNLP) , External Links: Link Cited by: §2.1 . 
+[15] C. Chiu and C. Raffel (2018) Monotonic chunkwise attention . In International Conference on Learning Representations (ICLR) , External Links: 1712.05382 , Link Cited by: §2.1 . 
+[16] X. Ma, J. Pino, J. Cross, L. Puzon, and J. Gu (2020) Monotonic multihead attention . In International Conference on Learning Representations (ICLR) , External Links: 1909.12406 , Link Cited by: §2.1 . 
+[17] S. Zhang and Y. Feng (2022) Information-transport-based policy for simultaneous translation . In Proceedings of the 2022 Conference on Empirical Methods in Natural Language Processing (EMNLP) , External Links: 2210.12357 , Link Cited by: §2.1 . 
+[18] S. Papi, M. Turchi, and M. Negri (2023) AlignAtt: using attention-based audio-translation alignments as a guide for simultaneous speech translation . In Proceedings of INTERSPEECH 2023 , External Links: Document , 2305.11408 , Link Cited by: §2.1 . 
+[19] T. Labiausse, R. Fabre, Y. Estève, A. Défossez, and N. Zeghidour (2026) Simultaneous speech-to-speech translation without aligned data . In Proceedings of the 43rd International Conference on Machine Learning (ICML) , PMLR , Vol. 306 , pp. 62108–62127 . External Links: 2602.11072 , Link Cited by: §2.1 , §2.2 . 
+[20] S. Ouyang, S. Ding, O. Hrinchuk, V. Lavrukhin, B. Yan, B. Ginsburg, and L. Li (2026) Hierarchical policy optimization for simultaneous translation of unbounded speech . In Proceedings of the 64th Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers) , pp. 1772–1787 . External Links: 2604.21045 , Link Cited by: §2.1 . 
+[21] C. Le, P. Zhang, Y. Chen, B. Han, D. F. Wong, B. Yang, and Y. Qian (2026) CRESiST: self-enhancing explorative policy learning for simultaneous speech translation . In Advances in Neural Information Processing Systems (NeurIPS) , External Links: 2611.06501 , Link Cited by: §2.1 . 
+[22] A. Lee, P. Chen, C. Wang, J. Gu, S. Popuri, X. Ma, A. Polyak, Y. Adi, Q. He, Y. Tang, J. Pino, and W. Hsu (2022) Direct speech-to-speech translation with discrete units . In Proceedings of the 60th Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers) , pp. 3327–3339 . External Links: 2107.05604 , Link Cited by: §2.1 . 
+[23] X. Ma, H. Gong, D. Liu, A. Lee, Y. Tang, P. Chen, W. Hsu, P. Koehn, and J. Pino (2022) Direct simultaneous speech-to-speech translation with variational monotonic multihead attention . arXiv preprint arXiv:2110.08250 . External Links: Link Cited by: §2.1 . 
+[24] C. Le, Y. Qian, D. Wang, L. Zhou, S. Liu, X. Wang, M. Yousefi, Y. Qian, J. Li, S. Zhao, and M. Zeng (2024) TransVIP: speech to speech translation system with voice and isochrony preservation . In Advances in Neural Information Processing Systems (NeurIPS) , External Links: 2405.17809 , Link Cited by: §2.1 . 
+[25] K. Deng, W. Chen, X. Chen, and P. C. Woodland (2025) SimulS2S-LLM: unlocking simultaneous inference of speech LLMs for speech-to-speech translation . In Proceedings of the 63rd Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers) , pp. 16718–16734 . External Links: 2504.15509 , Link Cited by: §2.1 . 
+[26] Y. Zhao, Z. Fan, Y. Pu, Y. An, Y. Chen, W. Liang, B. Liu, Y. Xiao, Z. Liu, K. Deng, K. Yu, Z. Gao, X. Li, and X. Chen (2026) S3-S2ST: semantically supervised streaming speech-to-speech translation . arXiv preprint arXiv:2610.36777 . External Links: Link Cited by: §2.1 , §2.3 . 
+[27] D. Lee, Y. Cho, S. Park, H. Kim, and S. Yoon (2026) NaturalFlow: reducing disruptive pauses for natural speech flow in simultaneous speech-to-speech translation . In Interspeech 2026 [Long Track] , pp. 1646–1655 . External Links: Document Cited by: §2.1 . 
+[28] D. Zhang, S. Li, X. Zhang, J. Zhan, P. Wang, Y. Zhou, and X. Qiu (2023) SpeechGPT: empowering large language models with intrinsic cross-modal conversational abilities . In Findings of the Association for Computational Linguistics: EMNLP 2023 , External Links: 2305.11000 , Link Cited by: §2.2 . 
+[29] T. A. Nguyen, B. Muller, B. Yu, M. R. Costa-jussà, M. Elbayad, S. Popuri, C. Ropers, P. Duquenne, R. Algayres, R. Mavlyutov, I. Gat, M. Williamson, G. Synnaeve, J. Pino, B. Sagot, and E. Dupoux (2025) Spirit LM: interleaved spoken and written language model . Transactions of the Association for Computational Linguistics (TACL) . External Links: Document , 2402.05755 , Link Cited by: §2.2 . 
+[30] A. Zeng, Z. Du, M. Liu, K. Wang, S. Jiang, L. Zhao, Y. Dong, and J. Tang (2024) GLM-4-Voice: towards intelligent and human-like end-to-end spoken chatbot . arXiv preprint arXiv:2412.02612 . External Links: Link Cited by: §2.2 . 
+[31] KimiTeam, D. Ding, Z. Ju, Y. Leng, S. Liu, T. Liu, Z. Shang, K. Shen, W. Song, X. Tan, et al. (2025) Kimi-Audio technical report . arXiv preprint arXiv:2504.18425 . External Links: Link Cited by: §2.2 . 
+[32] B. Wu, C. Yan, C. Hu, C. Yi, C. Feng, F. Tian, F. Shen, G. Yu, H. Zhang, J. Li, et al. (2025) Step-Audio 2 technical report . arXiv preprint arXiv:2507.16632 . External Links: Link Cited by: §2.2 . 
+[33] Xiaomi LLM-Core Team, D. Zhang, G. Wang, J. Xue, K. Fang, L. Zhao, R. Ma, S. Ren, S. Liu, T. Guo, et al. (2025) MiMo-Audio: audio language models are few-shot learners . arXiv preprint arXiv:2512.23808 . External Links: Link Cited by: §2.2 . 
+[34] B. Lin, B. Zhao, B. Zhang, B. Wu, C. Yan, C. Geng, C. Wu, C. Yi, C. Feng, et al. (2026) StepAudio 3 realtime technical report . arXiv preprint arXiv:2609.14005 . External Links: Link Cited by: §2.2 . 
+[35] A. Hussein, E. Albasiri, T. M. Bartley, N. Ferchichi, K. Hu, H. Dubey, M. Kim, Z. Chen, O. Olabiyi, and S. Khudanpur (2026) All in good time: causality-aware framework for LLM-based simultaneous speech-to-speech translation . arXiv preprint arXiv:2609.30416 . External Links: Link Cited by: §2.2 . 
+[36] Q. Fang, S. Guo, Y. Zhou, Z. Ma, S. Zhang, and Y. Feng (2025) LLaMA-Omni: seamless speech interaction with large language models . In The Thirteenth International Conference on Learning Representations (ICLR) , External Links: 2409.06666 , Link Cited by: §2.3 . 
+[37] Mistral AI, A. H. Liu, A. Ehrenberg, A. Lo, C. Sun, G. Lample, J. Delignon, K. R. Chandu, P. von Platen, P. R. Muddireddy, R. Arora, S. Gandhi, S. Subramanian, S. Ghosh, S. Mishra, et al. (2026) Voxtral realtime . arXiv preprint arXiv:2602.11298 . External Links: Link Cited by: §3.1 . 
+[38] S. Yang, J. Kautz, and A. Hatamizadeh (2025) Gated delta networks: improving Mamba2 with delta rule . In The Thirteenth International Conference on Learning Representations (ICLR) , External Links: 2412.06464 , Link Cited by: §3.1 , §6.2 . 
+[39] G. Xiao, Y. Tian, B. Chen, S. Han, and M. Lewis (2024) Efficient streaming language models with attention sinks . In The Twelfth International Conference on Learning Representations (ICLR) , External Links: 2309.17453 , Link Cited by: §6.2 . 
+[40] S. Ouyang, X. Xu, and L. Li (2025) InfiniSST: simultaneous translation of unbounded speech with large language model . arXiv preprint arXiv:2503.02969 . External Links: Link Cited by: §6.2 . 
+[41] RealSI Authors (2025) RealSI: open benchmark for simultaneous interpretation in real-world scenarios . Note: https://github.com/byteresearchcla/RealSI Cited by: §7.1 . 
+[42] E. Salesky, K. Darwish, M. Al-Badrashiny, M. Diab, and J. Niehues (2023) Evaluating multilingual speech translation under realistic conditions with resegmentation and terminology . In Proceedings of the 20th International Conference on Spoken Language Translation (IWSLT 2023) , pp. 62–78 . External Links: Document Cited by: §7.1 . 
+[43] A. Conneau, M. Ma, S. Khanuja, Y. Zhang, V. Axelrod, S. Dalmia, J. Riesa, C. Rivera, and A. Bapna (2022) FLEURS: few-shot learning evaluation of universal representations of speech . arXiv preprint arXiv:2205.12446 . External Links: Link Cited by: §7.1 . 
+[44] Alibaba Cloud (2026) Qwen3.8-LiveTranslate-Flash-Realtime . Note: Alibaba Cloud Model Studio documentationAccessed 2026-12-09 External Links: Link Cited by: §7.2 , §8 . 
+[45] OpenAI (2026) GPT-Realtime-Translate . Note: OpenAI API model documentationAccessed 2026-12-09 External Links: Link Cited by: §7.2 , §8 . 
+[46] S. Chen, C. Wang, Z. Chen, Y. Wu, S. Liu, Z. Chen, J. Li, N. Kanda, T. Yoshioka, X. Xiao, J. Wu, L. Zhou, S. Ren, Y. Qian, Y. Qian, J. Wu, M. Zeng, X. Yu, and F. Wei (2022) WavLM: large-scale self-supervised pre-training for full stack speech processing . IEEE Journal of Selected Topics in Signal Processing 16 ( 6 ), pp. 1505–1518 . External Links: Document , 2110.13900 , Link Cited by: §7.5 . Experimental support, please view the build logs for errors. Generated by L A T E xml . 
+Instructions for reporting errors 
+We are continuing to improve HTML versions of papers, and your feedback helps enhance accessibility and mobile
+      support. To report errors in the HTML that will help us improve conversion and rendering, choose any of the
+      methods listed below: 
+Click the &quot;Report Issue&quot; ( ) button, located in the page header. 
+Tip: You can select the relevant text first, to include it in your report. 
+Our team has already identified the following issues . We appreciate your time reviewing and reporting rendering errors we
+      may not have found yet. Your efforts will help us improve the HTML versions for all readers, because disability
+      should not be a barrier to accessing research. Thank you for your continued support in championing open access for
+      all. 
+Have a free development cycle? Help support accessibility at arXiv! Our collaborators at LaTeXML maintain a list of packages that need conversion , and welcome developer contributions . We gratefully acknowledge support from our major funders , member institutions , ,
+        and all contributors. About · Help · Contact · Subscribe · Copyright · Privacy · Accessibility · Operational Status (opens in new tab)</pre><button id="atlas-theme-toggle" type="button" aria-label="切换为浅色主题" aria-pressed="false">☀️ 浅色</button>
+<script id="atlas-theme-script">
+(()=>{
+  const root=document.documentElement;
+  const button=document.getElementById('atlas-theme-toggle');
+  button.addEventListener('click',()=>{
+    const light=root.dataset.theme!=='light';
+    root.dataset.theme=light?'light':'dark';
+    button.textContent=light?'🌙 深色':'☀️ 浅色';
+    button.setAttribute('aria-pressed',String(light));
+    button.setAttribute('aria-label',light?'切换为深色主题':'切换为浅色主题');
+    window.dispatchEvent(new Event('atlas-theme-change'));
+  });
+})();
+</script></body></html>
