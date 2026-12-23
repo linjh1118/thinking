@@ -36,7 +36,7 @@ Nano/Flash 的专家中间维度4096/7168，专家latent维度768/1536；视觉�
 公开原卡称两阶段70/30数据课程、Muon优化器（路由相关参数用AdamW）、MXFP8训练、NVIDIA DSX平台与Megatron；Mistral/NVIDIA联合预训练、Mistral后训练。未给本轮完整token数、数据逐源配比、去污染清单、训练步数、所有loss与对齐消融；不能从“70/30”推导整个训练集由谁贡献。搜索结果可能显示新的91.31/8.69文字，但本轮冻结原件未出现，不把摘要补写成已归档事实。
 
 ## 基准怎样读：保留不领先的项目
-原卡 Nano AA Index **35.7**，博客图 **35.6**，分别保留，不伪造完全一致。Flash AA40.4略低DeepSeek1214的40.6；其AA-Omniscience非幻觉54.9低于GLM61.1与Ergo77.4。Nano Omniscience准确19.7低于Inkling33.8，HLE24.6低于28.7。整体效率主张不等于逐项胜出。
+12/23当前原卡Nano AA Index **35.6**，与博客图一致；历史归档卡35.7已更正，不当新实验。Flash AA40.4略低DeepSeek1214的40.6；其AA-Omniscience非幻觉54.9低于GLM61.1与Ergo77.4。Nano Omniscience准确19.7低于Inkling33.8，HLE24.6低于28.7。整体效率主张不等于逐项胜出。
 
 Coding Agent Index：Nano31.1低于同Mistral Vibe中的GLM5.3Flash36.8；Flash43.1高于OpenCode中的GLM5.3 40.1、低于DeepSeek Harness中的49.0。**Flash横向不是统一harness复跑**；不同表中的Terminal32.8/25.8、44.4/47.0不应混并成同一数。
 
@@ -101,7 +101,7 @@ Cyber Index是初步防御综合，Nano64.4、Flash65.0。Flash对照DeepSeek **
 
 | Benchmark | Mistral 5 Nano Preview (Max)95.2B total, 6.7B active | Inkling 2 Small594B total, 17B active | Qwen4 35B A3B (xhigh)35B total, 3B active | Qwen3.8-Flash-Next125B total, 6B active |
 | --- | --- | --- | --- | --- |
-| Intelligence Index total | 35.7 | 30.7 | 24.7 | 28.2 |
+| Intelligence Index total | 35.6 | 30.7 | 24.7 | 28.2 |
 | AA-Briefcase v1.1 | 54.6 | 51.4 | 49.4 | 53.2 |
 | AutomationBench-AA | 70.2 | 45.6 | 57.9 | 55.9 |
 | GDP.pdf | 23.6 | 25.2 | 15.6 | 15.6 |
@@ -208,3 +208,10 @@ Cyber Index是初步防御综合，Nano64.4、Flash65.0。Flash对照DeepSeek **
 ## 官方图归档
 
 七张原始SVG的几何、文字和数据片段保存于src/assets/official-blog-chart-1至7.svg，原样保留；其配色依赖原站CSS，未冒称已完成离线视觉复现。完整原图见官方博客与归档HTML，完整模型卡数表在上方。
+
+
+## 12/23官方资料修订
+
+当前Nano官方卡AA总分从35.7更正为35.6，与博客一致；旧35.7仅为历史卡值。Discovery是研究团队，不是新checkpoint。
+
+[本轮原卡](src/updates/2026-12-23/model-card.md) · [官方模型页](https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview)。旧材料保留作历史，不将lastModified当新首发。
