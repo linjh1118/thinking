@@ -1,0 +1,585 @@
+
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+
+<meta charset="utf-8">
+
+
+
+<!-- begin SEO -->
+
+
+
+
+
+
+
+
+
+<title>Dory2.0 4B: A Looped Language Model That Teaches Itself - NVIDIA Nemotron</title>
+
+
+
+
+
+
+
+<meta property="og:locale" content="en-US">
+<meta property="og:site_name" content="NVIDIA Nemotron">
+<meta property="og:title" content="Dory2.0 4B: A Looped Language Model That Teaches Itself">
+
+
+  <link rel="canonical" href="https://research.nvidia.com/labs/nemotron/dory2.0/">
+  <meta property="og:url" content="https://research.nvidia.com/labs/nemotron/dory2.0/">
+
+
+
+  <meta property="og:description" content="We introduce Nemotron-Labs Dory2.0 4B, a looped language model whose accuracy improves with inference compute as the loop count increases, allowing a single checkpoint to serve multiple compute budgets.">
+
+
+
+
+
+  
+
+  
+
+
+
+
+
+  <meta property="og:type" content="article">
+  <meta property="article:published_time" content="2026-12-22T00:00:00-08:00">
+
+
+
+
+
+
+
+
+  <script type="application/ld+json">
+    {
+      "@context" : "http://schema.org",
+      "@type" : "Organization",
+      "name" : "NVIDIA",
+      "url" : "https://research.nvidia.com/labs/nemotron",
+      "sameAs" : null
+    }
+  </script>
+
+
+
+
+
+
+<!-- end SEO -->
+
+
+<link href="https://research.nvidia.com/labs/nemotron/feed.xml" type="application/atom+xml" rel="alternate" title="NVIDIA Nemotron Feed">
+
+<!-- http://t.co/dKP3o1e -->
+<meta name="HandheldFriendly" content="True">
+<meta name="MobileOptimized" content="320">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script>
+  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+</script>
+
+<!-- For all browsers -->
+<link rel="stylesheet" href="https://research.nvidia.com/labs/nemotron/assets/css/main.css">
+
+<meta http-equiv="cleartype" content="on">
+<base href="https://research.nvidia.com/labs/nemotron/">
+
+    
+
+<!-- start custom head snippets -->
+
+<link rel="apple-touch-icon" sizes="57x57" href="https://research.nvidia.com/labs/nemotron/images/apple-touch-icon-57x57.png?v=M44lzPylqQ">
+<link rel="apple-touch-icon" sizes="60x60" href="https://research.nvidia.com/labs/nemotron/images/apple-touch-icon-60x60.png?v=M44lzPylqQ">
+<link rel="apple-touch-icon" sizes="72x72" href="https://research.nvidia.com/labs/nemotron/images/apple-touch-icon-72x72.png?v=M44lzPylqQ">
+<link rel="apple-touch-icon" sizes="76x76" href="https://research.nvidia.com/labs/nemotron/images/apple-touch-icon-76x76.png?v=M44lzPylqQ">
+<link rel="apple-touch-icon" sizes="114x114" href="https://research.nvidia.com/labs/nemotron/images/apple-touch-icon-114x114.png?v=M44lzPylqQ">
+<link rel="apple-touch-icon" sizes="120x120" href="https://research.nvidia.com/labs/nemotron/images/apple-touch-icon-120x120.png?v=M44lzPylqQ">
+<link rel="apple-touch-icon" sizes="144x144" href="https://research.nvidia.com/labs/nemotron/images/apple-touch-icon-144x144.png?v=M44lzPylqQ">
+<link rel="apple-touch-icon" sizes="152x152" href="https://research.nvidia.com/labs/nemotron/images/apple-touch-icon-152x152.png?v=M44lzPylqQ">
+<link rel="apple-touch-icon" sizes="180x180" href="https://research.nvidia.com/labs/nemotron/images/apple-touch-icon-180x180.png?v=M44lzPylqQ">
+<link rel="icon" type="image/png" href="https://research.nvidia.com/labs/nemotron/images/favicon-32x32.png?v=M44lzPylqQ" sizes="32x32">
+<link rel="icon" type="image/png" href="https://research.nvidia.com/labs/nemotron/images/android-chrome-192x192.png?v=M44lzPylqQ" sizes="192x192">
+<link rel="icon" type="image/png" href="https://research.nvidia.com/labs/nemotron/images/favicon-96x96.png?v=M44lzPylqQ" sizes="96x96">
+<link rel="icon" type="image/png" href="https://research.nvidia.com/labs/nemotron/images/favicon-16x16.png?v=M44lzPylqQ" sizes="16x16">
+<link rel="manifest" href="https://research.nvidia.com/labs/nemotron/images/manifest.json?v=M44lzPylqQ">
+<link rel="mask-icon" href="https://research.nvidia.com/labs/nemotron/images/safari-pinned-tab.svg?v=M44lzPylqQ" color="#000000">
+<link rel="shortcut icon" href="/images/favicon.ico?v=M44lzPylqQ">
+<meta name="msapplication-TileColor" content="#000000">
+<meta name="msapplication-TileImage" content="https://research.nvidia.com/labs/nemotron/images/mstile-144x144.png?v=M44lzPylqQ">
+<meta name="msapplication-config" content="https://research.nvidia.com/labs/nemotron/images/browserconfig.xml?v=M44lzPylqQ">
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="https://research.nvidia.com/labs/nemotron/assets/css/academicons.css"/>
+
+<script type="text/x-mathjax-config"> MathJax.Hub.Config({ TeX: { equationNumbers: { autoNumber: "all" } } }); </script>
+<script type="text/x-mathjax-config">
+  MathJax.Hub.Config({
+    tex2jax: {
+      inlineMath: [ ['$','$'], ["\\(","\\)"] ],
+      processEscapes: true
+    }
+  });
+</script>
+<script src='https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.4/latest.js?config=TeX-MML-AM_CHTML' async></script>
+
+<!-- end custom head snippets -->
+
+    <script>
+  let otId = '3e2b62ff-7ae7-4ac5-87c8-d5949ecafff5';
+
+  if (window.location.host !== 'research.nvidia.com') {
+    otId = `${otId}-test`;
+  }
+
+  let script = document.createElement('script');
+
+  script.src = 'https://cdn.cookielaw.org/scripttemplates/otSDKStub.js';
+  script.charset = 'UTF-8';
+  script.type = 'text/javascript';
+  script.setAttribute('data-document-language', 'true');
+  script.setAttribute('data-domain-script', otId);
+
+  document.head.appendChild(script);
+</script>
+
+<script type="text/javascript">
+  function OptanonWrapper() {
+    var event = new Event('bannerLoaded');
+    window.dispatchEvent(event);
+  }
+</script>
+<!-- OneTrust Cookies Consent Notice end for nvidia.com -->
+<script type="text/javascript" src="https://images.nvidia.com/aem-dam/Solutions/ot-js/ot-custom.js"></script>
+
+  </head>
+
+  <body>
+
+    <!--[if lt IE 9]>
+<div class="notice--danger align-center" style="margin: 0;">You are using an <strong>outdated</strong> browser. Please <a href="http://browsehappy.com/">upgrade your browser</a> to improve your experience.</div>
+<![endif]-->
+    
+
+<div class="masthead">
+  <div class="masthead__inner-wrap">
+    <div class="masthead__menu">
+      <nav id="site-nav" class="greedy-nav">
+        <button><div class="navicon"></div></button>
+        <ul class="visible-links">
+          <li class="masthead__menu-item masthead__menu-item--lg"><a href="https://research.nvidia.com/labs/nemotron/">NVIDIA Nemotron</a></li>
+          
+            
+            <li class="masthead__menu-item"><a href="https://research.nvidia.com/labs/nemotron/projects/">Projects</a></li>
+          
+        </ul>
+        <ul class="hidden-links hidden"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+    
+
+
+
+
+
+<div id="main" role="main">
+  
+
+
+  <div class="sidebar sticky">
+  
+
+
+
+<div itemscope itemtype="http://schema.org/Person">
+
+  <div class="author__avatar">
+    
+    	<img src="https://research.nvidia.com/labs/nemotron/images/nvidia-ai.jpg" class="author__avatar" alt="NVIDIA">
+    
+  </div>
+
+  <div class="author__content">
+    <h3 class="author__name">NVIDIA</h3>
+    
+  </div>
+
+  <div class="author__urls-wrapper">
+    <button class="btn btn--inverse">Follow</button>
+    <ul class="author__urls social-icons">
+      
+      
+      
+      
+      
+       
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+    </ul>
+  </div>
+</div>
+
+  
+  </div>
+
+
+  <article class="page" itemscope itemtype="http://schema.org/CreativeWork">
+    <meta itemprop="headline" content="Dory2.0 4B: A Looped Language Model That Teaches Itself">
+    <meta itemprop="description" content="We introduce Nemotron-Labs Dory2.0 4B, a looped language model whose accuracy improves with inference compute as the loop count increases, allowing a single checkpoint to serve multiple compute budgets.">
+    <meta itemprop="datePublished" content="December 22, 2026">
+    
+
+    <div class="page__inner-wrap">
+      
+        <header>
+          <h1 class="page__title" itemprop="headline">Dory2.0 4B: A Looped Language Model That Teaches Itself
+</h1>
+          
+        
+        
+        
+          <p class="page__date"><strong><i class="fa fa-fw fa-calendar" aria-hidden="true"></i> Published:</strong> <time datetime="2026-12-22T00:00:00-08:00">December 22, 2026</time></p>
+        
+        
+             
+        
+    
+        </header>
+      
+
+      <section class="page__content" itemprop="text">
+        <style>
+.page__content p.fig-caption { font-size: 0.82em; line-height: 1.5; color: #6f777d; margin-top: -1.6em; }
+.page__content .highlights { background: #f7f9fc; border-left: 3px solid #3D6FBF; border-radius: 4px; padding: 18px 24px; margin: 1.6em 0 2em; }
+.page__content .highlights p { margin: 0 0 0.6em; }
+.page__content .highlights ul { margin: 0; }
+.page__content .highlights li { margin-bottom: 0.3em; }
+.page__content .highlights li:last-child { margin-bottom: 0; }
+.page__content a:hover img { box-shadow: none; }
+.page__content a.image-popup { cursor: zoom-in; }
+.page__content .post-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5em 1.5em; font-size: 0.88em; margin: 0.4em 0 1.6em; }
+.page__content .post-links a { display: inline-flex; align-items: center; padding: 0.55em 0; font-weight: 600; color: inherit; text-decoration: none; }
+.page__content .post-links .paper-link { padding: 0.55em 1.2em; background: #eee; border-radius: 2em; }
+.post-links .paper-link:hover { background: #e2e2e2; }
+.post-links .model-weights { display: inline-flex; flex-wrap: wrap; align-items: center; }
+.post-links .model-weights__label { margin-right: 0.6em; }
+.page__content .post-links .model-weights a { color: #52adc8; }
+.post-links .model-weights a + a { margin-left: 1.2em; }
+.post-links .model-weights a + a { position: relative; }
+.post-links .model-weights a + a::before { content: "·"; position: absolute; right: 100%; width: 1.2em; text-align: center; color: #92999e; }
+.post-links .model-weights a:hover { text-decoration: underline; }
+.page__content p.post-authors { font-size: 0.9em; }
+</style>
+
+<p class="post-authors"><strong>Faisal Ladhak*, Shantanu Acharya*, Adi Renduchintala, Brian Chmiel, Santiago Akle Serano, Simeng Sun, Krishna C Puvvada, Boris Ginsburg</strong><br />
+<small>* Equal contribution.</small></p>
+
+<p class="post-links"><a class="paper-link" href="https://arxiv.org/abs/2610.12582" title="One Model to Loop Them All: Elastic Latent Recurrence for Language Models">Paper</a><span class="model-weights"><span class="model-weights__label">Model Weights:</span><a href="https://huggingface.co/nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-BF16">BF16</a> <a href="https://huggingface.co/nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-NVFP4">NVFP4</a> <a href="https://huggingface.co/nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-GGUF">GGUF</a></span></p>
+
+<p>We introduce Nemotron-Labs Dory2.0 4B, a looped language model whose accuracy improves with inference compute as the loop count increases, allowing a single checkpoint to serve multiple compute budgets. Going from one to four loops, AIME25 rises from 74.8 to 94.6 and SWE-bench Verified from 47.1 to 65.5. With four loops, this 4B model competes with models several times its size.</p>
+
+<p>Rather than relying only on longer reasoning traces, Dory2.0 also runs a shared block of layers up to four times per token, refining its hidden state before it predicts the next token. Every loop reuses the same weights, so looping adds compute but no parameters. At one loop, Dory2.0 costs the same to serve as a standard 4B model.</p>
+
+<p><a href="images/dory2.0/dory_benchmark_avg.png" title="Figure 1: Average score over the 13 benchmarks in Figure 2 at one to four loops. Dashed lines mark the average of each baseline. GDPval enters the average as (Elo − 500)/20."><img src="images/dory2.0/dory_benchmark_avg.png" alt="Average score over 13 benchmarks at one to four loops, rising from 43.3 to 58.6, with dashed lines for the averages of Qwen3.6 35B-A3B, Gemma 4 26B-A4B, Qwen3.5 9B, Gemma 4 12B and Qwen3.5 4B" /></a></p>
+
+<p class="fig-caption"><strong>Figure 1:</strong> Average score over the 13 benchmarks in Figure 2 at one to four loops. Dashed lines mark the average of each baseline. GDPval enters the average as $(\mathrm{Elo}-500)/20$.</p>
+
+<p>Dory2.0 is a hybrid model that combines attention layers with Gated DeltaProduct (GDP) layers, which mix tokens through a fixed-size state whose cost and memory do not grow with context length. It supports one to four loops and contexts of up to 256K tokens. It succeeds <a href="https://arxiv.org/abs/2611.03998">Dory1.0</a> and comes with open weights in BF16, NVFP4 and GGUF formats.</p>
+
+<div class="highlights">
+
+  <p><strong>Highlights</strong></p>
+
+  <ul>
+    <li><strong>Elastic Inference Compute:</strong> Set the loop count per request to trade compute for accuracy, from one checkpoint.</li>
+    <li><strong>Strong Accuracy at 4B:</strong> At four loops, the best score in our comparison on math, long context and τ³-Banking, against models up to 35B total params.</li>
+    <li><strong>Depth Distillation:</strong> The model learns from its deeper self, raising the one-loop average from 38.5 to 43.3.</li>
+    <li><strong>Token-Efficient Reasoning:</strong> 44% fewer output tokens at four loops than at one, with higher accuracy.</li>
+    <li><strong>Lower Cost Per Solved Task:</strong> At two loops, cheaper per solved task than one loop on 10 of 13 benchmarks.</li>
+    <li><strong>Memory-Efficient Looping:</strong> Last-loop KV caching keeps attention KV memory at its one-loop size for any loop count.</li>
+    <li><strong>Self-Speculative Decoding:</strong> Draft at one loop, verify at four, for up to 1.78× faster decoding without a separate draft model.</li>
+  </ul>
+
+</div>
+
+<h2 id="results">Results</h2>
+
+<h3 id="benchmark-accuracy">Benchmark Accuracy</h3>
+
+<p>Accuracy improves on every benchmark from one loop to four, with most of the gain coming from the second loop. The 13-benchmark average rises from 43.3 at one loop to 55.0, 57.8 and 58.6 at two, three and four. At four loops, Dory2.0 4B has the highest average of any model we evaluated and the best score on all three math benchmarks, τ³-Bench Banking and AA-LCR.</p>
+
+<p><a href="images/dory2.0/dory_benchmark_table.png" title="Figure 2: Accuracy measured by NVIDIA for all models with a consistent harness (NeMo Gym / NeMo Evaluator SDK). Bold marks the best score in each row."><img src="images/dory2.0/dory_benchmark_table.png" alt="Dory2.0 4B benchmark results at one to four loops, compared with Qwen3.6 35B-A3B, Gemma4 26B-A4B, Gemma4 12B, Qwen3.5 9B and Qwen3.5 4B" /></a></p>
+
+<p class="fig-caption"><strong>Figure 2:</strong> Accuracy measured by NVIDIA for all models with a consistent harness (NeMo Gym / NeMo Evaluator SDK). Bold marks the best score in each row.</p>
+
+<h3 id="token-efficiency-and-cost">Token Efficiency and Cost</h3>
+
+<p>Extra loops add compute to every token, but they reduce the number of tokens the model needs to solve a task. Compared with one loop, Dory2.0 generates 34% fewer output tokens at two loops and 44% fewer at four, with most of the saving coming from the second loop.</p>
+
+<p><a href="images/dory2.0/dory_tokens_reasoning.png" title="Figure 3: Output tokens relative to one loop, geometric mean over 13 benchmarks."><img src="images/dory2.0/dory_tokens_reasoning.png" alt="Output token reduction from looping" /></a></p>
+
+<p class="fig-caption"><strong>Figure 3:</strong> Output tokens relative to one loop, geometric mean over 13 benchmarks.</p>
+
+<p>Shorter outputs and higher solve rates can offset the extra compute from looping. We estimate the cost per solved task as the generation cost of all attempts, including failures, divided by the number that pass. At two loops, this cost is lower than at one loop on 10 of 13 benchmarks, and less than half on SciCode, GDPval and Terminal-Bench 2.1. At four loops, it is lower on six benchmarks. Two loops therefore improve both accuracy and cost per solved task on most benchmarks, while four loops give the highest average accuracy.</p>
+
+<p><a href="images/dory2.0/dory_cost_per_solved_task.png" title="Figure 4: Estimated cost per solved task at two and four loops, relative to one loop. The cost of each attempt is computed from its prompt and output tokens and the per-token cost measured at each loop count."><img src="images/dory2.0/dory_cost_per_solved_task.png" alt="Cost per solved task relative to one loop" /></a></p>
+
+<p class="fig-caption"><strong>Figure 4:</strong> Estimated cost per solved task at two and four loops, relative to one loop. The cost of each attempt is computed from its prompt and output tokens and the per-token cost measured at each loop count.</p>
+
+<h2 id="whats-new-in-dory20">What’s New in Dory2.0</h2>
+
+<p>Compared with <a href="https://huggingface.co/nvidia/NVIDIA-Nemotron-Labs-Dory1.0-4B-BF16">Dory1.0</a>, Dory2.0 changes its layer architecture and how it loops, and adds a new post-training stage built for looped models:</p>
+
+<ul>
+  <li><strong><a href="dory2.0/#architecture">Hybrid GDP-Attention layers</a>.</strong> Dory2.0 combines Gated DeltaProduct (GDP) layers with full attention layers. Dory1.0 used sliding window and full attention.</li>
+  <li><strong><a href="dory2.0/#the-loop-update">Adaptive-delta loop update</a>.</strong> Instead of passing each loop’s output straight to the next loop, Dory2.0 learns, for each token, how far to move the hidden state toward that output.</li>
+  <li><strong><a href="dory2.0/#loop-conditioning">Loop conditioning</a>.</strong> Dory2.0 adds loop conditioning, which tells each layer of the recurrent block where it is within the requested loop budget.</li>
+  <li><strong><a href="dory2.0/#depth-distillation">Depth distillation</a>.</strong> Dory2.0 adds a post-training stage in which the model at a higher loop count teaches the same model at a lower one, narrowing the accuracy gap between one and four loops.</li>
+</ul>
+
+<h2 id="architecture">Architecture</h2>
+
+<p>Dory2.0 is a 4B-parameter dense hybrid model with 52 layers, counting each GDP, attention and MLP layer separately. The layers form three blocks: an input block $\mathcal{I}$ with 14 layers, a shared recurrent block $\mathcal{R}_\theta$ with 24, and an output block $\mathcal{O}$ with 14. A request with loop count $k \in \lbrace 1,2,3,4\rbrace$ runs the input and output blocks once and the recurrent block $k$ times.</p>
+
+<p><a href="images/dory2.0/dory2_architecture.png" title="Figure 5: Dory2.0 architecture. Each loop reruns the 24-layer shared recurrent block. Loop conditioning tells the block where it is in the computation, and an adaptive-delta update decides how much of each loop's revision to keep."><img src="images/dory2.0/dory2_architecture.png" alt="Dory2.0 architecture. The overview shows the input block, the shared recurrent block run k times, and the output block. Below it are the steps inside one loop, the 52-layer hybrid layout, and how loop conditioning modulates each layer." /></a></p>
+
+<p class="fig-caption"><strong>Figure 5:</strong> Dory2.0 architecture. Each loop reruns the 24-layer shared recurrent block. Loop conditioning tells the block where it is in the computation, and an adaptive-delta update decides how much of each loop’s revision to keep.</p>
+
+<p>Each additional loop adds 24 layer visits per token but no parameters. A token passes through</p>
+
+\[D_{\mathrm{eff}}(k) = 14 + 24k + 14 = 28 + 24k \notag\]
+
+<p>layers in total, which is 52 at one loop and 124 at four.</p>
+
+<p>The 52 layers are 23 GDP layers, 6 attention layers and 23 MLP layers. A GDP layer mixes tokens through a fixed-size state per head, so its cost and memory per token do not grow with context length. Only three of the six attention layers sit in the recurrent block, so most of the computation that looping repeats runs in GDP and MLP layers.</p>
+
+<h3 id="the-loop-update">The Loop Update</h3>
+
+<p>Given token embeddings $x$, the input block computes $h^{\mathrm{in}}=\mathcal{I}(x)$, and the loop state starts at $s_0=h^{\mathrm{in}}$. At every loop $i$, the model adds this saved representation to the current state, giving the recurrent block direct access to the input-block output:</p>
+
+\[\tilde{s}_i=s_{i-1}+h^{\mathrm{in}} \notag\]
+
+<p>The recurrent block processes this combined state, with the loop conditioning described below, to produce the block output $r_i$. Dory1.0 took the normalized block output as the new state. Dory2.0 instead uses an <strong>adaptive-delta</strong> update that learns how far to move along the proposed revision $r_i-s_{i-1}$:</p>
+
+\[s_i=s_{i-1}+\hat{\beta}_i\odot(r_i-s_{i-1}) \notag\]
+
+<p>Here $\odot$ denotes elementwise multiplication. The step size $\hat{\beta}_i$ combines a learned gate for each token and channel, computed from $\tilde{s}_i$, with a loop-dependent exit gate. A token that is already settled can take a small step, and a token that needs more work can take a large one. The block weights and the gate are shared across loops. After $k$ loops, the output block and the LM head map the final state $s_k$ to logits.</p>
+
+<h3 id="loop-conditioning">Loop Conditioning</h3>
+
+<p>Dory2.0 tells the recurrent block where it is in the computation, using two quantities. Progress $\tau_i$ is the current loop as a fraction of the requested loops, and budget $\kappa$ is the requested loops as a fraction of the training maximum $K=4$. Together they separate cases that the loop index alone would merge. The second loop of a two-loop request ($\tau=1$, $\kappa=0.5$) is the last step, while the second loop of a four-loop request ($\tau=0.5$, $\kappa=1$) is the halfway point. An MLP, the loop conditioner, maps sinusoidal embeddings $\phi$ of the two quantities to a 256-dimensional conditioning vector $c_i$:</p>
+
+\[\tau_i = i/k, \qquad \kappa = k/K, \qquad
+c_i = \mathrm{MLP}\big(\mathrm{concat}[\phi(\tau_i),\phi(\kappa)]\big) \notag\]
+
+<p>Each layer of the recurrent block receives $c_i$, and each layer of the output block receives $c_k$. The input block runs without conditioning. Inside a conditioned layer, $c_i$ scales and shifts the normalized layer input, applies a gated low-rank correction, and scales the layer output before the residual addition. Each layer has its own conditioning weights, shared across loops, so only $c_i$ changes from one loop to the next.</p>
+
+<p>Conditioning also shapes how the state enters and leaves the block. From the second loop onward, entry modulation renormalizes the state and re-injects $h^{\mathrm{in}}$ with a loop-dependent weight. At the exit, a loop-dependent exit gate sets the scaling factor in $\hat{\beta}_i$.</p>
+
+<p>At initialization, conditioning changes nothing. Layer modulation is the identity, the first loop runs as it would without conditioning, and later loops leave the state unchanged. Conditioning can therefore be added to a checkpoint trained at one loop while initially preserving its outputs at every loop count. Because $c_i$ depends only on $(i,k)$, the conditioning vectors and the per-layer modulation parameters derived from them can be precomputed for inference.</p>
+
+<h2 id="training-recipe">Training Recipe</h2>
+
+<h3 id="pretraining">Pretraining</h3>
+
+<p>Dory2.0 was pretrained on 7T tokens of the <a href="https://arxiv.org/abs/2606.15007">Nemotron 3 Ultra</a> pretraining data at a sequence length of 8K. Its loop schedule follows the recipe from <a href="https://arxiv.org/abs/2610.12582">One Model to Loop Them All</a> and has two parts, followed by a short stage that extends the context length to 256K.</p>
+
+<p><strong>Delayed mixed depth.</strong> Dory2.0 is trained at one loop for the first 3.5T tokens and with mixed loop counts for the remaining 3.5T. Only the second half incurs the extra compute from looping, so the estimated layer-execution cost is about 1.31× that of pretraining at one loop throughout. The <a href="dory2.0/#loop-conditioning">loop-conditioning</a> was added at the switch with zero initialization, so the mixed phase started by reproducing the one-loop checkpoint’s outputs at every loop count.</p>
+
+<p><strong>One-loop rank override.</strong> In the mixed phase, each microbatch drew one loop count $k$ uniformly from $\lbrace 1,2,3,4\rbrace$, shared by all data-parallel ranks. Uniform sampling alone improves accuracy at $k&gt;1$ but lowers it at one loop. To preserve accuracy at one loop, a rotating 10% of the data-parallel ranks ran exactly one loop on every microbatch, while the remaining ranks ran the sampled $k$. Gradients were averaged across ranks before each optimizer step, so every update with $k&gt;1$ also included gradients from one loop.</p>
+
+<p><strong>Long-context extension.</strong> A further 50B tokens of training extended the context length from 8K to 256K tokens, keeping the mixed-depth schedule and the one-loop override.</p>
+
+<h3 id="supervised-fine-tuning-sft">Supervised Fine-Tuning (SFT)</h3>
+
+<p>Starting from the long-context checkpoint, Dory2.0 was fine-tuned for four epochs on the text-only <a href="https://arxiv.org/abs/2610.38095">Nemotron 3.5 Super</a> post-training data, packed into 256K-token sequences. The data mixes thinking and non-thinking responses, so the model supports both modes. SFT kept the loop schedule of the mixed-depth <a href="dory2.0/#pretraining">pretraining</a> phase, with loop counts drawn uniformly from $\lbrace 1,2,3,4\rbrace$ and the 10% one-loop rank override.</p>
+
+<h3 id="reinforcement-learning-rl">Reinforcement Learning (RL)</h3>
+
+<p>Starting from the SFT checkpoint, Dory2.0 was trained for 200 steps of reinforcement learning with verifiable rewards (RLVR), using asynchronous GRPO (Group Relative Policy Optimization) in NeMo RL. The environments cover coding, agentic tasks, reasoning, long-context question answering, instruction following and safety. Before RL, the SFT checkpoint generated eight responses per candidate prompt at one loop. Only prompts with an average reward strictly between zero and one were kept, which removes prompts the model always or never solves.</p>
+
+<p><strong>Loop sampling.</strong> Each rollout worker ran a fixed loop count. Every prompt was assigned one loop count, shared by all rollouts in its GRPO group, and prompts were split across $k=1,2,3,4$ in a 4:1:1:1 ratio. This favors rollouts at one loop, which are the fastest to generate.</p>
+
+<p><strong>Difficulty-aware loop curriculum.</strong> Harder prompts, those with lower average rewards before RL, were more likely to be assigned more loops. Each prompt $j$ received a routing score that mixes its difficulty rank with a random draw:</p>
+
+\[\rho_j = \alpha q_j + (1-\alpha)u_j \notag\]
+
+<p>Here $q_j$ is the quantile of the prompt’s average reward before RL within the batch, $u_j \sim \mathrm{Uniform}(0,1)$ and $\alpha=0.3$. Prompts with the lowest scores filled the slots with more loops first, so the 4:1:1:1 split is preserved while much of the assignment stays random.</p>
+
+<h3 id="depth-distillation">Depth Distillation</h3>
+
+<p>After RL, Dory2.0 at one loop trailed Dory2.0 at four loops by almost 20 points, averaged over 13 benchmarks. Depth distillation narrows this gap by having the model at a higher loop count teach the same model at a lower one.</p>
+
+<p><strong>On-policy distillation.</strong> Depth distillation is a form of on-policy distillation (OPD), in which a student learns from answers it generates itself. A teacher scores every token of the student’s answer, and the student is pushed toward the tokens the teacher rates higher than it does. The teacher’s token scores provide the training signal, so no verifier, reward model or reference answer is needed.</p>
+
+<p><strong>The model as its own teacher.</strong> OPD typically uses a separate, larger teacher, which has to run alongside training and usually needs the same tokenizer as the student. A looped model already contains a stronger teacher, which is the same model run with more loops. Let $p^{(k)}$ be the model’s next-token distribution at loop count $k$. For a prompt $q$, the student samples an answer $y$ at loop count $k$, and a teacher at loop count $k^{\prime} &gt; k$ scores each token:</p>
+
+\[\delta^{(k)}_t = \log p^{(k^{\prime})}(y_t \mid q, y_{&lt;t}) - \log p^{(k)}(y_t \mid q, y_{&lt;t}) \notag\]
+
+<p>The student takes a policy-gradient step with $\delta^{(k)}_t$ as each token’s advantage, and no gradient flows through the teacher’s scores.</p>
+
+<p><strong>Depth ladder.</strong> Dory2.0 trained students at $k=1,2,3$, each taught by the next loop count up, so $k^{\prime}=k+1$. The teachers at $k^{\prime}=2$ and $k^{\prime}=3$ use the current weights and evolve with the student during training, while the $k^{\prime}=4$ teacher is frozen at the starting weights and anchors the ladder.</p>
+
+<p><a href="images/dory2.0/dory_depth_distillation_avg.png" title="Figure 6: Depth distillation raises the average benchmark score at every loop count, most at one loop, and narrows the gap between one and four loops from 19.6 to 15.3 points. Parentheses show gains from depth distillation."><img src="images/dory2.0/dory_depth_distillation_avg.png" alt="13-benchmark average before and after depth distillation at one to four loops" /></a></p>
+
+<p class="fig-caption"><strong>Figure 6:</strong> Depth distillation raises the average benchmark score at every loop count, most at one loop, and narrows the gap between one and four loops from 19.6 to 15.3 points. Parentheses show gains from depth distillation.</p>
+
+<p>We trained the depth ladder on math and code prompts only, then evaluated Dory2.0 before and after depth distillation on 13 benchmarks covering agentic tasks, tool use, coding, knowledge, instruction following, long context, science and math. Each model is evaluated as in the accuracy table above. Each cell shows the score before and after depth distillation, with the relative change in parentheses.</p>
+
+<p><a href="images/dory2.0/dory_depth_distillation_heatmap.png" title="Figure 7: Scores before and after depth distillation, trained on math and code prompts only, and their relative change in percent. GDPval is an Elo rating and enters the 13-benchmark average as (Elo − 500)/20."><img src="images/dory2.0/dory_depth_distillation_heatmap.png" alt="Per-benchmark scores before and after depth distillation at one to four loops, with the relative change in percent" /></a></p>
+
+<p class="fig-caption"><strong>Figure 7:</strong> Scores before and after depth distillation, trained on math and code prompts only, and their relative change in percent. GDPval is an Elo rating and enters the 13-benchmark average as $(\mathrm{Elo}-500)/20$.</p>
+
+<p><strong>Depth distillation lifts the average at every loop count</strong>, by 12.5% at one loop and by 0.9% at four loops, which was never a student. All loop counts share the same weights, so what the students learn carries over. The gap between one and four loops narrows from 19.6 to 15.3 points. The largest relative gains come at one loop, where AIME 2025, AIME 2026, IMO-AnswerBench, Terminal-Bench 2.1 and HLE rise by 21% to 31%, and SWE-bench Verified by 15%. Relative changes are largest where scores start low, as on HLE and Terminal-Bench 2.1. The gains also extend beyond math and code, with Terminal-Bench 2.1, GPQA Diamond, HLE and AA-LCR improving at every loop count. IFBench declines by 0.9% to 3.6% at every loop count, GDPval declines at four loops, and τ³-Bench Banking declines at one and four loops.</p>
+
+<h2 id="inference-optimization">Inference Optimization</h2>
+
+<h3 id="last-loop-kv-caching">Last-Loop KV Caching</h3>
+
+<p>By default, each of the three attention layers in the recurrent block keeps a separate KV cache for every loop, so attention KV memory at four loops is 2.5× that at one loop. Dory2.0 keeps Dory1.0’s last-loop KV caching as an inference option, in which all loops share one cache. While a token is decoded, each loop overwrites that token’s keys and values, so later tokens attend to earlier ones through the keys and values of their final loop.</p>
+
+<p>Attention KV memory therefore stays at its one-loop size for any loop count, with no retraining. At four loops, the option retains most of the gains from looping, with a small accuracy cost (about 1.4 points on average over the 10 benchmarks below). GDP layers still keep one state per loop, but each state has a fixed size that does not grow with context length.</p>
+
+<p><a href="images/dory2.0/dory_lastloop_kv_cache.png" title="Figure 8: Accuracy at four loops with per-loop and last-loop KV caching. Δ is last-loop minus per-loop. Output lengths change by at most 4% on 8 of the 10 benchmarks."><img src="images/dory2.0/dory_lastloop_kv_cache.png" alt="Last-loop KV caching at four loops" /></a></p>
+
+<p class="fig-caption"><strong>Figure 8:</strong> Accuracy at four loops with per-loop and last-loop KV caching. Δ is last-loop minus per-loop. Output lengths change by at most 4% on 8 of the 10 benchmarks.</p>
+
+<h3 id="self-speculative-decoding">Self-Speculative Decoding</h3>
+
+<p>Speculative decoding usually pairs a smaller draft model with a larger verifier. Dory2.0 uses the same checkpoint for both roles. It drafts four tokens one at a time at one loop, then checks all four together at four loops. When sampling, the verifier accepts or corrects the drafts via rejection sampling, so the output distribution is the same as in four-loop decoding without speculation.</p>
+
+<p>The drafter and the verifier also share memory. The input block runs without <a href="dory2.0/#loop-conditioning">loop conditioning</a>, so it computes the same result at every loop count, and the verifier reads the drafter’s KV caches for the input block instead of keeping its own.</p>
+
+<p>Drafting and verification run in sequence, so the speedup comes from verifying several tokens in one pass. Each pass yields about four tokens on average, including the one the verifier adds itself. At batch size one, decode throughput reaches 1.73× that of four-loop decoding without speculation for 1K-token prompts and 1.78× for 8K-token prompts. The gains shrink as the batch grows, to 1.29× and 1.45× at batch size 64.</p>
+
+        
+      </section>
+
+      <footer class="page__meta">
+        
+        
+
+
+
+
+      </footer>
+
+      
+
+<section class="page__share">
+  
+    <h4 class="page__share-title">Share on</h4>
+  
+
+  <a href="https://twitter.com/intent/tweet?text=https://research.nvidia.com/labs/nemotron/dory2.0/" class="btn btn--twitter" title="Share on Twitter"><i class="fab fa-twitter" aria-hidden="true"></i><span> Twitter</span></a>
+
+  <a href="https://www.facebook.com/sharer/sharer.php?u=https://research.nvidia.com/labs/nemotron/dory2.0/" class="btn btn--facebook" title="Share on Facebook"><i class="fab fa-facebook" aria-hidden="true"></i><span> Facebook</span></a>
+
+  <a href="https://www.linkedin.com/shareArticle?mini=true&url=https://research.nvidia.com/labs/nemotron/dory2.0/" class="btn btn--linkedin" title="Share on LinkedIn"><i class="fab fa-linkedin" aria-hidden="true"></i><span> LinkedIn</span></a>
+</section>
+
+      
+
+
+  <nav class="pagination">
+    
+      <a href="https://research.nvidia.com/labs/nemotron/nemotron-cascade-3/" class="pagination--pager" title="Nemotron-Labs Cascade-3
+">Previous</a>
+    
+    
+      <a href="#" class="pagination--pager disabled">Next</a>
+    
+  </nav>
+
+    </div>
+
+    
+  </article>
+
+  
+  
+</div>
+
+
+    <div class="page__footer">
+      <footer>
+        <!-- start custom footer snippets -->
+<!--<a href="/sitemap/">Sitemap</a> -->
+<div class="page__footer-legal">
+  <ul>
+    <li><a href="https://www.nvidia.com/en-us/about-nvidia/privacy-policy/">Privacy Policy</a></li>
+    <li><a href="https://www.nvidia.com/en-us/about-nvidia/privacy-center/">Your Privacy Choices</a></li>
+    <li><a href="https://www.nvidia.com/en-us/about-nvidia/terms-of-service/">Terms of Service</a></li>
+    <li><a href="https://www.nvidia.com/en-us/about-nvidia/accessibility/">Accessibility</a></li>
+    <li><a href="https://www.nvidia.com/en-us/about-nvidia/company-policies/">Corporate Policies</a></li>
+    <li><a href="https://www.nvidia.com/en-us/contact/">Contact</a></li>
+  </ul>
+</div>
+<!-- end custom footer snippets -->
+
+        
+<!--
+<div class="page__footer-follow">
+  <ul class="social-icons">
+    
+      <li><strong>Follow:</strong></li>
+    
+    
+    
+    
+    
+    <li><a href="https://research.nvidia.com/labs/nemotron/feed.xml"><i class="fa fa-fw fa-rss-square" aria-hidden="true"></i> Feed</a></li>
+  </ul>
+</div>
+-->
+<div class="page__footer-copyright">&copy; 2026 NVIDIA. Powered by <a href="http://jekyllrb.com" rel="nofollow">Jekyll</a> &amp; <a href="https://github.com/academicpages/academicpages.github.io">AcademicPages</a>, a fork of <a href="https://mademistakes.com/work/minimal-mistakes-jekyll-theme/" rel="nofollow">Minimal Mistakes</a>.</div>
+
+      </footer>
+    </div>
+
+    <script src="https://research.nvidia.com/labs/nemotron/assets/js/main.min.js"></script>
+
+
+
+
+
+  </body>
+</html>
+

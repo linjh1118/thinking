@@ -109,3 +109,10 @@ NL2Repo55.6高于表中Qwen4的51.7；CyberGym74.5与BrowseComp70.5也不是全�
 ## 12/20官方博客与首发勘误
 
 [官方发布博客](https://research.nvidia.com/labs/nemotron/nemotron-cascade-3/)已亲读全文；Published为12/18日级、时区不明。技术报告仍明确will be released soon，并未补出完整训练配方。现有261219目录保留作最初归档路径，不代表首发日。近1M是环境与任务合计；博客未给独立新数表，原卡完整结果及弱项不变。
+
+
+## 12/23官方资料修订
+
+当前卡在官方对照表补入FrontierCode-AA2.0一行，完整新版原卡归档；不是新checkpoint。原12/18博客首发保留，不能混成FrontierCode其他版本。
+
+[本轮原卡](src/updates/2026-12-23/model-card.md) · [官方模型页](https://huggingface.co/nvidia/Nemotron-Labs-Cascade-3-30B-A3B)。旧材料保留作历史，不将lastModified当新首发。

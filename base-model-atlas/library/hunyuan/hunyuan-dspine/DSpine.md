@@ -197,3 +197,10 @@ HF实际publish UTC12/18 06:26:47.263，即北京12/18 14:26:47.263。原DSpine�
 > 📊 相关可视化 [[dspine_poster_zh.html|DSpine 中文 Poster]]
 
 > 📊 相关可视化: [[dspine_poster_zh.html|中文 Poster]]
+
+
+## 12/23官方资料修订
+
+当前README主标题从DSpine2改回DSpine、去掉dspine2 tag；仓库ID仍DSpine2-b8，本轮不能由标题编辑推断撤回权重或再发正代。既有性能和12/18工件事件保留。
+
+[本轮原卡](src/updates/2026-12-23/model-card.md) · [官方模型页](https://huggingface.co/tencent/Qwen4-35B-A3B-DSpine2-b8)。旧材料保留作历史，不将lastModified当新首发。

@@ -239,3 +239,10 @@ UniRoute 融合 router、top-k 和负载直方图，每步一次 all-reduce；Mo
 | Qwen3.5-4B-Base | 4B (dense) | 0.7318 | 0.4991 | 0.6661<sup>a</sup> | 0.6323<sup>b</sup> |
 | Qwen3.5-9B | 9B (dense) | 0.7206 | 0.5562 | 0.6748<sup>a</sup> | 0.6506<sup>b</sup> |
 
+
+
+## 12/23官方资料修订
+
+当前官方tool-call chat template要求tool_calls[].function.arguments为dict，JSON字符串先json.loads并验证dict；不是新权重，也不能把无效参数默默当可调用对象。
+
+[本轮原卡](src/updates/2026-12-23/model-card.md) · [官方模型页](https://huggingface.co/tencent/Youtu-VL-A4B-Base)。旧材料保留作历史，不将lastModified当新首发。

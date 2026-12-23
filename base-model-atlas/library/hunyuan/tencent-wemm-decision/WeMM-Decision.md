@@ -128,3 +128,10 @@ WeMM-Ecom、WeMM-Video与本族任务接口不同，保留各自专项分支；�
 关联：[[Topics/13_base_model/Ant_Ling/Variants/2610_LemonDecider/LemonDecider-Preview|LemonDecider Preview]]同属类型化决策，但文本限定、score等级上限和源码可读性不同；不能混用协议或把其公开评测污染分数当本族成绩。[[Topics/13_base_model/Tencent_Hunyuan/Variants/261120_WeMM_Video/WeMM-Video|WeMM-Video]]为同组织视频专项，实际目录以Atlas节点为准。
 
 > 📊 相关可视化: [[Topics/13_base_model/Tencent_Hunyuan/Variants/261205_WeMM_Decision/wemm_decision_poster_zh.html|WeMM-Decision 中文Poster]]
+
+
+## 12/23官方资料修订
+
+27B当前接入合同：score允许2–13个有序等级（原说明2–10为旧版）；CLI相对图片根按输入文件目录，Python默认工作目录，HTTP只接受dataURL/命名base64且questions必需。video不支持，loop/OCR默认开；kernel启动probe失败回退PyTorch并报警，--torch-only跳过扩展，缺核心依赖/指定GPU不可用则停止。首次--install会改环境，未在本轮运行。
+
+[本轮原卡](src/updates/2026-12-23/model-card.md) · [官方模型页](https://huggingface.co/tencent/WeMM-Decision-27B)。旧材料保留作历史，不将lastModified当新首发。

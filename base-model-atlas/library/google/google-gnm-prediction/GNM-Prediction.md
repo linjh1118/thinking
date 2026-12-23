@@ -197,3 +197,10 @@ EPYC7B13、C++LiteRT/XNNPACK、≥100warmup/2000计时，4线程median.046ms/217
 - [S8] [官方原文 · extra-gnm-project.html](https://google.github.io/GNM/)；离线原件 `src/extra-gnm-project.html`。
 
 > 📊 相关可视化: [[Topics/13_base_model/Google_Gemini/Variants/261217_GNM_Prediction/gnm_prediction_poster_zh.html|中文 Poster]]
+
+
+## 12/23官方资料修订
+
+当前卡新增GNM Body preview：body/hands/face一张mesh，用GNMVariant.BODY；bone-aligned rotations和独立identity basis，Head identity系数不可复用。Body4.0新工件列有SHA，尚未确证首次公开日，不当新正代。
+
+[本轮原卡](src/updates/2026-12-23/model-card.md) · [官方模型页](https://huggingface.co/google/gnm-v4)。旧材料保留作历史，不将lastModified当新首发。

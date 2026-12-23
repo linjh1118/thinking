@@ -86,3 +86,10 @@ Benchmark卡字段为Undisclosed。原报告PDF未读，不能凭速度页面补
 
 
 - [官方报告 · PDF仅链接](https://research.nvidia.com/labs/lpr/scenefields/paper.pdf)
+
+
+## 12/23官方资料修订
+
+当前卡补入SceneFields官方论文https://arxiv.org/abs/2612.23382与源码https://github.com/nvlabs/scenefields。本轮仅校核链接/卡，未亲读新报告方法，保留后续精读缺口；pipeline metadata变化不是新模型。
+
+[本轮原卡](src/updates/2026-12-23/model-card.md) · [官方模型页](https://huggingface.co/nvidia/scenefields)。旧材料保留作历史，不将lastModified当新首发。
