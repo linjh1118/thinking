@@ -102,3 +102,10 @@ runtime、权重、报告和文档采用 **MIT + NO CLAUDE / MITNC-1.0**，是�
 [完整16结果CSV](src/followup-refine-results.csv) · [协议与资源预算原文](src/followup-refine-protocol.md) · [官方技术报告PDF（仅链接）](https://huggingface.co/inclusionAI/LingSante-Pulse-RefineICL-2/blob/main/refineicl-2-technical-report.pdf)
 
 > 📊 相关可视化: [[Topics/13_base_model/Ant_Ling/Variants/261222_RefineICL_2/refine_poster_zh.html|中文Poster]]
+
+
+## 12/24官方资料修订：原生模式序列化与训练数据留存
+
+当前官方模型卡新增说明：`thinking=False`时，两类estimator默认跨序列化保留已拟合context；重新加载仍使用`model_dir`指定的同一checkpoint。拟合前设`cache_context=False`可减少fitted model存储量，但预测时需重算support。
+
+**已拟合对象包含训练数据，应保持私有。** 不能把保存的classifier/regressor当成可无条件公开的小权重；也不能把默认缓存行为误写成只保存参数、无样本信息。此处是输入数据生命周期与存储/重算的取舍，不是新模型、精度改进或新的发布日。原卡完整归档`src/updates/2026-12-24/model-card.md`。

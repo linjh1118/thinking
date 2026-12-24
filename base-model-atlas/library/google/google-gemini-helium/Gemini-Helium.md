@@ -99,3 +99,14 @@ SWE-sweep miniSWE9.1对5.3，AntigravityCLI18.9对13.5；后一协议含并行su
 关联：[[Topics/13_base_model/Meta_Llama/Variants/261217_Muse_Realtime_Voice/Muse-Realtime-Voice|实时前台与后台协议]]；[[Topics/13_base_model/NVIDIA_Nemotron/Variants/2612_SoloSpec/SoloSpec|草稿核验与分母]]。
 
 > 📊 相关可视化: [[helium_poster_zh.html|中文 Poster]]
+
+
+## 12/24官方资料修订：Helium for cyber受控同族变体
+
+官方Helium发布博客于**官方日级2026-12-23**新增Helium for cybersecurity章节，向已批准Fairwind Program账号提供Helium for cyber API；CodeMender与Wiz Red Agent接入仍coming soon。模型版本目录新增`gemini-helium-cyber-permissive`，不把目录lastUpdated当发布日期。
+
+原文称configured for authorized defensive work，未在取得的资料中给出独立架构、训练配方或独立权重。按原Helium家族的**受控专项变体上线事件**记录，首发12/19不变，不新增通用正代，也不宣称已确认独立专项checkpoint。
+
+作者报告CWE-bench v2补丁Pass@1为70.5%，Hydrogen68.1、Carbon67.3、Neon70.7，并称成本为Neon一半；WebExploitBench v1.2 recall47.2%对Hydrogen35.6%。这是不同指标/任务分母，不能当作同一个“安全能力总分”，也不是本轮实测。仅记录公开聚合结果和访问条件，不展开攻击流程、载荷或密码分析。
+
+旧博客与此次带editor note的原页同时保留。无确切时区/小时，保留官方日级；独立checkpoint是否存在仍列资料缺口。

@@ -95,3 +95,12 @@ Preview 的结构、部署与过度验证问题详见 [[Hy4-Preview]]。两个�
 [[Hy4-Open-Weights]]：770B骨干、DFly2、完整官方评测图与部署/微调边界。Base/Instruct/FP8归同族，首发不变。
 
 > 📊 相关可视化: [[hy4_open_weights_poster_zh.html]]
+
+
+## 12/24官方资料修订：Flash微调梯度裁剪的显存边界
+
+Hy4-Flash官方finetune README澄清：`max_grad_norm=0`为随包默认值，表示关闭梯度裁剪，并跳过ZeRO-3的全局梯度范数计算以节省内存/时间；设为正值才开启裁剪。
+
+ZeRO-3 + Offload首次计算完整梯度范数可能产生一次性显存峰值，紧张配置会OOM；可按实际任务降低cutoff_len/序列长度或增加GPU。ms-swift LoRA脚本默认`--max_grad_norm 1.0`，因此从FSDP改为ZeRO-3后并不自动沿用“禁用裁剪”的行为。
+
+这是官方部署/训练说明修订，不是本轮新checkpoint或模型效果。本轮没有改动、启动、暂停或停止任何正式训练，也没有把README的建议当显存实测。原文保留`src/updates/2026-12-24/finetune-README.md`。

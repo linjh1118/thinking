@@ -63,3 +63,18 @@ ForecastBench是824题、9轮、所有五模型知识截止之后，检索限于
 
 
 > 📊 相关可视化: [[Topics/13_base_model/OpenAI/261221_GPT_Ada/ada_poster_zh.html|中文Poster]]
+
+
+## 12/24官方资料修订：Animating worlds是Ada案例，非新模型
+
+OpenAI于官方日级2026-12-23发布[Animating worlds](https://openai.com/index/animating-worlds/)，介绍Voyager中GPT-Ada配合代码与专业3D工具制作可编辑动画。角色、场景、材质、摄像机可分别修改，艺术家反复提示或接手编辑；不能说成一条prompt自动交付的无人工电影，更不能据此新增一个世界模型节点。
+
+例子包括围巾连续布料模拟；水下9百万网格单元与玻璃两表面的光路；露滴0.14毫米尺度、重力/表面张力和风对叶片的影响；四种刚度/阻力不同纤维；闪电照亮云层的超过1200万条模拟光路。数字描述所展示模拟，不是模型训练分辨率、模型参数、速度、物理真实性或跨任务成功率。
+
+从同一3D场景衍生可玩游戏，以及改变恐龙光照、天气、外观的11步例子，体现代码产物可编辑性；官方没有提供盲测分母、失败率、艺术家耗时或公平基线。下方两张静态原图是展示素材，本轮未下载或播放影片/音轨。
+
+![官方动画展示静态素材1](src/assets/official-animation-1.webp)
+
+![官方动画展示静态素材2](src/assets/official-animation-2.webp)
+
+Sound音效能力另有专用文本到音频模型系统卡；不能因Ada演示调用声音工具就把二者混为一个底层模型。[[OpenAI/Variants/261223_Sound/Sound|Sound专项笔记]]单列其数据、安全、溯源及信息不足。
