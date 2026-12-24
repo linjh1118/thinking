@@ -1,6 +1,7 @@
 ---
 title: "Hy4 Preview — 稀疏注意力与百万上下文的生产力旗舰"
 type: model-note
+html_tabs: true
 organization: "Tencent Hunyuan"
 release: 2026-08-28
 updated: 2026-10-15
