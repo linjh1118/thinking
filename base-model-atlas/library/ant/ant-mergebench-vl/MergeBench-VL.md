@@ -10,6 +10,11 @@ status: read
 url: "https://huggingface.co/inclusionAI/MergeBench-VL"
 ---
 
+> [!important] 2026-12-25 官方资料修订
+> Gemma六专家36权重分片现已见，Qwen六专家24分片；公开工件缺口部分解除。Qwen官方摘要现69.22→81.48(+12.26)，旧69.22以外的68.89→80.85为12/23历史快照，不与新版混算。校准1k为base错/expert对、3k训练集随机、256为expert生成，Chart19条截断标used_response=false；这些是校准不是held-out评测。
+
+
+
 # MergeBench-VL — 多模态合并的专家模型与评测分母
 
 > [!tldr]
@@ -137,3 +142,57 @@ UI-Vision averages the basic, functional and spatial splits equally. Base and in
 原始材料、模型卡和图均在同级 `src/`；PDF只保留链接，不下载正文。数字为官方披露，本轮未调用模型或复现实验。
 
 > 📊 相关可视化: [[mergebench_vl_poster_zh.html|中文研究 Poster]]
+
+
+## 12/25 当前官方表：current_model_card.md
+
+| Domain | Qwen3.5-9B | Gemma-4-12B-IT |
+|:--|--:|--:|
+| Grounding | 78.59 → **91.08** (+12.49) | 71.49 → **90.33** (+18.84) |
+| Chart | 74.68 → **78.84** (+4.16) | 71.15 → **71.40** (+0.25) |
+| VQA | 72.86 → **79.82** (+6.96) | 68.33 → **71.82** (+3.49) |
+| OCR | 75.14 → **91.60** (+16.46) | 52.47 → **76.12** (+23.65) |
+| GUI | 51.69 → **55.85** (+4.16) | 4.96 → **10.65** (+5.69) |
+| Embodied | 42.28 → **67.74** (+25.46) | 43.10 → **57.58** (+14.48) |
+| **Average (18)** | 69.22 → **81.48** (+12.26) | 55.10 → **68.70** (+13.60) |
+
+| Expert | Training data |
+|:--|:--|
+| Grounding | RefCOCO, RefCOCO+, RefCOCOg, GRefCOCO, Visual Genome, Flickr30k |
+| Chart | NVIDIA ChartQA-CoT v3, DVQA, OpenCQA, ChartX QA validation split |
+| VQA | GQA, VQA v2, OK-VQA, VizWiz, single-turn examples from CogVLM and LLaVA-Instruct |
+| OCR | DocVQA, InfographicVQA, OCRVQA, TextVQA, TextCaps, ST-VQA, SynthDog-en, LLaVAR, DeepForm, Kleister Charity, TabFact |
+| GUI | GUI-SD and 10,000 DeskForge examples sampled with one click per episode |
+| Embodied | Static images from VSI-590K, multiview QA from MindCube and 20-frame QA from LLaVA-3D |
+
+
+## 12/25 当前官方表：current_calibration.md
+
+| Directory | Samples per domain | Total samples | Sampling strategy |
+|---|---:|---:|---|
+| [1k/](https://huggingface.co/inclusionAI/MergeBench-VL/tree/main/validation_dataset/1k) | 1,024 | 6,144 | Base-wrong, expert-right |
+| [3k/](https://huggingface.co/inclusionAI/MergeBench-VL/tree/main/validation_dataset/3k) | 3,000 | 18,000 | Random sampling from training data |
+| [qwen_expert_responses_256/](https://huggingface.co/inclusionAI/MergeBench-VL/tree/main/validation_dataset/qwen_expert_responses_256) | 256 | 1,536 | Random sampling from `1k/` with expert-generated responses |
+
+
+## 12/25 当前官方表：current_results.md
+
+| Checkpoint | Grounding (4) | Chart (2) | VQA (3) | OCR (5) | GUI (2) | Embodied (2) | Expert (18) | Common (7) |
+|:--|--:|--:|--:|--:|--:|--:|--:|--:|
+| Base | 78.59 | 74.68 | 72.86 | 75.14 | 51.69 | 42.28 | 69.22 | 71.69 |
+| Grounding expert | **91.08** | 76.05 | 70.54 | 76.83 | 53.76 | 41.14 | 72.33 | 70.94 |
+| Chart expert | 68.28 | **78.84** | 68.85 | 55.94 | 0.42 | 27.26 | 54.02 | 67.89 |
+| VQA expert | 51.20 | 73.38 | **79.82** | 67.83 | 42.22 | 42.49 | 61.09 | 62.40 |
+| OCR expert | 46.98 | 73.84 | 66.42 | **91.60** | 45.51 | 43.04 | 65.00 | 63.56 |
+| GUI expert | 76.25 | 75.23 | 72.31 | 80.62 | **55.85** | 40.27 | 70.43 | 71.41 |
+| Embodied expert | 75.63 | 68.87 | 59.65 | 73.49 | 6.67 | **67.74** | 63.08 | 62.62 |
+
+| Checkpoint | Grounding (4) | Chart (2) | VQA (3) | OCR (5) | GUI (2) | Embodied (2) | Expert (18) | Common (7) |
+|:--|--:|--:|--:|--:|--:|--:|--:|--:|
+| Base | 71.49 | 71.15 | 68.33 | 52.47 | 4.96 | 43.10 | 55.10 | 63.28 |
+| Grounding expert | **90.33** | 69.91 | 66.50 | 50.71 | 7.07 | 41.80 | 58.44 | 59.28 |
+| Chart expert | 72.04 | **71.40** | 64.15 | 50.70 | 0.44 | 35.57 | 52.72 | 56.08 |
+| VQA expert | 64.55 | 68.81 | **71.82** | 48.97 | 1.75 | 40.66 | 52.28 | 57.93 |
+| OCR expert | 57.45 | 70.64 | 64.55 | **76.12** | 1.41 | 37.83 | 56.88 | 56.35 |
+| GUI expert | 66.06 | 68.13 | 67.14 | 46.09 | **10.65** | 42.38 | 52.13 | 59.66 |
+| Embodied expert | 62.74 | 68.82 | 61.81 | 51.44 | 2.18 | **57.58** | 52.82 | 57.85 |
