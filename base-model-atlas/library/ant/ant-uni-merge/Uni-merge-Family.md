@@ -10,6 +10,11 @@ status: read
 url: "https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-9B-DomainMix-16in1"
 ---
 
+> [!important] 2026-12-25 官方资料修订
+> 新增0.8B General/DomainMix，同族共八checkpoint。CalibFlow/ModuleFit分别123.87%/123.81% retention，89.31%/91.73% absorption；Base默认thinking不闭合导致零分，增益混有格式恢复，不是纯推理能力差。原六卡为12/23历史表。CalibFlow论文abs已可访问，尚未取得源码全文，不宣称论文精读完成。
+
+
+
 # Uni-merge — 六个合并模型与无答案校准的取舍
 
 > [!tldr]
@@ -890,3 +895,427 @@ README给出的显存、分钟级合并和zero inference overhead是作者说明
 原始材料、模型卡和图均在同级 `src/`；PDF只保留链接，不下载正文。数字为官方披露，本轮未调用模型或复现实验。
 
 > 📊 相关可视化: [[uni_merge_poster_zh.html|中文研究 Poster]]
+
+
+## 12/25 当前官方表：card-inclusionAI--Uni-Merge-Qwen3.5-2B-DomainMix-16in1.md
+
+| Benchmark | Base | UniMerge | Δ vs Base |
+| :--- | ---: | ---: | ---: |
+| MMMU | 36.00 | **43.44** | **+7.44** |
+| BBH | 37.78 | **42.67** | **+4.89** |
+| C-Eval | 54.09 | **57.73** | **+3.64** |
+| MMBench-EN | 82.30 | **84.90** | **+2.60** |
+| MMStar | 59.73 | **62.27** | **+2.54** |
+| ARC-Challenge | 80.46 | **81.14** | **+0.68** |
+| HallusionBench | 68.03 | **68.66** | **+0.63** |
+| **Common-8 Improved Avg (7 benchmarks)** | **59.77** | **62.97** | **+3.20** |
+
+| Specialist Category | Benchmark | Base | UniMerge | Δ vs Base |
+| :--- | :--- | ---: | ---: | ---: |
+| **LLM General** | GSM8K | 20.70 | **80.97** | **+60.27** |
+|  | MMLU | 33.47 | **65.33** | **+31.86** |
+| **LLM Vertical** | MedMCQA | 47.80 | **51.50** | **+3.70** |
+| **MLLM General** | ThaiOCRBench | 28.33 | **42.46** | **+14.13** |
+|  | olmOCR-Bench | 46.96 | **49.56** | **+2.60** |
+|  | TurkishOCR-Bench | 79.37 | **81.20** | **+1.83** |
+|  | ScreenSpot-Pro | 24.48 | **24.60** | **+0.12** |
+| **MLLM Vertical** | VQA-RAD | 49.67 | **56.32** | **+6.65** |
+|  | PathVQA | 32.50 | **39.00** | **+6.50** |
+|  | Chinese-EcomQA | 69.36 | **73.41** | **+4.05** |
+|  | EmbSpatial | 64.70 | **68.50** | **+3.80** |
+| **16K Thinking** | MATH-500 | 12.00 | **57.80** | **+45.80** |
+|  | GPQA-Diamond | 4.55 | **21.21** | **+16.66** |
+|  | LiveCodeBench | 1.71 | **13.71** | **+12.00** |
+| **Specialist Improved Avg** | **14 benchmarks** | **36.83** | **51.83** | **+15.00** |
+
+| Expert (HF Repo) | Base | Category | Modality | Domain | Evaluation Benchmarks |
+| :--- | :--- | :---: | :---: | :--- | :--- |
+| [empero-ai/Qwen3.8-2B-Distill](https://huggingface.co/empero-ai/Qwen3.8-2B-Distill) | Qwen3.5-2B | General | LLM | Math & Reasoning | GSM8K, MMLU |
+| [allenai/tmax-2b](https://huggingface.co/allenai/tmax-2b) | Qwen3.5-2B | General | LLM | Code | HumanEval+, LiveCodeBench (16K) |
+| [AlioLeuchtmann/qwen-3.5-sql-27B-Distill-2B](https://huggingface.co/AlioLeuchtmann/qwen-3.5-sql-27B-Distill-2B) | Qwen3.5-2B | General | LLM | SQL & Code | HumanEval+ |
+| [occ-ai/Qwen3.5-2B-Unloop](https://huggingface.co/occ-ai/Qwen3.5-2B-Unloop) | Qwen3.5-2B | General | LLM | General Reasoning | GSM8K |
+| [trl-lab/qwen3.5-2b-grpo-sqale](https://huggingface.co/trl-lab/qwen3.5-2b-grpo-sqale) | Qwen3.5-2B | General | LLM | Code & Instruction Following | HumanEval+, IFEval |
+| [tencent/WePocketModel1.0-2B](https://huggingface.co/tencent/WePocketModel1.0-2B) | Qwen3.5-2B | General | MLLM | GUI Grounding & OCR | ScreenSpot-Pro |
+| [typhoon-ai/typhoon-ocr2-2b](https://huggingface.co/typhoon-ai/typhoon-ocr2-2b) | Qwen3.5-2B | General | MLLM | Thai & Document OCR | ThaiOCRBench, olmOCR-Bench |
+| [AminiTech/Soma-1X-lite](https://huggingface.co/AminiTech/Soma-1X-lite) | Qwen3.5-2B | General | MLLM | Document OCR | olmOCR-Bench |
+| [infly/Infinity-Parser2-Flash](https://huggingface.co/infly/Infinity-Parser2-Flash) | Qwen3.5-2B | General | MLLM | Document Parsing | olmOCR-Bench |
+| [moganai/MoganOCR-TR](https://huggingface.co/moganai/MoganOCR-TR) | Qwen3.5-2B | General | MLLM | Turkish OCR | TurkishOCR-Bench |
+| [IndexTeam/Index-Translate-2B](https://huggingface.co/IndexTeam/Index-Translate-2B) | Qwen3.5-2B | Vertical | LLM | Multilingual Translation | FLORES-200 |
+| [OpenMed/Qwen3.5-2B-WSP-Clinical](https://huggingface.co/OpenMed/Qwen3.5-2B-WSP-Clinical) | Qwen3.5-2B | Vertical | LLM | Medical & Clinical | MedQA, MedMCQA |
+| [qvac/TranslatePsy-AfriSLM-2B](https://huggingface.co/qvac/TranslatePsy-AfriSLM-2B) | Qwen3.5-2B | Vertical | LLM | African Languages | AfriMMLU |
+| [OpenMed/Qwen3.5-2B-MedVL](https://huggingface.co/OpenMed/Qwen3.5-2B-MedVL) | Qwen3.5-2B | Vertical | MLLM | Medical Multimodal | VQA-RAD, PathVQA |
+| [Alibaba-DAMO-Academy/RynnBrain1.1-2B](https://huggingface.co/Alibaba-DAMO-Academy/RynnBrain1.1-2B) | Qwen3.5-2B | Vertical | MLLM | Embodied Spatial Reasoning | EmbSpatial |
+| [tencent/WeMM-Ecom-2B](https://huggingface.co/tencent/WeMM-Ecom-2B) | Qwen3.5-2B | Vertical | MLLM | E-Commerce Multimodal | Chinese-EcomQA |
+
+| Benchmark Group | Category | Score |
+| :--- | :--- | ---: |
+| **General Benchmarks** | Common-8 Retention | **105.48%** (`60.80 → 63.12`, `+2.32`) |
+| **Specialist Benchmarks** | LLM General Absorption | **91.52%** |
+|  | LLM Vertical Absorption | **90.37%** |
+|  | MLLM General Absorption | **78.18%** |
+|  | MLLM Vertical Absorption | **98.90%** |
+|  | Overall Specialist Absorption | **91.47%** |
+
+
+## 12/25 当前官方表：card-inclusionAI--Uni-Merge-Qwen3.5-4B-DomainMix-16in1.md
+
+| Benchmark | Base | UniMerge | Δ vs Base |
+| :--- | ---: | ---: | ---: |
+| MMMU | 40.44 | **56.33** | **+15.89** |
+| BBH | 48.89 | **62.81** | **+13.92** |
+| HallusionBench | 66.14 | **74.34** | **+8.20** |
+| C-Eval | 69.69 | **73.25** | **+3.56** |
+| MMBench-EN | 87.50 | **89.90** | **+2.40** |
+| MMStar | 65.87 | **68.07** | **+2.20** |
+| ARC-Challenge | 90.78 | **92.75** | **+1.97** |
+| **Common-8 Improved Avg (7 benchmarks)** | **67.04** | **73.92** | **+6.88** |
+
+| Specialist Category | Benchmark | Base | UniMerge | Δ vs Base |
+| :--- | :--- | ---: | ---: | ---: |
+| **LLM General** | MMLU | 56.98 | **83.02** | **+26.04** |
+|  | GSM8K | 75.36 | **94.01** | **+18.65** |
+|  | Jev-Decisions | 56.00 | **65.60** | **+9.60** |
+| **LLM Vertical** | AfriMMLU | 38.80 | **44.00** | **+5.20** |
+|  | BLUEX | 67.60 | **72.60** | **+5.00** |
+|  | MedMCQA | 65.90 | **66.20** | **+0.30** |
+| **MLLM General** | ZoomBench | 46.56 | **50.95** | **+4.39** |
+|  | olmOCR-Bench | 44.51 | **47.89** | **+3.38** |
+|  | HR-Bench-4K | 72.62 | **75.62** | **+3.00** |
+|  | vstar | 79.58 | **80.63** | **+1.05** |
+| **MLLM Vertical** | EmbSpatial | 68.60 | **79.60** | **+11.00** |
+|  | Chinese-EcomQA | 72.25 | **79.19** | **+6.94** |
+|  | VQA-RAD | 54.77 | **56.32** | **+1.55** |
+| **16K Thinking** | MATH-500 | 50.40 | **79.00** | **+28.60** |
+|  | LiveCodeBench | 28.00 | **30.86** | **+2.86** |
+| **Specialist Improved Avg** | **15 benchmarks** | **58.53** | **67.03** | **+8.50** |
+
+| Expert (HF Repo) | Base | Category | Modality | Domain | Evaluation Benchmarks |
+| :--- | :--- | :---: | :---: | :--- | :--- |
+| [ccore/Qwen3.5-4B-3D-Coder](https://huggingface.co/ccore/Qwen3.5-4B-3D-Coder) | Qwen3.5-4B | General | LLM | 3D Code & Reasoning | GSM8K, HumanEval+ |
+| [empero-ai/Qwen3.8-4B-Distill](https://huggingface.co/empero-ai/Qwen3.8-4B-Distill) | Qwen3.5-4B | General | LLM | Math & Reasoning | GSM8K, MMLU |
+| [h2oai/h2o-lightning-4b](https://huggingface.co/h2oai/h2o-lightning-4b) | Qwen3.5-4B | General | LLM | Structured Output | Jev-Decisions |
+| [TokenRhythm/NeoHorse-1-4B](https://huggingface.co/TokenRhythm/NeoHorse-1-4B) | Qwen3.5-4B | General | LLM | Tool Use & Code | HumanEval+ |
+| [occ-ai/OCC-4B](https://huggingface.co/occ-ai/OCC-4B) | Qwen3.5-4B | General | LLM | Code | HumanEval+, LiveCodeBench (16K) |
+| [llamaindex/OCRia-1](https://huggingface.co/llamaindex/OCRia-1) | Qwen3.5-4B | General | MLLM | Document OCR | olmOCR-Bench |
+| [lightonai/LightOnOCR-3-4B](https://huggingface.co/lightonai/LightOnOCR-3-4B) | Qwen3.5-4B | General | MLLM | Document OCR | olmOCR-Bench |
+| [numind/NuExtract3](https://huggingface.co/numind/NuExtract3) | Qwen3.5-4B | General | MLLM | Document Extraction | olmOCR-Bench, HR-Bench-4K |
+| [tencent/WePocketModel1.0-4B](https://huggingface.co/tencent/WePocketModel1.0-4B) | Qwen3.5-4B | General | MLLM | GUI Grounding & OCR | ScreenSpot-Pro, olmOCR-Bench |
+| [inclusionAI/ZoomGain-4B](https://huggingface.co/inclusionAI/ZoomGain-4B) | Qwen3.5-4B | General | MLLM | Spatial Reasoning | ZoomBench, vstar, HR-Bench-4K |
+| [charcot-ai/crs-4b](https://huggingface.co/charcot-ai/crs-4b) | Qwen3.5-4B | Vertical | LLM | Medical & Clinical | MedQA, MedMCQA |
+| [McGill-NLP/AfriqueQwen3.5-4B-50Langs-Instruct-v1](https://huggingface.co/McGill-NLP/AfriqueQwen3.5-4B-50Langs-Instruct-v1) | Qwen3.5-4B | Vertical | LLM | African Languages | AfriMMLU |
+| [maritaca-ai/S5-nano](https://huggingface.co/maritaca-ai/S5-nano) | Qwen3.5-4B | Vertical | LLM | Portuguese & Academic | BLUEX |
+| [adidukrembzuai/MedChain-R1-4B](https://huggingface.co/adidukrembzuai/MedChain-R1-4B) | Qwen3.5-4B | Vertical | MLLM | Medical Multimodal | VQA-RAD, PathVQA |
+| [YijiaFan/CaPtain-4B](https://huggingface.co/YijiaFan/CaPtain-4B) | Qwen3.5-4B | Vertical | MLLM | Embodied Spatial Reasoning | EmbSpatial |
+| [tencent/WeMM-Ecom-4B](https://huggingface.co/tencent/WeMM-Ecom-4B) | Qwen3.5-4B | Vertical | MLLM | E-Commerce Multimodal | Chinese-EcomQA |
+
+| Benchmark Group | Category | Score |
+| :--- | :--- | ---: |
+| **General Benchmarks** | Common-8 Retention | **110.62%** (`68.95 → 74.09`, `+5.14`) |
+| **Specialist Benchmarks** | LLM General Absorption | **94.11%** |
+|  | LLM Vertical Absorption | **106.71%** |
+|  | MLLM General Absorption | **94.77%** |
+|  | MLLM Vertical Absorption | **105.66%** |
+|  | Overall Specialist Absorption | **98.35%** |
+
+
+## 12/25 当前官方表：card-inclusionAI--Uni-Merge-Qwen3.5-4B-General-10in1.md
+
+| Benchmark | Base | UniMerge | Δ vs Base |
+| :--- | ---: | ---: | ---: |
+| MMMU | 40.44 | **60.67** | **+20.23** |
+| BBH | 48.89 | **67.41** | **+18.52** |
+| HallusionBench | 66.14 | **74.03** | **+7.89** |
+| C-Eval | 69.69 | **74.52** | **+4.83** |
+| ARC-Challenge | 90.78 | **93.69** | **+2.91** |
+| MMBench-EN | 87.50 | **90.20** | **+2.70** |
+| MMStar | 65.87 | **68.07** | **+2.20** |
+| **Common-8 Improved Avg (7 benchmarks)** | **67.04** | **75.51** | **+8.47** |
+
+| Specialist Category | Benchmark | Base | UniMerge | Δ vs Base |
+| :--- | :--- | ---: | ---: | ---: |
+| **LLM General** | MMLU | 56.98 | **80.35** | **+23.37** |
+|  | GSM8K | 75.36 | **94.24** | **+18.88** |
+|  | Jev-Decisions | 56.00 | **70.80** | **+14.80** |
+| **MLLM General** | ZoomBench | 46.56 | **52.96** | **+6.40** |
+|  | olmOCR-Bench | 44.51 | **48.87** | **+4.36** |
+|  | vstar | 79.58 | **81.68** | **+2.10** |
+|  | HR-Bench-4K | 72.62 | **74.25** | **+1.63** |
+| **16K Thinking** | MATH-500 | 50.40 | **80.40** | **+30.00** |
+|  | LiveCodeBench | 28.00 | **33.71** | **+5.71** |
+| **Specialist Improved Avg** | **9 benchmarks** | **56.67** | **68.58** | **+11.92** |
+
+| Expert (HF Repo) | Base | Category | Modality | Domain | Evaluation Benchmarks |
+| :--- | :--- | :--- | :---: | :--- | :--- |
+| [ccore/Qwen3.5-4B-3D-Coder](https://huggingface.co/ccore/Qwen3.5-4B-3D-Coder) | Qwen3.5-4B | General | LLM | 3D Code & Reasoning | GSM8K, HumanEval+ |
+| [empero-ai/Qwen3.8-4B-Distill](https://huggingface.co/empero-ai/Qwen3.8-4B-Distill) | Qwen3.5-4B | General | LLM | Math & Reasoning | GSM8K, MMLU |
+| [h2oai/h2o-lightning-4b](https://huggingface.co/h2oai/h2o-lightning-4b) | Qwen3.5-4B | General | LLM | Structured Output | Jev-Decisions |
+| [TokenRhythm/NeoHorse-1-4B](https://huggingface.co/TokenRhythm/NeoHorse-1-4B) | Qwen3.5-4B | General | LLM | Tool Use & Code | HumanEval+ |
+| [occ-ai/OCC-4B](https://huggingface.co/occ-ai/OCC-4B) | Qwen3.5-4B | General | LLM | Code | HumanEval+, LiveCodeBench (16K) |
+| [llamaindex/OCRia-1](https://huggingface.co/llamaindex/OCRia-1) | Qwen3.5-4B | General | MLLM | Document OCR | olmOCR-Bench |
+| [lightonai/LightOnOCR-3-4B](https://huggingface.co/lightonai/LightOnOCR-3-4B) | Qwen3.5-4B | General | MLLM | Document OCR | olmOCR-Bench |
+| [numind/NuExtract3](https://huggingface.co/numind/NuExtract3) | Qwen3.5-4B | General | MLLM | Document Extraction | olmOCR-Bench, HR-Bench-4K |
+| [tencent/WePocketModel1.0-4B](https://huggingface.co/tencent/WePocketModel1.0-4B) | Qwen3.5-4B | General | MLLM | GUI Grounding & OCR | ScreenSpot-Pro, olmOCR-Bench |
+| [inclusionAI/ZoomGain-4B](https://huggingface.co/inclusionAI/ZoomGain-4B) | Qwen3.5-4B | General | MLLM | Spatial Reasoning | ZoomBench, vstar, HR-Bench-4K |
+
+| Benchmark Group | Category | Score |
+| :--- | :--- | ---: |
+| **General Benchmarks** | Common-8 Retention | **113.73%** (`68.95 → 75.68`, `+6.73`) |
+| **Specialist Benchmarks** | LLM General Absorption | **94.92%** |
+|  | MLLM General Absorption | **96.03%** |
+|  | Overall Specialist Absorption | **95.47%** |
+
+
+## 12/25 当前官方表：card-inclusionAI--Uni-Merge-Qwen3.5-2B-General-10in1.md
+
+| Benchmark | Base | UniMerge | Δ vs Base |
+| :--- | ---: | ---: | ---: |
+| MMMU | 36.00 | **48.56** | **+12.56** |
+| BBH | 37.78 | **42.96** | **+5.18** |
+| MMBench-EN | 82.30 | **85.80** | **+3.50** |
+| C-Eval | 54.09 | **57.21** | **+3.12** |
+| HallusionBench | 68.03 | **69.72** | **+1.69** |
+| ARC-Challenge | 80.46 | **81.57** | **+1.11** |
+| **Common-8 Improved Avg (6 benchmarks)** | **59.78** | **64.30** | **+4.53** |
+
+| Specialist Category | Benchmark | Base | UniMerge | Δ vs Base |
+| :--- | :--- | ---: | ---: | ---: |
+| **LLM General** | GSM8K | 20.70 | **79.76** | **+59.06** |
+|  | MMLU | 33.47 | **69.82** | **+36.35** |
+| **MLLM General** | ThaiOCRBench | 28.33 | **49.73** | **+21.40** |
+|  | TurkishOCR-Bench | 79.37 | **93.37** | **+14.00** |
+|  | olmOCR-Bench | 46.96 | **49.15** | **+2.19** |
+| **16K Thinking** | MATH-500 | 12.00 | **65.80** | **+53.80** |
+|  | GPQA-Diamond | 4.55 | **38.89** | **+34.34** |
+|  | LiveCodeBench | 1.71 | **15.43** | **+13.72** |
+| **Specialist Improved Avg** | **8 benchmarks** | **28.39** | **57.74** | **+29.36** |
+
+| Expert (HF Repo) | Base | Category | Modality | Domain | Evaluation Benchmarks |
+| :--- | :--- | :--- | :---: | :--- | :--- |
+| [empero-ai/Qwen3.8-2B-Distill](https://huggingface.co/empero-ai/Qwen3.8-2B-Distill) | Qwen3.5-2B | General | LLM | Math & Reasoning | GSM8K, MMLU |
+| [allenai/tmax-2b](https://huggingface.co/allenai/tmax-2b) | Qwen3.5-2B | General | LLM | Code | HumanEval+, LiveCodeBench (16K) |
+| [AlioLeuchtmann/qwen-3.5-sql-27B-Distill-2B](https://huggingface.co/AlioLeuchtmann/qwen-3.5-sql-27B-Distill-2B) | Qwen3.5-2B | General | LLM | SQL & Code | HumanEval+ |
+| [occ-ai/Qwen3.5-2B-Unloop](https://huggingface.co/occ-ai/Qwen3.5-2B-Unloop) | Qwen3.5-2B | General | LLM | General Reasoning | GSM8K |
+| [trl-lab/qwen3.5-2b-grpo-sqale](https://huggingface.co/trl-lab/qwen3.5-2b-grpo-sqale) | Qwen3.5-2B | General | LLM | Code & Instruction Following | HumanEval+, IFEval |
+| [tencent/WePocketModel1.0-2B](https://huggingface.co/tencent/WePocketModel1.0-2B) | Qwen3.5-2B | General | MLLM | GUI Grounding & OCR | ScreenSpot-Pro |
+| [typhoon-ai/typhoon-ocr2-2b](https://huggingface.co/typhoon-ai/typhoon-ocr2-2b) | Qwen3.5-2B | General | MLLM | Thai & Document OCR | ThaiOCRBench, olmOCR-Bench |
+| [AminiTech/Soma-1X-lite](https://huggingface.co/AminiTech/Soma-1X-lite) | Qwen3.5-2B | General | MLLM | Document OCR | olmOCR-Bench |
+| [infly/Infinity-Parser2-Flash](https://huggingface.co/infly/Infinity-Parser2-Flash) | Qwen3.5-2B | General | MLLM | Document Parsing | olmOCR-Bench |
+| [moganai/MoganOCR-TR](https://huggingface.co/moganai/MoganOCR-TR) | Qwen3.5-2B | General | MLLM | Turkish OCR | TurkishOCR-Bench |
+
+| Benchmark Group | Category | Score |
+| :--- | :--- | ---: |
+| **General Benchmarks** | Common-8 Retention | **104.91%** (`60.80 → 62.22`, `+1.42`) |
+| **Specialist Benchmarks** | LLM General Absorption | **94.76%** |
+|  | MLLM General Absorption | **90.64%** |
+|  | Overall Specialist Absorption | **93.39%** |
+
+
+## 12/25 当前官方表：card-inclusionAI--Uni-Merge-Qwen3.5-9B-DomainMix-16in1.md
+
+| Benchmark | Base | UniMerge | Δ vs Base |
+| :--- | ---: | ---: | ---: |
+| MMStar | 67.53 | **70.53** | **+3.00** |
+| MMMU | 57.78 | **60.33** | **+2.55** |
+| BBH | 52.44 | **53.78** | **+1.34** |
+| MMBench-EN | 89.90 | **90.60** | **+0.70** |
+| C-Eval | 77.27 | **77.86** | **+0.59** |
+| **Common-8 Improved Avg (5 benchmarks)** | **68.98** | **70.62** | **+1.64** |
+
+| Specialist Category | Benchmark | Base | UniMerge | Δ vs Base |
+| :--- | :--- | ---: | ---: | ---: |
+| **LLM General** | GSM8K | 69.75 | **95.38** | **+25.63** |
+|  | MMLU | 67.23 | **84.63** | **+17.40** |
+| **LLM Vertical** | AfriMMLU | 41.80 | **50.00** | **+8.20** |
+|  | FLORES-200 | 60.55 | **62.13** | **+1.58** |
+| **MLLM General** | Jev-Decisions | 55.40 | **66.50** | **+11.10** |
+|  | HR-Bench-4K | 72.62 | **78.63** | **+6.01** |
+|  | ScreenSpot-Pro | 41.75 | **46.87** | **+5.12** |
+|  | ZoomBench | 48.70 | **51.66** | **+2.96** |
+|  | olmOCR-Bench | 49.62 | **50.40** | **+0.78** |
+| **MLLM Vertical** | EmbSpatial | 70.40 | **81.60** | **+11.20** |
+|  | Chinese-EcomQA | 74.57 | **77.46** | **+2.89** |
+|  | PathVQA | 36.90 | **37.30** | **+0.40** |
+| **16K Thinking** | MATH-500 | 51.20 | **81.00** | **+29.80** |
+|  | LiveCodeBench | 26.86 | **38.29** | **+11.43** |
+| **Specialist Improved Avg** | **14 benchmarks** | **54.81** | **64.42** | **+9.61** |
+
+| Expert (HF Repo) | Base | Category | Modality | Domain | Evaluation Benchmarks |
+| :--- | :--- | :---: | :---: | :--- | :--- |
+| [ornith-ai/Ornith-1.5-9B](https://huggingface.co/ornith-ai/Ornith-1.5-9B) | Qwen3.5-9B | General | LLM | Code & Reasoning | GSM8K, MMLU, HumanEval+, LiveCodeBench (16K) |
+| [empero-ai/Qwen3.8-9B-Distill](https://huggingface.co/empero-ai/Qwen3.8-9B-Distill) | Qwen3.5-9B | General | LLM | Math & Reasoning | GSM8K, MMLU |
+| [ConnorYU/Qwen3.5-9B-GRPO-ifeval-v0-think-step200](https://huggingface.co/ConnorYU/Qwen3.5-9B-GRPO-ifeval-v0-think-step200) | Qwen3.5-9B | General | LLM | Instruction Following | IFEval |
+| [empero-ai/Qwythos-9B-v2](https://huggingface.co/empero-ai/Qwythos-9B-v2) | Qwen3.5-9B | General | LLM | General Reasoning | GSM8K, MMLU, IFEval |
+| [Tesslate/OmniCoder-9B](https://huggingface.co/Tesslate/OmniCoder-9B) | Qwen3.5-9B | General | LLM | Code | HumanEval+, LiveCodeBench (16K) |
+| [microsoft/Sico-GUI-9B](https://huggingface.co/microsoft/Sico-GUI-9B) | Qwen3.5-9B | General | MLLM | GUI Grounding | ScreenSpot-Pro, vstar, olmOCR-Bench |
+| [Cloudflare/clairic-flash](https://huggingface.co/Cloudflare/clairic-flash) | Qwen3.5-9B | General | MLLM | Structured Output | Jev-Decisions, ScreenSpot-Pro |
+| [tencent/UI-Mate-9B](https://huggingface.co/tencent/UI-Mate-9B) | Qwen3.5-9B | General | MLLM | OCR & GUI Grounding | olmOCR-Bench, ScreenSpot-Pro |
+| [inclusionAI/VISTA-9B](https://huggingface.co/inclusionAI/VISTA-9B) | Qwen3.5-9B | General | MLLM | GUI Grounding | ScreenSpot-Pro |
+| [inclusionAI/ZoomGain-9B](https://huggingface.co/inclusionAI/ZoomGain-9B) | Qwen3.5-9B | General | MLLM | Spatial Reasoning | ZoomBench, vstar, HR-Bench-4K |
+| [IndexTeam/Index-Translate-9B](https://huggingface.co/IndexTeam/Index-Translate-9B) | Qwen3.5-9B | Vertical | LLM | Multilingual Translation | FLORES-200 |
+| [FreedomIntelligence/HuatuoGPT-3-9B](https://huggingface.co/FreedomIntelligence/HuatuoGPT-3-9B) | Qwen3.5-9B | Vertical | LLM | Medical & Clinical | MedQA, MedMCQA |
+| [McGill-NLP/AfriqueQwen3.5-9B-50Langs-Instruct-v1](https://huggingface.co/McGill-NLP/AfriqueQwen3.5-9B-50Langs-Instruct-v1) | Qwen3.5-9B | Vertical | LLM | African Languages | AfriMMLU |
+| [adidukrembzuai/MedChain-R1-9B](https://huggingface.co/adidukrembzuai/MedChain-R1-9B) | Qwen3.5-9B | Vertical | MLLM | Medical Multimodal | VQA-RAD, PathVQA |
+| [Alibaba-DAMO-Academy/RynnBrain1.1-9B](https://huggingface.co/Alibaba-DAMO-Academy/RynnBrain1.1-9B) | Qwen3.5-9B | Vertical | MLLM | Embodied Spatial Reasoning | EmbSpatial |
+| [tencent/WeMM-Ecom-9B](https://huggingface.co/tencent/WeMM-Ecom-9B) | Qwen3.5-9B | Vertical | MLLM | E-Commerce Multimodal | Chinese-EcomQA |
+
+| Benchmark Group | Category | Score |
+| :--- | :--- | ---: |
+| **General Benchmarks** | Common-8 Retention | **101.15%** (`74.50 → 75.14`, `+0.64`) |
+| **Specialist Benchmarks** | LLM General Absorption | **99.73%** |
+|  | LLM Vertical Absorption | **100.19%** |
+|  | MLLM General Absorption | **98.76%** |
+|  | MLLM Vertical Absorption | **98.92%** |
+|  | Overall Specialist Absorption | **99.33%** |
+
+
+## 12/25 当前官方表：card-inclusionAI--Uni-Merge-Qwen3.5-0.8B-General-10in1.md
+
+| Benchmark | Base | UniMerge | Δ vs Base |
+| :--- | ---: | ---: | ---: |
+| ARC-Challenge | 43.43 | **72.27** | **+28.84** |
+| MMBench-EN | 62.70 | **81.50** | **+18.80** |
+| MMMU | 22.33 | **38.67** | **+16.34** |
+| C-Eval | 42.35 | **50.74** | **+8.39** |
+| BBH | 31.26 | **38.96** | **+7.70** |
+| **Common-8 Improved Avg (5 benchmarks)** | **40.41** | **56.43** | **+16.01** |
+
+| Specialist Category | Benchmark | Base | UniMerge | Δ vs Base |
+| :--- | :--- | ---: | ---: | ---: |
+| **LLM General** | GSM8K | 0.00 | **46.10** | **+46.10** |
+|  | MMLU | 3.86 | **37.47** | **+33.61** |
+| **MLLM General** | Jev-Decisions | 35.00 | **60.00** | **+25.00** |
+|  | HR-Bench-4K | 60.88 | **64.50** | **+3.62** |
+|  | vstar | 70.68 | **72.25** | **+1.57** |
+|  | ZoomBench | 39.10 | **40.52** | **+1.42** |
+| **16K Thinking** | GPQA-Diamond | 0.00 | **20.20** | **+20.20** |
+|  | MATH-500 | 0.00 | **12.00** | **+12.00** |
+|  | LiveCodeBench | 0.00 | **1.14** | **+1.14** |
+| **Specialist Improved Avg** | **9 benchmarks** | **23.28** | **39.35** | **+16.07** |
+
+| Expert (HF Repo) | Base | Category | Modality | Domain | Evaluation Benchmarks |
+| :--- | :--- | :---: | :---: | :--- | :--- |
+| [occ-ai/Qwen3.5-0.8B-Unloop](https://huggingface.co/occ-ai/Qwen3.5-0.8B-Unloop) | Qwen3.5-0.8B | General | LLM | Instruction & Reasoning | GSM8K, MMLU |
+| [apodex/Apodex-1.0-0.8B-SFT](https://huggingface.co/apodex/Apodex-1.0-0.8B-SFT) | Qwen3.5-0.8B | General | LLM | Agent & General SFT | ARC-Challenge, BBH |
+| [qvac/BotPsy-0.8B](https://huggingface.co/qvac/BotPsy-0.8B) | Qwen3.5-0.8B | General | LLM | Tool Use & Instruction | IFEval |
+| [rahul7star/Qwen3.5-0.8B-Coder-Calude-Full](https://huggingface.co/rahul7star/Qwen3.5-0.8B-Coder-Calude-Full) | Qwen3.5-0.8B | General | LLM | Code & General QA | ARC-Challenge, C-Eval, BBH, HumanEval+ |
+| [rilixai/Qwen3.5-0.8B-Beaker-math-all-fixes](https://huggingface.co/rilixai/Qwen3.5-0.8B-Beaker-math-all-fixes) | Qwen3.5-0.8B | General | LLM | Math & Reasoning | GSM8K, MATH-500 (16K) |
+| [qvac/VisionPsy2-850M](https://huggingface.co/qvac/VisionPsy2-850M) | Qwen3.5-0.8B | General | MLLM | General Vision & OCR | MMMU, MMStar, HR-Bench-4K, vstar, olmOCR-Bench |
+| [Hcompany/Holo-3.1-0.8B](https://huggingface.co/Hcompany/Holo-3.1-0.8B) | Qwen3.5-0.8B | General | MLLM | GUI Grounding & Spatial | ScreenSpot-Pro, ZoomBench |
+| [ATH-MaaS/OvisOCR3](https://huggingface.co/ATH-MaaS/OvisOCR3) | Qwen3.5-0.8B | General | MLLM | Document OCR | olmOCR-Bench |
+| [internlm/Sage-Decision-1.5-0.8B](https://huggingface.co/internlm/Sage-Decision-1.5-0.8B) | Qwen3.5-0.8B | General | MLLM | Structured Visual Decision | Jev-Decisions |
+| [OmniJev/OneJev1.6-0.8B](https://huggingface.co/OmniJev/OneJev1.6-0.8B) | Qwen3.5-0.8B | General | MLLM | Visual Reasoning & Decision | Jev-Decisions |
+
+| Benchmark Group | Category | Score |
+| :--- | :--- | ---: |
+| **General Benchmarks** | Common-8 Retention | **123.87%** (`46.36 → 54.61`, `+8.25`) |
+| **Specialist Benchmarks** | LLM General Absorption | **95.06%** |
+|  | MLLM General Absorption | **84.99%** |
+|  | Overall Specialist Absorption | **89.31%** |
+
+
+## 12/25 当前官方表：card-inclusionAI--Uni-Merge-Qwen3.5-9B-General-10in1.md
+
+| Benchmark | Base | UniMerge | Δ vs Base |
+| :--- | ---: | ---: | ---: |
+| MMStar | 67.53 | **70.80** | **+3.27** |
+| IFEval | 82.62 | **84.47** | **+1.85** |
+| MMMU | 57.78 | **59.56** | **+1.78** |
+| MMBench-EN | 89.90 | **90.70** | **+0.80** |
+| BBH | 52.44 | **53.19** | **+0.75** |
+| C-Eval | 77.27 | **78.01** | **+0.74** |
+| ARC-Challenge | 94.20 | **94.28** | **+0.08** |
+| **Common-8 Improved Avg (7 benchmarks)** | **74.53** | **75.86** | **+1.32** |
+
+| Specialist Category | Benchmark | Base | UniMerge | Δ vs Base |
+| :--- | :--- | ---: | ---: | ---: |
+| **LLM General** | GSM8K | 69.75 | **96.06** | **+26.31** |
+|  | MMLU | 67.23 | **86.53** | **+19.30** |
+| **MLLM General** | HR-Bench-4K | 72.62 | **79.50** | **+6.88** |
+|  | Jev-Decisions | 55.40 | **61.00** | **+5.60** |
+|  | ScreenSpot-Pro | 41.75 | **45.67** | **+3.92** |
+|  | ZoomBench | 48.70 | **52.49** | **+3.79** |
+|  | olmOCR-Bench | 49.62 | **52.40** | **+2.78** |
+|  | vstar | 81.68 | **83.77** | **+2.09** |
+| **16K Thinking** | MATH-500 | 51.20 | **87.40** | **+36.20** |
+|  | LiveCodeBench | 26.86 | **48.57** | **+21.71** |
+|  | GPQA-Diamond | 60.10 | **73.23** | **+13.13** |
+| **Specialist Improved Avg** | **11 benchmarks** | **56.81** | **69.69** | **+12.88** |
+
+| Expert (HF Repo) | Base | Category | Modality | Domain | Evaluation Benchmarks |
+| :--- | :--- | :--- | :---: | :--- | :--- |
+| [ornith-ai/Ornith-1.5-9B](https://huggingface.co/ornith-ai/Ornith-1.5-9B) | Qwen3.5-9B | General | LLM | Code & Reasoning | GSM8K, MMLU, HumanEval+, LiveCodeBench (16K) |
+| [empero-ai/Qwen3.8-9B-Distill](https://huggingface.co/empero-ai/Qwen3.8-9B-Distill) | Qwen3.5-9B | General | LLM | Math & Reasoning | GSM8K, MMLU |
+| [ConnorYU/Qwen3.5-9B-GRPO-ifeval-v0-think-step200](https://huggingface.co/ConnorYU/Qwen3.5-9B-GRPO-ifeval-v0-think-step200) | Qwen3.5-9B | General | LLM | Instruction Following | IFEval |
+| [empero-ai/Qwythos-9B-v2](https://huggingface.co/empero-ai/Qwythos-9B-v2) | Qwen3.5-9B | General | LLM | General Reasoning | GSM8K, MMLU, IFEval |
+| [Tesslate/OmniCoder-9B](https://huggingface.co/Tesslate/OmniCoder-9B) | Qwen3.5-9B | General | LLM | Code | HumanEval+, LiveCodeBench (16K) |
+| [microsoft/Sico-GUI-9B](https://huggingface.co/microsoft/Sico-GUI-9B) | Qwen3.5-9B | General | MLLM | GUI Grounding | ScreenSpot-Pro, vstar, olmOCR-Bench |
+| [Cloudflare/clairic-flash](https://huggingface.co/Cloudflare/clairic-flash) | Qwen3.5-9B | General | MLLM | Structured Output | Jev-Decisions, ScreenSpot-Pro |
+| [tencent/UI-Mate-9B](https://huggingface.co/tencent/UI-Mate-9B) | Qwen3.5-9B | General | MLLM | OCR & GUI Grounding | olmOCR-Bench, ScreenSpot-Pro |
+| [inclusionAI/VISTA-9B](https://huggingface.co/inclusionAI/VISTA-9B) | Qwen3.5-9B | General | MLLM | GUI Grounding | ScreenSpot-Pro |
+| [inclusionAI/ZoomGain-9B](https://huggingface.co/inclusionAI/ZoomGain-9B) | Qwen3.5-9B | General | MLLM | Spatial Reasoning | ZoomBench, vstar, HR-Bench-4K |
+
+| Benchmark Group | Category | Score |
+| :--- | :--- | ---: |
+| **General Benchmarks** | Common-8 Retention | **101.62%** (`74.50 → 75.60`, `+1.10`) |
+| **Specialist Benchmarks** | LLM General Absorption | **108.81%** |
+|  | MLLM General Absorption | **98.64%** |
+|  | Overall Specialist Absorption | **102.71%** |
+
+
+## 12/25 当前官方表：card-inclusionAI--Uni-Merge-Qwen3.5-0.8B-DomainMix-16in1.md
+
+| Benchmark | Base | UniMerge | Δ vs Base |
+| :--- | ---: | ---: | ---: |
+| ARC-Challenge | 43.43 | **66.30** | **+22.87** |
+| MMBench-EN | 62.70 | **80.20** | **+17.50** |
+| MMMU | 22.33 | **37.78** | **+15.45** |
+| BBH | 31.26 | **38.37** | **+7.11** |
+| IFEval | 52.50 | **57.30** | **+4.80** |
+| C-Eval | 42.35 | **46.73** | **+4.38** |
+| MMStar | 50.20 | **51.93** | **+1.73** |
+| **Common-8 Improved Avg (7 benchmarks)** | **43.54** | **54.09** | **+10.55** |
+
+| Specialist Category | Benchmark | Base | UniMerge | Δ vs Base |
+| :--- | :--- | ---: | ---: | ---: |
+| **LLM General** | GSM8K | 0.00 | **48.98** | **+48.98** |
+|  | MMLU | 3.86 | **52.84** | **+48.98** |
+| **LLM Vertical** | AfriMMLU | 24.40 | **29.60** | **+5.20** |
+|  | MedQA | 38.65 | **41.95** | **+3.30** |
+|  | MedMCQA | 38.30 | **40.20** | **+1.90** |
+| **MLLM General** | Jev-Decisions | 35.00 | **37.20** | **+2.20** |
+|  | ScreenSpot-Pro | 17.58 | **18.72** | **+1.14** |
+| **MLLM Vertical** | EmbSpatial | 57.90 | **65.50** | **+7.60** |
+|  | ThaiOCRBench | 24.03 | **28.90** | **+4.87** |
+|  | Chinese-EcomQA | 67.05 | **69.36** | **+2.31** |
+| **16K Thinking** | MATH-500 | 0.00 | **30.60** | **+30.60** |
+|  | LiveCodeBench | 0.00 | **6.29** | **+6.29** |
+|  | GPQA-Diamond | 0.00 | **4.04** | **+4.04** |
+| **Specialist Improved Avg** | **13 benchmarks** | **23.60** | **36.48** | **+12.88** |
+
+| Expert (HF Repo) | Base | Category | Modality | Domain | Evaluation Benchmarks |
+| :--- | :--- | :---: | :---: | :--- | :--- |
+| [occ-ai/Qwen3.5-0.8B-Unloop](https://huggingface.co/occ-ai/Qwen3.5-0.8B-Unloop) | Qwen3.5-0.8B | General | LLM | Instruction & Reasoning | GSM8K, MMLU |
+| [apodex/Apodex-1.0-0.8B-SFT](https://huggingface.co/apodex/Apodex-1.0-0.8B-SFT) | Qwen3.5-0.8B | General | LLM | Agent & General SFT | ARC-Challenge, BBH |
+| [qvac/BotPsy-0.8B](https://huggingface.co/qvac/BotPsy-0.8B) | Qwen3.5-0.8B | General | LLM | Tool Use & Instruction | IFEval |
+| [rahul7star/Qwen3.5-0.8B-Coder-Calude-Full](https://huggingface.co/rahul7star/Qwen3.5-0.8B-Coder-Calude-Full) | Qwen3.5-0.8B | General | LLM | Code & General QA | ARC-Challenge, C-Eval, BBH, HumanEval+ |
+| [rilixai/Qwen3.5-0.8B-Beaker-math-all-fixes](https://huggingface.co/rilixai/Qwen3.5-0.8B-Beaker-math-all-fixes) | Qwen3.5-0.8B | General | LLM | Math & Reasoning | GSM8K, MATH-500 (16K) |
+| [qvac/VisionPsy2-850M](https://huggingface.co/qvac/VisionPsy2-850M) | Qwen3.5-0.8B | General | MLLM | General Vision & OCR | MMMU, MMStar, HR-Bench-4K, vstar, olmOCR-Bench |
+| [Hcompany/Holo-3.1-0.8B](https://huggingface.co/Hcompany/Holo-3.1-0.8B) | Qwen3.5-0.8B | General | MLLM | GUI Grounding & Spatial | ScreenSpot-Pro, ZoomBench |
+| [ATH-MaaS/OvisOCR3](https://huggingface.co/ATH-MaaS/OvisOCR3) | Qwen3.5-0.8B | General | MLLM | Document OCR | olmOCR-Bench |
+| [internlm/Sage-Decision-1.5-0.8B](https://huggingface.co/internlm/Sage-Decision-1.5-0.8B) | Qwen3.5-0.8B | General | MLLM | Structured Visual Decision | Jev-Decisions |
+| [OmniJev/OneJev1.6-0.8B](https://huggingface.co/OmniJev/OneJev1.6-0.8B) | Qwen3.5-0.8B | General | MLLM | Visual Reasoning & Decision | Jev-Decisions |
+| [kurakurai/Luth-2-0.8B](https://huggingface.co/kurakurai/Luth-2-0.8B) | Qwen3.5-0.8B | Vertical | LLM | French Math & Instruction | FLORES-200, IFEval |
+| [qvac/TranslatePsy-AfriSLM-0.8B](https://huggingface.co/qvac/TranslatePsy-AfriSLM-0.8B) | Qwen3.5-0.8B | Vertical | LLM | African Languages | AfriMMLU, FLORES-200 |
+| [OpenMed/Qwen3.5-0.8B-WSP-Clinical-Direct](https://huggingface.co/OpenMed/Qwen3.5-0.8B-WSP-Clinical-Direct) | Qwen3.5-0.8B | Vertical | LLM | Medical & Clinical | MedQA, MedMCQA |
+| [typhoon-ai/typhoon-ocr2-0.8b](https://huggingface.co/typhoon-ai/typhoon-ocr2-0.8b) | Qwen3.5-0.8B | Vertical | MLLM | Thai & Document OCR | ThaiOCRBench, olmOCR-Bench |
+| [tencent/WeMM-Ecom-0.8B](https://huggingface.co/tencent/WeMM-Ecom-0.8B) | Qwen3.5-0.8B | Vertical | MLLM | E-Commerce Multimodal | Chinese-EcomQA, EmbSpatial |
+| [THUSI-Lab/GameScaling-0.8B-S3](https://huggingface.co/THUSI-Lab/GameScaling-0.8B-S3) | Qwen3.5-0.8B | Vertical | MLLM | Embodied & Interactive World | EmbSpatial |
+
+| Benchmark Group | Category | Score |
+| :--- | :--- | ---: |
+| **General Benchmarks** | Common-8 Retention | **123.81%** (`46.36 → 55.19`, `+8.83`) |
+| **Specialist Benchmarks** | LLM General Absorption | **100.25%** |
+|  | LLM Vertical Absorption | **89.85%** |
+|  | MLLM General Absorption | **86.39%** |
+|  | MLLM Vertical Absorption | **89.40%** |
+|  | Overall Specialist Absorption | **91.73%** |
