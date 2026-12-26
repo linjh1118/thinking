@@ -204,3 +204,66 @@ HF实际publish UTC12/18 06:26:47.263，即北京12/18 14:26:47.263。原DSpine�
 当前README主标题从DSpine2改回DSpine、去掉dspine2 tag；仓库ID仍DSpine2-b8，本轮不能由标题编辑推断撤回权重或再发正代。既有性能和12/18工件事件保留。
 
 [本轮原卡](src/updates/2026-12-23/model-card.md) · [官方模型页](https://huggingface.co/tencent/Qwen4-35B-A3B-DSpine2-b8)。旧材料保留作历史，不将lastModified当新首发。
+
+
+## 2026-12-26 当前官方新增目标工件
+
+DSpine2新增DeepSeek-V4.1-Flash-1214专用B8草稿工件，并入原DSpine支线。SpecDiag匹配B5时Weighted3.88对DSpark3.44；B8 Weighted4.42、Balanced4.13，末槽82.3%是条件接受而非整段存活概率；不是4.42倍加速。实际首发日未核，不采用建仓日期。
+
+| Drafter | `B` | Code & SWE | Agent & Struct. | Math & STEM | RAG & Chat | Multimodal VL | Balanced | Weighted |
+| --- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| Official DSpark | 5 | 3.64 | 3.51 | 3.05 | 3.22 | 3.49 | 3.33 | 3.44 |
+| DSpine2 | 5 | 3.85 | 3.89 | 3.41 | 3.69 | 3.71 | 3.69 | 3.88 |
+| **DSpine2** | **8** | **4.37** | **4.42** | **3.72** | **4.13** | **4.15** | **4.13** | **4.42** |
+
+| Property | Value |
+| --- | --- |
+| Target Model | `DeepSeek-V4.1-Flash-1214` |
+| Architecture | `DeepseekV4DSpine2DraftModel` (3 MoE layers) |
+| Draft Block Size | `B = 8` draft tokens (`--speculative-num-draft-tokens 9` in SGLang) |
+| Shared Weights | Target token embeddings and LM head |
+
+原卡配置T=0.6/top_p0.95/top_k20，SGLang B=8对应speculative-num-draft-tokens9；target的128K设置不等于整个模型只支持128K。In-place sparse MLA、Token Spine与Fused Readout三项机制按原卡保存。仅报告聚合性能，不执行模型或下载PDF报告/权重。
+
+
+### 同日复核：Qwen4目标卡替换了旧版评测口径
+
+当前卡重写为Dual-Path Memory / Token Spine / Fused Readout，checkpoint为5层草稿，B=7 proposals，对应SGLang num-draft-tokens=8（含anchor）。新卡的3000条long-horizon SpecDiag表为4.24 greedy /4.14 sampling；八基准Macro8为4.25 /4.04。它们不能与早期卡4.02整体均值直接相减视为同集增益。Highlights另称4.74跨八基准及最高3.15倍端到端加速；缺少能将4.74与表中Macro8一一对齐的权重和设置，分别保留，不替其消解。
+
+新命令引用tencent/Qwen4-35B-A3B-DSpine2，而本次读取仓库后缀为-b8；示例context-length=8192，不能拿示例直接复现实验的长上下文结论。完整训练预算、硬件/并发/长度分布与质量保证仍需冻结后验证。未执行示例或下载权重。
+
+#### Long-Context & Agentic Acceptance · 当前卡原表
+
+ (`SpecDiag`)
+
+![当前SpecDiag官方图](src/20261226/qwen_assets/specdiag.png)
+
+Mean accepted length across 3,000 long-horizon trajectories in SGLang:
+
+| Model | Code & SWE | Agent & Struct. | Math & STEM | RAG & Chat | Overall (Greedy) | Overall (Sampling) |
+| --- | :---: | :---: | :---: | :---: | :---: | :---: |
+| Native MTP-617 | 2.76 | 2.74 | 2.55 | 2.54 | 2.67 | 2.60 |
+| DFlash2-B | 3.65 | 3.38 | 3.17 | 2.84 | 3.05 | 2.93 |
+| DFlash2-C (`B = 15`) | 3.91 | 3.55 | 3.29 | 2.89 | 3.15 | 3.02 |
+| DMTP | 4.16 | 4.07 | 3.45 | 3.32 | 3.83 | 3.67 |
+| **DSpine2** | **4.56** | **4.43** | **3.84** | **3.60** | **4.24** | **4.14** |
+
+
+#### Benchmark Acceptance Length · 当前卡原表
+
+
+
+Mean accepted length across eight benchmarks (`B = 7` draft tokens). All drafters are trained on the same on-policy data with the same training budget:
+
+| Model | GSM8K | MATH-500 | MBPP | HumanEval | MT-Bench | LongSpec | CodeSpan | LongSWE | Macro-8 (`T = 0 / 1`) |
+| --- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| DSpark | 3.97 | 4.35 | 3.63 | 3.84 | 2.26 | 2.66 | 2.84 | 3.28 | 3.35 / 3.15 |
+| DFlash2 | 4.16 | 4.46 | 3.74 | 4.02 | 2.34 | 2.84 | 3.10 | 3.46 | 3.51 / 3.25 |
+| DFly2 | 4.54 | 4.78 | 4.10 | 4.42 | 2.55 | 3.47 | 4.11 | 4.16 | 4.02 / 3.82 |
+| **DSpine2** | **4.83** | **5.00** | **4.33** | **4.68** | **2.73** | **3.70** | **4.34** | **4.39** | **4.25 / 4.04** |
+
+
+
+![Qwen4与其他骨干接受长度和服务加速](src/20261226/qwen_assets/speedup_overview.png)
+
+**官方图文差异**：Highlights写最高3.15×，当前公开服务图的Qwen4、L=32K、并发1端点标3.12×，并发32为2.80×。该图并不证明3.15×的具体条件；保留差异待核，不替其补推测。图左4.25是Controlled Greedy Macro8 MAL，图右为TPOT加速，不能互换。
