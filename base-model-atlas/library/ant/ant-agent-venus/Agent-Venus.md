@@ -178,3 +178,12 @@ We compare each model with its backbone on 16 benchmarks using the same harness 
 <!-- end -->
 
 
+
+
+## 2026-12-26 官方协议补充
+
+12/25官方新增CUA Skill与技术报告链接；19个原生桌面工具须匹配解析器和每次请求的schema，不能替换为骨干默认GUI动作。T=1/p=.95/k=20、默认xhigh；缩短推理35BA3B用low、125BA6B用medium。此为同族协议补充，非模型重发；报告PDF仅保留链接，未下载。
+
+官方：[CUA Skill](https://github.com/inclusionAI/Agent-Venus/blob/main/skills/agent-venus-cua/SKILL.md)、[工具schema](https://github.com/inclusionAI/Agent-Venus/blob/main/codebook/osworld-verified/tools.json)、[报告摘要](https://arxiv.org/abs/2612.39625)。
+
+原卡旧成绩保留，不用本轮文档更新日期替代12/23首发。该Skill只作为研究材料归档，未运行其工具或厂商代码。
